@@ -10,6 +10,7 @@ import WholditKit
     private let focus = FocusModel()
     private let format = FormatModel()
     private let preferences = Preferences()
+    private let update = UpdateModel.live(current: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
     private var panel: PanelController?
     private lazy var tour = TourController(preferences: preferences)
     private var icon: StatusItemController?
@@ -32,7 +33,7 @@ import WholditKit
         if let folder = Snapshots.folder("--icon") { AppIconView.write(to: folder); return NSApp.terminate(nil) }
         #endif
         NSApp.mainMenu = editMenu()
-        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences, format: format)
+        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences, update: update, format: format)
         self.panel = panel
         icon = StatusItemController(
             menu: iconMenu(),
@@ -56,6 +57,7 @@ import WholditKit
         watcher = EjectWatcher { [model] news in Task { @MainActor in model.noticed(news) } }
         sounds.start()
         focus.start()
+        if preferences.hasSeenWelcome { Task { await update.checkIfDue() } } // not before people know what this app is
         NSApp.servicesProvider = self
         // The icon needs a moment to appear. If it stays hidden, the window is the only way in. But nobody asked for a window at login.
         let isLogin = Self.wasOpenedAtLogin

@@ -10,7 +10,7 @@ A free, open-source menu bar app for Mac.
 
 ![macOS 14 or later](https://img.shields.io/badge/macOS-14_or_later-0F766E)
 ![Apple Silicon and Intel](https://img.shields.io/badge/Apple_Silicon_%2B_Intel-0F766E)
-![No network calls](https://img.shields.io/badge/network_calls-none-0F766E)
+![No tracking](https://img.shields.io/badge/tracking-none-0F766E)
 [![MIT license](https://img.shields.io/badge/license-MIT-0F766E)](LICENSE)
 
 [Website](https://shreyascode11.github.io/Wholdit/) · [Download](#install) · [What it does](#what-it-does) · [Safety](#careful-by-design) · [Privacy](#private-by-design) · [Install](#install) · [How it works](#how-it-works) · [Questions](#questions)
@@ -126,7 +126,11 @@ Every rule is written down and tied to code and tests in [docs/SAFETY.md](docs/S
 
 ## Private by design
 
-**Wholdit never goes online.** No account, no analytics, no update checks. It keeps no history either: what it saw is gone when you quit it.
+**Nothing about you or your Mac is sent anywhere.** No account and no analytics. Wholdit keeps no history either: what it saw is gone when you quit it.
+
+It goes online for one thing: once a day it asks [its website](https://shreyascode11.github.io/Wholdit/version.json) for the newest version number. The request says only that it comes from Wholdit: no version, no cookies, nothing that identifies you. As with any website, the server sees your internet address. Wholdit never downloads or installs anything by itself, and you can switch this off in Settings. All of the code for it is in [one file](WholditKit/Sources/WholditKit/Update/UpdateCheck.swift).
+
+*(This is new in 0.6.0. Version 0.5.0 never goes online.)*
 
 It needs no permission to start. macOS may ask once before Wholdit looks at a drive or folder that you gave it.
 

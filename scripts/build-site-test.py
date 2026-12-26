@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for build-site.py. Titles come from strangers, so they are the interesting part."""
-import importlib.util, pathlib, unittest
+import contextlib, importlib.util, io, json, pathlib, tempfile, unittest
 
 spec = importlib.util.spec_from_file_location("site", pathlib.Path(__file__).with_name("build-site.py"))
 site = importlib.util.module_from_spec(spec)
@@ -49,6 +49,15 @@ class News(unittest.TestCase):
     def test_a_missing_version_stops_everything(self):
         with self.assertRaises(SystemExit):
             site.news(self.LOG, "2.0.0")
+
+
+class Version(unittest.TestCase):
+    def test_the_app_can_ask_for_the_newest_version(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            site.main(folder, True)
+            answer = (pathlib.Path(folder) / "version.json").read_bytes()
+        self.assertEqual(json.loads(answer), {"version": "0.5.0"})
+        self.assertLess(len(answer), 1024)  # the app stops reading there
 
 
 if __name__ == "__main__":

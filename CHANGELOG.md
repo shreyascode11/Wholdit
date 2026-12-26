@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (not released yet)
+
+**New**
+- Wholdit tells you when there is a new version, with a line at the bottom of the window. **Get It** opens the website. It never downloads or installs anything by itself.
+- Settings has **Check Now**, and a switch to turn the daily check off.
+- For this, Wholdit now goes online: once a day it asks its own website for the newest version number. It sends nothing about you or your Mac.
+
 ## 0.5.0 (27 December 2026)
 
 The first version you can download.

@@ -10,6 +10,7 @@ struct PanelView: View {
     let focus: FocusModel
     let panel: PanelState
     let preferences: Preferences
+    let update: UpdateModel
     var format = FormatModel()
     /// For things picked with the button instead of dropped.
     var onChoose: ([URL]) -> Void = { _ in }
@@ -75,6 +76,7 @@ struct PanelView: View {
         .announces(Labels.announcement(sounds.state))
         .announces(Labels.announcement(focus.state))
         .announces(Labels.announcement(ports.state) ?? ports.typedError)
+        .announces(Labels.announcement(update))
     }
 
     private func content(_ card: CardInfo) -> some View {

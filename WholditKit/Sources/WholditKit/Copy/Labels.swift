@@ -112,9 +112,30 @@ public enum Labels {
     public static let resetWindowSize = "Reset Window Size"
     public static let popSound = "Play a soft pop when something comes free"
     public static func version(_ v: String) -> String { "Wholdit \(v)" }
-    public static let about = "Free and open source. Wholdit never goes online, and nothing leaves your Mac."
+    public static let about = "Free and open source. Wholdit goes online only to look for a new version."
     public static let sourceCode = "Source Code on GitHub"
     public static let sourceURL = URL(string: "https://github.com/shreyascode11/Wholdit")!
+
+    // MARK: New versions
+
+    public static let checkNow = "Check Now", getUpdate = "Get It"
+    public static let looksForUpdates = "Look for new versions"
+    public static let looksForUpdatesHint = "Asks Wholdit's website once a day. Sends nothing about you or your Mac."
+    public static let getUpdateHint = "Opens Wholdit's website"
+    public static func updateIsOut(_ v: AppVersion) -> String { "Wholdit \(v) is out" }
+    public static func updateYouHave(_ current: String) -> String { "You have \(current)" }
+    /// Under the version in Settings. `nil` before anyone asked.
+    @MainActor public static func updateStatus(_ m: UpdateModel) -> String? {
+        if m.isChecking { return "Checking…" }
+        if let v = m.available { return "\(v) is out." }
+        return switch m.result {
+        case .newest: "This is the newest version."
+        case .failed: "Couldn't reach Wholdit's website. Try again later."
+        case .available, nil: nil
+        }
+    }
+    /// Only for the button. News from the daily check waits quietly in the window.
+    @MainActor public static func announcement(_ m: UpdateModel) -> String? { m.result == nil ? nil : updateStatus(m) }
 
     // MARK: Sound
 

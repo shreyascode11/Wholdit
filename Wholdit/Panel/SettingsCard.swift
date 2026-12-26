@@ -3,12 +3,13 @@ import WholditKit
 
 extension PanelView {
     var settingsCard: CardInfo {
-        CardInfo(id: CardInfo.settingsID, scene: SceneSpec(), headline: Labels.settings, list: AnyView(SettingsList(preferences: preferences, onNormalSize: onNormalSize, onTour: onTour)), main: CardAction(Labels.done) { panel.showsSettings = false })
+        CardInfo(id: CardInfo.settingsID, scene: SceneSpec(), headline: Labels.settings, list: AnyView(SettingsList(preferences: preferences, update: update, onNormalSize: onNormalSize, onTour: onTour)), main: CardAction(Labels.done) { panel.showsSettings = false; update.forgetAnswer() })
     }
 }
 
 private struct SettingsList: View {
     @Bindable var preferences: Preferences
+    @Bindable var update: UpdateModel
     let onNormalSize: () -> Void
     let onTour: () -> Void
 
@@ -22,8 +23,12 @@ private struct SettingsList: View {
                 }
             }
             GroupSurface {
+                GroupRow(name: Labels.version(update.current), detail: Labels.updateStatus(update)) { EmptyView() } trailing: {
+                    if update.available != nil { UpdateButton() } else { Button(Labels.checkNow) { Task { await update.checkNow() } }.buttonStyle(PanelButtonStyle()).disabled(update.isChecking) }
+                }
+                GroupRow(name: Labels.looksForUpdates, detail: Labels.looksForUpdatesHint, isNameSpoken: false) { EmptyView() } trailing: { PanelSwitch(title: Labels.looksForUpdates, isOn: $update.isOn) }
+                    .onChange(of: update.isOn) { Task { await update.checkIfDue() } }
                 VStack(alignment: .leading, spacing: Theme.tight) {
-                    Text(Labels.version(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")).font(Theme.bodyStrong)
                     Text(Labels.about).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: Theme.padding) {
                         Button(Labels.showTour, action: onTour).buttonStyle(LinkButtonStyle())
@@ -31,9 +36,16 @@ private struct SettingsList: View {
                     }
                     .padding(.top, Theme.tight)
                 }
-                .padding(.vertical, Theme.gap)
+                .padding(.vertical, Theme.gap).frame(maxWidth: .infinity, alignment: .leading).lined()
             }
         }
+    }
+}
+
+/// Opens the website. Wholdit downloads nothing by itself.
+struct UpdateButton: View {
+    var body: some View {
+        Button(Labels.getUpdate) { NSWorkspace.shared.open(UpdateCheck.downloadURL) }.buttonStyle(PanelButtonStyle()).help(Labels.getUpdateHint).accessibilityHint(Labels.getUpdateHint)
     }
 }
 

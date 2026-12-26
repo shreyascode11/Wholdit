@@ -12,7 +12,7 @@ You can expect a first answer within a week. This is a small project run by one 
 - Force quitting without asking first
 - Deleting, moving or changing a file, other than removing a lock when you ask for it
 - A file, drive or project name that makes Wholdit run something or show something false
-- Any network connection made by Wholdit
+- Any network connection made by Wholdit, other than the daily question for the newest version number, or one that is made while that is switched off
 
 The rules, and the tests that guard them, are in [docs/SAFETY.md](docs/SAFETY.md).
 

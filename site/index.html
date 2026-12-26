@@ -162,7 +162,7 @@
       <li class="s3"><b>After 3 seconds</b><p>Still open? It may be asking you to save. Wholdit tells you, and keeps waiting.</p></li>
       <li class="s10"><b>After 10 seconds</b><p>Now there's a Force Quit… button. Only you can press it, and it asks once more.</p></li>
     </ol>
-    <p class="never">Wholdit never deletes your files, never erases a drive, never goes online and never force quits by itself. If it can't find the answer, it says so.</p>
+    <p class="never">Wholdit never deletes your files, never erases a drive and never force quits by itself. If it can't find the answer, it says so.</p>
     <p class="proof">The rules for closing apps are <a href="https://github.com/shreyascode11/Wholdit/blob/main/docs/SAFETY.md">written down, with the tests that prove them</a>.</p>
   </div>
 </section>
@@ -195,6 +195,7 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
       <h2>Questions</h2>
       <details><summary>Will I lose unsaved work?</summary><p>Not from a normal quit: the app asks you to save, as if you had quit it yourself, and Wholdit waits. A force quit can lose work. That's why it comes last, and says so.</p></details>
       <details><summary>What permissions does it need?</summary><p>None to start. macOS may ask once before Wholdit looks at a drive or folder that you gave it. Accessibility is optional, and only for finding a browser tab.</p></details>
+      <details><summary>Does it go online?</summary><p>Version 0.5.0 never does. From 0.6.0 on, it asks this website once a day whether there's a new version, and you can switch that off. It sends nothing about you or your Mac, and never installs anything by itself.</p></details>
       <details><summary>What does it cost?</summary><p>Nothing. There's no account and nothing to buy. The code is open, under the MIT license.</p></details>
       <details><summary>Why isn't it on the App Store?</summary><p>Apps from there may not look at other apps or quit them, and that's what Wholdit is for.</p></details>
       <details><summary>Why a plunger?</summary><p>That's Plunk. A plunger has one job: getting things unstuck.</p></details>

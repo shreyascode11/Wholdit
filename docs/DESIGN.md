@@ -163,6 +163,7 @@ It is a stack of cards that are stuck to each other, and the plunger takes them 
 
 - One group of rows, 48 pt each, with only what is happening now: drives, what jumped to the front, what keeps the Mac awake, sounds, ports. Nothing to show means no row.
 - Drives have an **Eject** button. All other rows can be clicked anywhere and show a chevron. Clicking a row never closes anything.
+- A new version of Wholdit is the last row, with **Get It**. Last, so that it never moves something that is about to be clicked. No badge, no window of its own, and no sound: it isn't what people opened Wholdit for.
 - A check that failed has a row that says so. "Couldn't check" must never look like "nothing".
 - **Ports** opens a page with the full list and "Check another port". The menu goes there too, for when no port is in use.
 - **Check the Trash**, **Settings** and **Quit Wholdit** are in the menu.

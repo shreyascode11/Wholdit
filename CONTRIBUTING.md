@@ -32,7 +32,7 @@ scripts/build-app.sh   # builds the app and prints where it is
 2. **Never delete a user's file.**
 3. **Never force first.** Ask, wait, then offer force as a separate choice.
 4. **Check who a process is right before signalling it.** Numbers get reused.
-5. **No network calls, no analytics, and no third-party code in the app.**
+5. **No analytics, no third-party code in the app, and no network calls** other than the one in `UpdateCheck.swift`, which asks for the newest version number.
 6. New logic comes with a test. Tests only touch processes, files and disk images that they made themselves.
 7. Sample output in tests comes from a real Mac, with names and private paths removed.
 

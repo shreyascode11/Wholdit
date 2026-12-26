@@ -45,7 +45,7 @@ import WholditKit
         back.level = .floating
         back.ignoresMouseEvents = true
         let calm = SleepModel.samples().first { $0.name == "sleep-none" }!.model
-        let controller = PanelController(model: model, ports: ports ?? PortModel.samples()[0].model, files: files ?? FileModel(), sleep: sleep ?? calm, sounds: sounds ?? SoundModel.samples()[0].model, focus: FocusModel(), preferences: Snapshots.preferences(seen: true), format: format ?? FormatModel())
+        let controller = PanelController(model: model, ports: ports ?? PortModel.samples()[0].model, files: files ?? FileModel(), sleep: sleep ?? calm, sounds: sounds ?? SoundModel.samples()[0].model, focus: FocusModel(), preferences: Snapshots.preferences(seen: true), update: UpdateModel.samples()[0].model, format: format ?? FormatModel())
         let window = controller.windowForSnapshots
         window.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
         window.ignoresMouseEvents = true

@@ -43,6 +43,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private let sounds: SoundModel
     private let focus: FocusModel
     private let format: FormatModel
+    private let update: UpdateModel
     private var freshness: Task<Void, Never>?
     private let host: FirstClickHost
     private var heightBeforeDrag: CGFloat = 0
@@ -50,7 +51,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     var onShown: (Bool) -> Void = { _ in }
     var onTour: () -> Void = {}
 
-    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, format: FormatModel = FormatModel()) {
+    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, update: UpdateModel, format: FormatModel = FormatModel()) {
+        self.update = update
         self.format = format
         self.model = model
         self.ports = ports
@@ -61,7 +63,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         self.preferences = preferences
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: preferences.width, height: 200),
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
-        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, format: format, scrolls: true))
+        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, update: update, format: format, scrolls: true))
         host.sizingOptions = [] // the window decides, see `fit`
         host.safeAreaRegions = [] // our own bar goes where the title bar would be
         super.init()
@@ -298,6 +300,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         ports.refresh()
         sleep.refresh()
         preferences.refreshLoginItem()
+        update.forgetAnswer()
+        Task { [update] in await update.checkIfDue() }
         let screen = (icon.flatMap { i in NSScreen.screens.first { $0.frame.intersects(i) } } ?? NSScreen.main)?.visibleFrame ?? .zero
         if takesFocus { state.greet() }
         panel.layoutIfNeeded()

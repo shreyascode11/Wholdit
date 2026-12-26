@@ -103,7 +103,11 @@ flowchart TD
 
 ## Privacy
 
-- No network code. The app needs no internet access.
+- **Going online:** only `UpdateCheck.swift` does, and only to ask Wholdit's website for the newest version number. Once a day at most, or when someone presses **Check Now**. After a failed try, again after an hour at the earliest.
+  - It sends no cookies, no identifiers, no version, and not the Mac's languages. The server still sees an internet address, as with any website, so never write "sends nothing at all".
+  - The answer is a stranger until proven otherwise: at most 1 KB, only a plain version number is used, and redirects are refused. The address that **Get It** opens is written in the app and never comes from the answer.
+  - Wholdit never downloads or installs a new version. A failed check is never "This is the newest version".
+  - Switched off means no daily check. The app works the same without the internet.
 - Don't log file names or paths in release builds. Mark them `.private` in `Logger`.
 - "Copy report" (for bug reports) replaces the home folder with `~` and shows the text before copying.
 - **Sound:** Wholdit learns which program uses the speakers, never what is playing. From the system log it reads only two kinds of lines: who asked for a short sound, and which app showed a notification. Not the text of notifications. Nothing is saved.
@@ -153,7 +157,9 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | No app is blamed for what the user did | `FocusRules.verdict`, `FocusModel.judge` | `aClickOrAShortcutBeforeItMeansTheUserDidIt`, `inputThatIsCountedLateStillCounts`, `anAppThatIsStillOpeningWasProbablyOpenedByTheUser`, `theNextAppAfterOneClosedIsNoThief` |
 | No shell strings, file names are hostile | `CommandRunner`, `Sentences.clean` | `argumentsAreNotInterpreted`, `hostilePathStaysOneArgumentAfterTheSeparator`, `hostileNamesCantAddLines`, `strangeNames` |
 | A scan that failed is never "nothing found" | `LsofScanner`, `PortProbe` | `exitOneWithErrorIsNotNothing`, `silentToolsNeverMakeABusyPortFree`, `aPartialCheckIsNeverCalledFree` |
-| No network code | `scripts/release.sh` refuses a build that links a networking framework | The script. `PortProbe` opens a socket only to ask macOS whether a port is free, and never connects |
+| Only one file goes online, and only to the website | `UpdateCheck` | `onlyOneFileGoesOnline`, `onlyTheWebsite`, `theRequestSaysNothingAboutThePerson`. `PortProbe` opens a socket only to ask macOS whether a port is free, and never connects |
+| At most once a day, and never while switched off | `UpdateModel.checkIfDue` | `asksByItselfOnlyOnceADay`, `switchedOffMeansOffline`, `switchingItOffWhileItAsksCounts` |
+| An answer from the internet is only ever a version number | `AppVersion` | `anythingElseIsNoVersion`, `theAnswerIsOneSmallFile`, `aFailedCheckIsNeverUpToDate` |
 | No names or paths in logs | There is no logging at all | Review |
 
 "Copy report" isn't built, so its privacy rule has nothing to apply to yet.

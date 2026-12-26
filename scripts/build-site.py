@@ -5,7 +5,8 @@
     scripts/build-site.py <folder> --sample   uses made-up ones, to see how the page looks
 
 It fills the places between <!--name--> and <!--/name--> in site/index.html:
-version, release, news, problems. .github/workflows/website.yml runs it.
+version, release, news, problems. It also writes version.json, which tells the app
+what the newest version is. .github/workflows/website.yml runs it.
 """
 import html, json, os, pathlib, re, shutil, sys, urllib.request
 
@@ -90,6 +91,8 @@ def main(folder, is_sample):
         issues = github(f"issues?labels={LABEL}&state=all&per_page=50")
         events = lambda number: github(f"issues/{number}/events?per_page=100")
     version = release["tag_name"].removeprefix("v")
+    if not re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,4}){1,2}", version):  # the same rule as AppVersion in the app
+        raise SystemExit(f"{version} is no version that the app understands")
     size = next(a["size"] for a in release["assets"] if a["name"] == "Wholdit.zip")
     page, changelog = (ROOT / "site/index.html").read_text(), (ROOT / "CHANGELOG.md").read_text()
     date = re.search(rf"^## {re.escape(version)} \((\d.*?)\)", changelog, re.M)
@@ -101,6 +104,7 @@ def main(folder, is_sample):
     folder = pathlib.Path(folder)
     shutil.copytree(ROOT / "site", folder, dirs_exist_ok=True)
     (folder / "index.html").write_text(page)
+    (folder / "version.json").write_text(json.dumps({"version": version}) + "\n")
     print(f"✓ {folder}: version {version}, {known.count('<li')} known problems")
 
 

@@ -46,7 +46,8 @@ if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q 'get-task-allow'; t
 # Every byte, because `strings` skips the part with the symbols.
 if grep -qa -- '--snapshots' "$BIN"; then fail "Contains debug code"; fi
 if grep -rqaF "$HOME" "$APP"; then fail "Contains a private path"; fi
-if otool -L "$BIN" | grep -qE 'Network\.framework|CFNetwork|WebKit'; then fail "Links a networking framework"; fi
+# CFNetwork is needed to ask the website for the newest version. A test checks that only UpdateCheck.swift uses it.
+if otool -L "$BIN" | grep -qE '/Network\.framework|WebKit'; then fail "Links a networking framework it doesn't need"; fi
 [ -f "$APP/Contents/Resources/LICENSE" ] || fail "The license is missing"
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")
 grep -q "^## $VERSION" CHANGELOG.md || fail "CHANGELOG.md says nothing about $VERSION"

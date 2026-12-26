@@ -27,7 +27,7 @@ extension PanelView {
     private var heard: [SoundMaker] { Array((sounds.report?.makers ?? []).prefix(3)) }
     private var portsInUse: PortList? { ports.list.flatMap { $0.isReliable && $0.mine.isEmpty ? nil : $0 } }
     private var hasRows: Bool {
-        !model.drives.isEmpty || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || !heard.isEmpty || portsInUse != nil || isLooking
+        !model.drives.isEmpty || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || !heard.isEmpty || portsInUse != nil || isLooking
             || sleep.report.map { !$0.isReliable || Labels.sleepNote($0) != nil } == true || sounds.report?.isReliable == false
     }
 
@@ -61,6 +61,10 @@ extension PanelView {
             RowButton(name: Labels.ports, detail: Labels.portsSummary(list)) { SymbolTile(symbol: "network", tint: .accent) } run: { panel.showsPorts = true }
         }
         if isLooking { GroupNote(Labels.lookingForSleep) }
+        // Last, so that it never moves something that is about to be clicked.
+        if let newest = update.available {
+            GroupRow(name: Labels.updateIsOut(newest), detail: Labels.updateYouHave(update.current)) { SymbolTile(symbol: "arrow.down", tint: .accent) } trailing: { UpdateButton() }
+        }
     }
 
     /// "Couldn't check" must never look like "nothing". A click checks again.
