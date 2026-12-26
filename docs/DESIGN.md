@@ -4,6 +4,8 @@
 
 Wholdit is a calm helper with a bit of mischief. The user arrives annoyed, so the answer comes first and the charm second.
 
+**Every card opens with a small scene:** the stuck thing, the icon of what is holding it stuck to its corner, and Plunk beside it. Plunk points at the icon, pulls on it like a real plunger, and pops it off. The picture says the same as the headline below it.
+
 It must not look like Jelly, a friend's app. That means **no radial wheel, no blob character, no orange**.
 
 ## The character: Plunk
@@ -20,11 +22,11 @@ Plunk is a small plunger with a face. A plunger's only job is getting things uns
 | Window opens | One short wave and a blink |
 | Idle | Stands still. No constant movement. The eyes follow the pointer while it is over the window |
 | Something dragged over | Reaches for it with both hands, eyes wide |
-| Inspecting | Looks left and right through a magnifying glass |
-| Found the blocker | Points at the answer below |
-| Fixing | Two pulls at its own handle |
-| Fixed | One "pop", a small hop, both hands up, a laugh |
-| Couldn't fix | Tilts, hands together, looks sorry. Never cries |
+| Inspecting | Stands to the right and holds a magnifying glass over the stuck thing |
+| Found the blocker | Points sideways at the holder's icon |
+| Fixing | Sticks to the icon and tugs, both hands on the handle, eyes squeezed |
+| Fixed | One "pop", a small hop, both hands up, a laugh. The icon flies off and a tick springs in |
+| Couldn't fix, or no answer | Tilts, hands together, looks sorry. Never cries |
 
 The **pop** is the signature moment. It belongs in every demo, so give it the most care.
 
@@ -38,26 +40,66 @@ The **pop** is the signature moment. It belongs in every demo, so give it the mo
 | Plunk's cup | `#E11D48` raspberry | `#FB7185` |
 | Plunk's handle | `#D6A15E` wood | `#E0B27A` |
 | Plunk's shading | cup `#FB5C7E` to `#BE123C`, handle `#B07F42`, cheeks `#FF8FA6` | cup `#FDA4B4` to `#E8536C`, handle `#BD8F58`, cheeks `#FFC2CC` |
+| Supporting text | `#54585D` | `#B9BDC3` |
 | Warning | System orange | System orange |
+
+With **Increase Contrast** on: accent `#0B5A54` / `#5EEAD4`, supporting text `#2E3236` / `#E4E7EB`, and stronger lines around groups.
 
 Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an alarm.
 
 ## Type and spacing
 
 - SF Pro Rounded for the headline, SF Pro for the rest, SF Mono for ports and paths
-- Headline 17 pt semibold, body 13 pt, details 11 pt
-- Panel 340 pt wide unless the user changes it, 16 pt padding, 16 pt corners. Plunk is 84 pt tall
-- One main button per card
-- News about the last step ("something restarted it") goes under the headline, with a warning sign
+- Headline 17 pt bold, body and supporting line 13 pt, details 11 pt
+- Panel 340 pt wide unless the user changes it, 16 pt padding. Window corners 24 pt, groups 14 pt
+- The window keeps the system material. No Liquid Glass
+
+## The card
+
+One layout for drives, files, ports, sleep, sound and the front app, and for looking, waiting, done and failed. Everything is centred.
+
+| Part | Rules |
+|---|---|
+| Top bar, 28 pt | Close, then a round **Back** on cards that can go back. A round menu button on the right |
+| Scene, 308 x 124 pt | See below. Hidden from VoiceOver |
+| Headline | Names the holder: "Node is using port 3000" |
+| Supporting line | One new fact. Never repeats the headline |
+| Buttons | At most two capsules, 34 pt high. The quieter one on the left, the main one wider on the right. Stacked when a long name doesn't fit |
+| Menu | Everything else: Details, Check Again, Close Tab, Quit Browser. Then Settings and Quit Wholdit |
+
+- News about the last step ("something restarted it") goes under the headline, with a warning sign.
+- With several holders or tabs, the list with its own buttons stands under the headline.
+- Title Case on buttons and menus, sentence case everywhere else.
+
+## The scene
+
+Positions inside 308 x 124 pt. Icons are placed by their top left corner, Plunk by the middle of its foot.
+
+| Piece | Where | What |
+|---|---|---|
+| Stuck thing | 88 x 88 at (58, 22) | The real Finder icon for drives and files. A simple drawing of a Mac, a speaker or a port |
+| Holder | 46 x 46 at (122, 68) | The real app icon, a lock, or a terminal tile for command-line tools. **Nothing at all when it's unknown** |
+| Tick | 34 pt at (126, 76) | Accent colour, only after a fix that was checked |
+
+| Moment | Plunk, 79 pt tall |
+|---|---|
+| Start | Foot at (154, 112), alone, idle |
+| Looking | Foot at (214, 112), mirrored, magnifying glass towards the stuck thing |
+| Found | Foot at (214, 112), mirrored, pointing sideways at the holder |
+| Pulling | Foot at (161, 77) on the holder, turned 46 degrees around the foot, tugging |
+| Done | Foot back at (214, 112), the pop. The holder flies up and right and fades |
+| No answer, or failed | Foot at (214, 112), sorry |
+
+With several holders, the first one's icon is shown with "+2" on it.
 
 ## Window size
 
 - Every edge and corner can be dragged. The width goes from 320 to 640 pt and is remembered.
 - Until someone drags the height, the window is exactly as tall as what it shows.
 - The start screen and cards with a long list each remember their own height. Short cards can be dragged taller, but the next card fits its content again.
-- The start screen may be lower than its content. Then it scrolls under Plunk, who stays in place. In a window with its own height, lists are shown whole.
+- The start screen may be lower than its content. Then it scrolls under the scene, which stays in place. In a window with its own height, lists are shown whole.
 - Other cards never get lower than their content, so no button is hidden. Only a very small display makes them scroll.
-- In a taller window the long list grows first. Then Plunk grows into the free space, up to 1.8 times.
+- In a taller window the long list grows first. Then the scene grows into the free space, up to 1.8 times.
 - **Reset** in Settings goes back to the normal size. So does a double-click on the top edge.
 
 ## Screens
@@ -66,79 +108,47 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 
 ```text
 ┌──────────────────────────────────┐
+│ (x)                          (…) │
 │            (Plunk)               │
-│       What's stuck?              │
-│ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │
-│  Drop a drive, file or folder here │
-│           [ Choose… ]            │
-│ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
-│  Drives                          │
+│         What's stuck?            │
+│ Drop a drive, file or folder,    │
+│          or choose…              │
 │ ┌──────────────────────────────┐ │
-│ │ SANDISK 64          [Eject]  │ │
-│ └──────────────────────────────┘ │
-│  Keeping your Mac awake          │
-│ ┌──────────────────────────────┐ │
-│ │ Music               [Quit…]  │ │
-│ │ For 8 minutes, using sound   │ │
-│ └──────────────────────────────┘ │
-│  Who made that sound?            │
-│ ┌──────────────────────────────┐ │
-│ │ Mail             [Settings…] │ │
+│ │ SANDISK 64          ( Eject )│ │
+│ │ Music                      › │ │
+│ │ Keeps your Mac awake         │ │
+│ │ Mail                       › │ │
 │ │ Notification, 2 minutes ago  │ │
-│ └──────────────────────────────┘ │
-│ ┌──────────────────────────────┐ │
 │ │ Ports                      › │ │
-│ │ For developers. 4 in use     │ │
+│ │ 4 in use, for developers     │ │
 │ └──────────────────────────────┘ │
 └──────────────────────────────────┘
 ```
 
-**What jumped to the front?** comes after the drives, but only when something did. An empty section would suggest that Wholdit sees everything.
+- One group of rows, 48 pt each, with only what is happening now: drives, what jumped to the front, what keeps the Mac awake, sounds, ports. Nothing to show means no row.
+- Drives have an **Eject** button. All other rows can be clicked anywhere and show a chevron. Clicking a row never closes anything.
+- A check that failed has a row that says so. "Couldn't check" must never look like "nothing".
+- **Ports** opens a page with the full list and "Check another port". The menu goes there too, for when no port is in use.
+- **Check the Trash**, **Settings** and **Quit Wholdit** are in the menu.
+- During a drag the whole window lights up.
 
-Rows sit in groups with 10 pt corners. Ports are folded, because most people never need them, and stay open once someone opens them.
-
-**Quit…**, **Stop…** (for small tools) and **Free…** open a card and close nothing. Things that Wholdit can't quit say **Details** instead.
-
-### Blocked
-
-```text
-┌──────────────────────────────────┐
-│  VLC is holding SANDISK 64       │
-│                                  │
-│  [icon] VLC                      │
-│         has lecture.mp4 open     │
-│                                  │
-│  [ Quit VLC and eject ]          │
-│  Show VLC              Details ▸ │
-└──────────────────────────────────┘
-```
-
-### Done
+### Blocked, and done
 
 ```text
-┌──────────────────────────────────┐
-│            (Plunk, pop!)         │
-│        Safe to unplug            │
-│        SANDISK 64 is out.        │
-└──────────────────────────────────┘
+┌──────────────────────────────────┐  ┌──────────────────────────────────┐
+│ (x) (<)                      (…) │  │ (x)                          (…) │
+│    [drive][VLC]<-(Plunk)         │  │    [drive][tick]  (Plunk, pop!)  │
+│    VLC is holding SANDISK 64     │  │          Safe to unplug          │
+│     It has lecture.mp4 open.     │  │        SANDISK 64 is out.        │
+│ (Show VLC) (Quit VLC and Eject)  │  │ (             Done             ) │
+└──────────────────────────────────┘  └──────────────────────────────────┘
 ```
 
-### A browser tab that plays
+### Waiting
 
-```text
-┌──────────────────────────────────┐
-│  [icon] “lofi radio” is playing  │
-│         A tab in Brave Browser   │
-│                                  │
-│  [ Pause ]                       │
-│  Close tab   Show tab            │
-│  Back   Quit Brave Browser       │
-└──────────────────────────────────┘
-```
+First only **Stop Waiting**. After three seconds **Show VLC** is the main button. After ten seconds **Force Quit…** stands on its left, and stopping moves to Back and the menu. Force Quit… asks again: **Keep Waiting** is the main button and what Return does.
 
-With several tabs, each has its own row with **Mute** (or **Show**) and **Close**. The big button is always the gentlest thing that works: Pause, then Mute, then Close.
-
-Also design: inspecting, waiting for an app to save, several blockers, nothing found, unknown blocker, and something restarted it.
+Also design: inspecting, several blockers, nothing found, unknown blocker, and something restarted it.
 
 ## Wording
 
@@ -159,13 +169,14 @@ Name the thing, say what it is doing, then offer the fix.
 
 - No "process", "PID", "SIGTERM" or "mount" outside Details.
 - No "Oops!", and no blaming the user.
-- Buttons say exactly what happens: "Quit VLC and eject", never "Fix" or "OK".
+- Buttons say exactly what happens: "Quit VLC and Eject", never "Fix" or "OK".
 
 ## Motion and sound
 
 - Panel opens in 0.2 s. The pop is a spring of about 0.4 s.
+- The height of the window changes over 0.32 s, and the top edge stays where it is. The pieces of the scene move with a spring of about 0.45 s. Text crossfades.
 - The answer never waits for an animation.
-- With Reduce Motion on, use fades and no hop.
+- With Reduce Motion on, only fades: nothing moves, tugs or hops, and the window changes its height at once.
 - One soft pop sound, **off** by default.
 
 ## Accessibility
