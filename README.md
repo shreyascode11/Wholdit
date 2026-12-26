@@ -140,10 +140,10 @@ It needs no permission to start. macOS may ask once before Wholdit looks at a dr
 You need macOS 14 or later. It runs on Apple Silicon and Intel.
 
 1. [Download **Wholdit.zip**](https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip), open it, and drag Wholdit into **Applications**.
-2. Open Wholdit. macOS says that it can't verify the app. Click **Done**.
-3. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. The button is there for about an hour after step 2.
+2. Open Wholdit. macOS says **“Wholdit” Not Opened**. Click **Done**, not the blue **Move to Bin** (or **Move to Trash**), which throws Wholdit away.
+3. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. The button is there for about an hour after step 2. If it's gone, open Wholdit again first.
 
-You do this only once. macOS warns you because Wholdit isn't registered with Apple, which costs $99 a year.
+macOS remembers this, but may ask again for a new version. It warns you because Wholdit isn't registered with Apple, which costs $99 a year.
 
 <details>
 <summary>Don't want to trust a download? Build it yourself</summary>
