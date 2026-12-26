@@ -84,10 +84,11 @@ import WholditKit
 
     static func write(to folder: URL) {
         Task {
+            let few = ["idle", "blocked", "ports", "settings", "force-question"] // with Increase Contrast
             let only = CommandLine.arguments.firstIndex(of: "--only").map { CommandLine.arguments[$0 + 1] }
-            for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] where only == nil || only == mode {
-                for sample in screens() {
-                    let host = NSHostingView(rootView: sample.view.background(Color(nsColor: .windowBackgroundColor)))
+            for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua), ("light-contrast", .aqua), ("dark-contrast", .darkAqua)] where only == nil || mode.hasPrefix(only!) {
+                for sample in screens() where !mode.hasSuffix("contrast") || few.contains(sample.name) {
+                    let host = NSHostingView(rootView: sample.view.background(Color(nsColor: .windowBackgroundColor)).environment(\._colorSchemeContrast, mode.hasSuffix("contrast") ? .increased : .standard))
                     let window = NSWindow(contentRect: NSRect(origin: .zero, size: host.fittingSize), styleMask: .borderless, backing: .buffered, defer: false)
                     window.appearance = NSAppearance(named: name)
                     window.contentView = host

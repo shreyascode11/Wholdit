@@ -38,6 +38,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private var freshness: Task<Void, Never>?
     private let host: FirstClickHost
     private var heightBeforeDrag: CGFloat = 0
+    /// The window opened or closed.
+    var onShown: (Bool) -> Void = { _ in }
 
     init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences) {
         self.model = model
@@ -76,6 +78,9 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         let material = NSVisualEffectView()
         material.material = .popover
         material.state = .active
+        material.maskImage = Self.rounded
+        panel.isOpaque = false
+        panel.backgroundColor = .clear // or its own corners would show behind ours
         host.rootView.onChoose = { [weak self] in self?.drop($0) }
         host.rootView.onNormalSize = { [weak self] in self?.useNormalSize() }
         for view in [material, host] {
@@ -91,6 +96,18 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     /// The real window, for `--snapshots`.
     var windowForSnapshots: NSWindow { panel }
     #endif
+
+    /// Stretches in the middle, so it fits every size of window.
+    private static var rounded: NSImage {
+        let r = Theme.panelCorner, image = NSImage(size: NSSize(width: r * 2 + 1, height: r * 2 + 1), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: r, yRadius: r).fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: r, left: r, bottom: r, right: r)
+        image.resizingMode = .stretch
+        return image
+    }
 
     // MARK: Size
 
@@ -119,7 +136,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if free - room != state.spare { state.spare = free - room }
     }
 
-    func windowWillClose(_ notification: Notification) { (sounds.isShown, state.isShown) = (false, false) }
+    func windowWillClose(_ notification: Notification) { (sounds.isShown, state.isShown) = (false, false); onShown(false) }
     func windowWillStartLiveResize(_ notification: Notification) { heightBeforeDrag = panel.frame.height }
     func windowDidResize(_ notification: Notification) {
         guard panel.inLiveResize else { return }
@@ -186,6 +203,11 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         }
     }
 
+    func openSettings(under icon: NSRect?) {
+        open(under: icon)
+        state.showsSettings = true
+    }
+
     /// For news nobody asked for: the window appears, but typing keeps going where it went before.
     func showNotice(under icon: NSRect?) {
         (state.showsSettings, state.showsPorts) = (false, false)
@@ -221,6 +243,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         let show = { [panel] in takesFocus ? panel.makeKeyAndOrderFront(nil) : panel.orderFrontRegardless() }
         panel.level = .floating
         (sounds.isShown, state.isShown) = (true, true)
+        onShown(true)
         sounds.refresh()
         focus.updateAges()
         guard !panel.isVisible else { sleep.refresh(); return show() }

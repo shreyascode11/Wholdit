@@ -1,12 +1,12 @@
 import Foundation
 
-/// Headlines, buttons and hints.
+/// Headlines, buttons and hints. Buttons and menus are in Title Case, everything else is in sentence case.
 public enum Labels {
     public static let whatsStuck = "What's stuck?"
     public static let dropHint = "Drop a drive, file or folder, or"
     public static let chooseLink = "choose…"
     public static let eject = "Eject"
-    public static let tryAgain = "Try again"
+    public static let tryAgain = "Try Again"
     public static let back = "Back"
     public static let cancel = "Cancel"
     public static let done = "Done"
@@ -15,9 +15,10 @@ public enum Labels {
     public static let quitWholdit = "Quit Wholdit"
     public static let closeWindow = "Close"
     public static let openPanel = "Wholdit. Drop something that is stuck here."
-    public static let stopWaiting = "Stop waiting"
-    public static let keepWaiting = "Keep waiting"
-    public static let forceQuit = "Force quit…"
+    public static let openWholdit = "Open Wholdit"
+    public static let stopWaiting = "Stop Waiting"
+    public static let keepWaiting = "Keep Waiting"
+    public static let forceQuit = "Force Quit…"
     public static let dropNow = "Drop it. I'll take a look."
 
     public static func ejectName(_ name: String) -> String { "Eject \(Sentences.clean(name))" }
@@ -25,7 +26,7 @@ public enum Labels {
     public static func confirm(_ volume: Volume, _ others: [String]) -> String {
         others.isEmpty ? "If something is holding it, I'll tell you what." : "\(Sentences.clean(volume.name)) shares a disk with \(list(others)). They all eject together."
     }
-    public static func confirmEject(_ others: [String]) -> String { others.isEmpty ? eject : "Eject all of them" }
+    public static func confirmEject(_ others: [String]) -> String { others.isEmpty ? eject : "Eject All of Them" }
     /// Also in project.yml, for Finder's menu.
     public static let service = "Check with Wholdit"
     public static func ejecting(_ v: Volume) -> String { "Ejecting \(Sentences.clean(v.name))…" }
@@ -74,7 +75,7 @@ public enum Labels {
     }
     /// The drive only ejects by itself when this was the last thing holding it.
     public static func quit(_ b: Blocker, isOnlyOne: Bool) -> String {
-        "Quit \(Sentences.clean(b.displayName))" + (isOnlyOne ? " and eject" : "")
+        "Quit \(Sentences.clean(b.displayName))" + (isOnlyOne ? " and Eject" : "")
     }
     public static func show(_ name: String) -> String { "Show \(Sentences.clean(name))" }
 
@@ -85,7 +86,7 @@ public enum Labels {
     public static func forceQuestion(_ b: Blocker) -> String { "\(forceHeadline(b)) \(forceWarning)" }
     public static func forceHeadline(_ b: Blocker) -> String { "Force quit \(Sentences.clean(b.displayName))?" }
     public static let forceWarning = "Unsaved changes will be lost."
-    public static func forceConfirm(_ b: Blocker) -> String { "Force quit \(Sentences.clean(b.displayName))" }
+    public static func forceConfirm(_ b: Blocker) -> String { "Force Quit \(Sentences.clean(b.displayName))" }
 
     public static let safe = "Safe to unplug"
     public static func out(_ names: [String]) -> String { "\(list(names)) \(names.count == 1 ? "is" : "are") out." }
@@ -95,7 +96,7 @@ public enum Labels {
 
     public static let welcome = "Hi, I'm Plunk"
     public static let welcomeText = "Drop something stuck in here, and I'll tell you what's holding it."
-    public static let tryPractice = "Try it with a practice file"
+    public static let tryPractice = "Try It with a Practice File"
     public static let skip = "Skip"
     public static let welcomeLogin = "So it can tell you who is holding a drive when Finder can't eject it."
     public static let practiceName = "Practice file.txt"
@@ -109,11 +110,11 @@ public enum Labels {
     public static let windowSize = "Window size"
     public static let windowSizeHint = "Drag any edge or corner to change it."
     public static let normalSize = "Reset"
-    public static let resetWindowSize = "Reset window size"
+    public static let resetWindowSize = "Reset Window Size"
     public static let popSound = "Play a soft pop when something comes free"
     public static func version(_ v: String) -> String { "Wholdit \(v)" }
     public static let about = "Free and open source. Wholdit never goes online, and nothing leaves your Mac."
-    public static let sourceCode = "Source code on GitHub"
+    public static let sourceCode = "Source Code on GitHub"
     public static let sourceURL = URL(string: "https://github.com/shreyascode11/Wholdit")!
 
     // MARK: Sound
@@ -153,17 +154,17 @@ public enum Labels {
     public static func tabPermission(_ m: SoundMaker) -> String {
         "To see and stop a single tab in \(soundName(m)), Wholdit needs the Accessibility permission. macOS says that it lets an app control your Mac. Wholdit uses it only to read tab names, press the buttons on a tab, and press play/pause."
     }
-    public static let givePermission = "Give permission…"
+    public static let givePermission = "Give Permission…"
     public static let permissionHint = "Switch on Wholdit in the list, then come back. This window notices it by itself."
     public static func browserHeadline(_ m: SoundMaker) -> String { "\(soundName(m)) is using the speakers" }
     public static func inBrowser(_ m: SoundMaker) -> String { "In \(soundName(m))." }
     public static let noTabFound = "I can't see which tab it is. It may be a call, a small floating video, a window on another desktop, or one of so many tabs that it doesn't fit in the window."
     public static let pauseTab = "Pause"
-    public static let muteTab = "Mute tab"
+    public static let muteTab = "Mute Tab"
     public static let mute = "Mute"
-    public static let closeTab = "Close tab"
+    public static let closeTab = "Close Tab"
     public static let closeIt = "Close"
-    public static let showTab = "Show tab"
+    public static let showTab = "Show Tab"
     public static func quitBrowser(_ m: SoundMaker) -> String { "Quit \(soundName(m))" }
     public static func tabIn(_ m: SoundMaker) -> String { "A tab in \(soundName(m))" }
     public static func tabButtonSpoken(_ button: String, _ t: PlayingTab) -> String { "\(button) \(tabTitle(t))" }
@@ -338,8 +339,8 @@ public enum Labels {
         if case .folderLocked(let folder) = f.reason { return "Unlock \(Sentences.clean(folder))" }
         return count == 1 ? "Unlock" : unlockAll(count) + "…"
     }
-    public static func unlockAll(_ count: Int) -> String { "Unlock \(Sentences.things(count))" }
-    public static func unlockQuestion(_ count: Int) -> String { unlockAll(count) + "?" }
+    public static func unlockAll(_ count: Int) -> String { "Unlock \(Sentences.things(count).replacingOccurrences(of: "thing", with: "Thing"))" }
+    public static func unlockQuestion(_ count: Int) -> String { "Unlock \(Sentences.things(count))?" }
     public static func unlockScope(_ url: URL) -> String { "This removes the locks in \(short(url)). Nothing is deleted." }
     public static func waitingForFile(_ b: Blocker, _ stage: WaitStage) -> String { stage == .asked ? "I'll look again as soon as it closes." : waiting(b, stage) }
 
@@ -366,7 +367,7 @@ public enum Labels {
         return !list.isReliable ? portsFailed : list.mine.isEmpty ? noPorts : "\(list.mine.count) in use by your apps."
     }
     public static let checkPort = "Check a Port…"
-    public static let refresh = "Look again"
+    public static let refresh = "Look Again"
     public static let checkAnother = "Check another port"
     public static let portExample = "Number"
     public static let check = "Check"
@@ -374,14 +375,14 @@ public enum Labels {
     public static let noPorts = "None of your apps are using a port."
     public static let portsFailed = "I couldn't get the list of ports."
     public static let hiddenPorts = "macOS hides ports that belong to other users. Type a number to check one."
-    public static let copyCommand = "Copy command"
+    public static let copyCommand = "Copy Command"
     public static let copied = "Copied"
     public static let openSettings = "Open System Settings"
-    public static let checkAgain = "Check again"
+    public static let checkAgain = "Check Again"
     public static let notSureYet = "Not sure yet"
     public static let edit = "Edit", cut = "Cut", copy = "Copy", paste = "Paste", selectAll = "Select All"
 
-    public static func systemPorts(_ count: Int, isShown: Bool) -> String { isShown ? "Hide system ports" : "Show system ports (\(count))" }
+    public static func systemPorts(_ count: Int, isShown: Bool) -> String { isShown ? "Hide System Ports" : "Show System Ports (\(count))" }
     public static func checking(_ port: UInt16) -> String { "Checking port \(port)…" }
     public static func portRow(_ r: PortReport) -> String {
         guard let h = r.holders.first else { return "" }
@@ -410,9 +411,9 @@ public enum Labels {
     }
     public static func portFree(_ port: UInt16) -> String { "Port \(port) is free" }
     public static let portReady = "You can use it now."
-    /// "Free port 3000" is only promised when nothing else holds it, and never for an app, because the whole app closes.
+    /// "Free Port 3000" is only promised when nothing else holds it, and never for an app, because the whole app closes.
     public static func free(_ h: PortHolder, port: UInt16, isOnlyOne: Bool) -> String {
-        h.blocker.kind == .app || !isOnlyOne ? "Quit \(Sentences.clean(h.blocker.displayName))" : "Free port \(port)"
+        h.blocker.kind == .app || !isOnlyOne ? "Quit \(Sentences.clean(h.blocker.displayName))" : "Free Port \(port)"
     }
     public static func explain(_ h: PortHolder) -> String? {
         switch h.advice {

@@ -293,6 +293,13 @@ Tried with small test apps of our own.
 | "Any input" is always the latest input | False on GitHub's machines, which have no keyboard or mouse. Nothing depends on it |
 | CPU with the window open | About 1%. Nothing runs until an app comes forward |
 
+## The new window (26 December 2026, macOS 27.2.1)
+
+| Question | Answer |
+|---|---|
+| Does an `NSColor` with a stronger version for Increase Contrast work in SwiftUI? | **No.** SwiftUI hands it the plain light or dark appearance, whatever the setting is. A `ShapeStyle` that reads `colorSchemeContrast` works |
+| Does `icon(for: .volume)` give a drive? | **No**, a folder. The real icon of a connected drive is right. For a drive that is gone, `External.icns` from `IOStorageFamily.kext` is used |
+
 ## Hand tests still open
 
 Results go here.

@@ -5,15 +5,19 @@ import WholditKit
 @MainActor final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let onClick: () -> Void
+    /// For a right-click.
+    private let menu: NSMenu
 
-    init(onClick: @escaping () -> Void, onHover: @escaping (Bool) -> Void, onDrop: @escaping ([URL]) -> Void) {
+    init(menu: NSMenu, onClick: @escaping () -> Void, onHover: @escaping (Bool) -> Void, onDrop: @escaping ([URL]) -> Void) {
         self.onClick = onClick
+        self.menu = menu
         super.init()
         guard let button = item.button else { return }
         button.image = Self.plunk()
         button.toolTip = Labels.openPanel
         button.target = self
         button.action = #selector(clicked)
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         let drop = ClickThroughDropView(frame: button.bounds)
         drop.autoresizingMask = [.width, .height]
         drop.onHover = onHover
@@ -21,7 +25,23 @@ import WholditKit
         button.addSubview(drop)
     }
 
-    @objc private func clicked() { onClick() }
+    @objc private func clicked() {
+        let event = NSApp.currentEvent
+        guard event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true else { return onClick() }
+        // With a menu, the next click opens it. Without one, clicks come back here.
+        item.menu = menu
+        item.button?.performClick(nil)
+        item.menu = nil
+        highlight(isOpen)
+    }
+
+    private var isOpen = false
+    /// Like a system menu: dark while its window is open.
+    func highlight(_ isOpen: Bool) {
+        self.isOpen = isOpen
+        // Not right away: the end of the click would switch it off again.
+        DispatchQueue.main.async { [item] in item.button?.highlight(isOpen) }
+    }
 
     /// A template image, so macOS picks the colour that fits the menu bar.
     static func plunk() -> NSImage {

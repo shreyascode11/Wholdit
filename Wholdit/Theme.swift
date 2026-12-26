@@ -7,7 +7,7 @@ typealias ViewState = SwiftUI.State
 
 /// The only place for colours, sizes and spacing. Values come from docs/DESIGN.md.
 enum Theme {
-    static let accent = dynamic(light: 0x0F766E, dark: 0x2DD4BF)
+    static let accent = ContrastStyle(light: 0x0F766E, dark: 0x2DD4BF, strongLight: 0x0B5A54, strongDark: 0x5EEAD4)
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x06302C)
     static let warning = Color(nsColor: .systemOrange)
     /// Raspberry and wood belong to Plunk alone.
@@ -33,13 +33,12 @@ enum Theme {
     static let onBadge = dynamic(light: 0xFFFFFF, dark: 0x202327)
     static let window = Color(nsColor: .windowBackgroundColor)
     /// For supporting text. The system's own grey is too faint for 4.5:1 on a light panel.
-    static let quiet = Color(nsColor: .labelColor).opacity(0.72)
-    static let subtle = Color(nsColor: .labelColor).opacity(0.06)
+    static let quiet = ContrastStyle(light: 0x54585D, dark: 0xB9BDC3, strongLight: 0x2E3236, strongDark: 0xE4E7EB)
+    static let subtle = ContrastStyle(ink: 0.06, strong: 0.12)
     /// Behind a group of rows, and the line between them.
-    static let group = Color(nsColor: .labelColor).opacity(0.04)
-    static let line = Color(nsColor: .labelColor).opacity(0.08)
-    static let outline = Color(nsColor: .labelColor).opacity(0.25)
-    static let subtleHover = Color(nsColor: .labelColor).opacity(0.12)
+    static let group = ContrastStyle(ink: 0.04, strong: 0.04)
+    static let line = ContrastStyle(ink: 0.08, strong: 0.4)
+    static let subtleHover = ContrastStyle(ink: 0.12, strong: 0.2)
 
     static let headline = Font.system(size: 17, weight: .bold, design: .rounded)
     static let body = Font.system(size: 13)
@@ -56,8 +55,8 @@ enum Theme {
     static let gap: CGFloat = 12
     static let tight: CGFloat = 4
     static let corner: CGFloat = 8
-    static let groupCorner: CGFloat = 10
-    static let panelCorner: CGFloat = 16
+    static let groupCorner: CGFloat = 14
+    static let panelCorner: CGFloat = 24
     static let icon: CGFloat = 32
     static let row: CGFloat = 48
     static let rowIcon: CGFloat = 28
@@ -75,6 +74,24 @@ enum Theme {
             let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
             return NSColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: 1)
         })
+    }
+}
+
+/// A colour with a stronger version for people who switched on Increase Contrast.
+/// SwiftUI doesn't tell an `NSColor` about that setting, so this asks for it.
+struct ContrastStyle: ShapeStyle {
+    private let light: Color, dark: Color, strongLight: Color, strongDark: Color
+
+    init(light: Int, dark: Int, strongLight: Int, strongDark: Int) {
+        func color(_ hex: Int) -> Color { Color(.sRGB, red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255) }
+        (self.light, self.dark, self.strongLight, self.strongDark) = (color(light), color(dark), color(strongLight), color(strongDark))
+    }
+    /// The colour of text, seen through.
+    init(ink alpha: Double, strong: Double) { (light, dark, strongLight, strongDark) = (.black.opacity(alpha), .white.opacity(alpha), .black.opacity(strong), .white.opacity(strong)) }
+
+    func resolve(in environment: EnvironmentValues) -> Color {
+        let isStrong = environment.colorSchemeContrast == .increased
+        return environment.colorScheme == .dark ? isStrong ? strongDark : dark : isStrong ? strongLight : light
     }
 }
 
@@ -129,7 +146,7 @@ struct RowButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .background { Rectangle().fill(isHovered || configuration.isPressed ? Theme.subtle : .clear).padding(.horizontal, -Theme.gap) }
+                .background { Rectangle().fill(Theme.subtle).opacity(isHovered || configuration.isPressed ? 1 : 0).padding(.horizontal, -Theme.gap) }
                 .overlay { RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.accent, lineWidth: 2).padding(.horizontal, -Theme.tight * 2).padding(.vertical, 3).opacity(isFocused ? 1 : 0) }
                 .opacity(configuration.isPressed ? 0.75 : 1)
                 .contentShape(.rect)

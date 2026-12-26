@@ -30,10 +30,12 @@ import WholditKit
         let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences)
         self.panel = panel
         icon = StatusItemController(
+            menu: iconMenu(),
             onClick: { [weak self] in panel.isInFront ? panel.close() : self?.openPanel() },
             // Opens on hover, so there is a big target when the icon is hard to hit.
             onHover: { [weak self] isOver in if isOver, !panel.isInFront { self?.openPanel(); panel.closeUnlessSomethingIsDropped() } },
             onDrop: { [weak self] urls in self?.openPanel(); panel.drop(urls) })
+        panel.onShown = { [weak self] in self?.icon?.highlight($0) }
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(drivesChanged), name: name, object: nil)
         }
@@ -76,12 +78,25 @@ import WholditKit
         item.submenu = edit
         main.addItem(item)
         let window = NSMenu(), windowItem = NSMenuItem()
+        window.addItem(withTitle: Labels.settingsMenu, action: #selector(openSettings), keyEquivalent: ",").target = self
         window.addItem(withTitle: Labels.closeWindow, action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         window.addItem(withTitle: Labels.quitWholdit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         windowItem.submenu = window
         main.addItem(windowItem)
         return main
     }
+
+    /// For a right-click on the icon.
+    private func iconMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.addItem(withTitle: Labels.openWholdit, action: #selector(openFromMenu), keyEquivalent: "").target = self
+        menu.addItem(withTitle: Labels.settingsMenu, action: #selector(openSettings), keyEquivalent: "").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: Labels.quitWholdit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        return menu
+    }
+    @objc private func openFromMenu() { openPanel() }
+    @objc private func openSettings() { panel?.openSettings(under: icon?.frameOnScreen) }
 
     @objc private func drivesChanged() { model.refresh() }
     private func openPanel() { panel?.open(under: icon?.frameOnScreen) }
