@@ -51,6 +51,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
         host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, scrolls: true))
         host.sizingOptions = [] // the window decides, see `fit`
+        host.safeAreaRegions = [] // our own bar goes beside the close button
         super.init()
         state.startHeight = preferences.startHeight
         state.cardHeight = preferences.cardHeight
@@ -97,7 +98,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private func fit(on display: NSRect? = nil) {
         guard !panel.inLiveResize, state.contentHeight > 0 else { return }
         let screen = display ?? panel.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
-        let isStart = host.rootView.showsDropArea, most = max(Theme.lowestHeight, screen.height - Theme.padding), needed = min(most, self.needed)
+        let isStart = host.rootView.isStartScreen, most = max(Theme.lowestHeight, screen.height - Theme.padding), needed = min(most, self.needed)
         let chosen = isStart ? state.startHeight : max(needed, (state.hasLongList ? state.cardHeight : state.shortCardHeight) ?? 0)
         let height = min(most, chosen ?? needed)
         panel.minSize = NSSize(width: Theme.widths.lowerBound, height: isStart ? min(needed, Theme.lowestHeight) : needed)
@@ -110,8 +111,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         shareRoom()
     }
     /// With a long list at its normal height.
-    private var needed: CGFloat { (host.safeAreaInsets.top + Theme.padding - Theme.gap + Theme.plunk + state.neededHeight).rounded(.up) }
-    /// Free height goes to a long list first, and what is left goes to Plunk.
+    private var needed: CGFloat { (Theme.topBar + Theme.scene.height + state.neededHeight).rounded(.up) }
+    /// Free height goes to a long list first, and what is left goes to the scene.
     private func shareRoom() {
         let free = max(0, panel.frame.height - needed), room = min(free, max(0, (state.list?.full ?? 0) - PanelState.listHeight))
         if room != state.listRoom { state.listRoom = room }
@@ -126,7 +127,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         // Dragging a side, or a corner almost sideways, leaves the height to the content.
         let height = panel.frame.height
         guard abs(height - heightBeforeDrag) > 8 else { return }
-        if host.rootView.showsDropArea { state.startHeight = height } else if state.hasLongList { state.cardHeight = height } else { state.shortCardHeight = height }
+        if host.rootView.isStartScreen { state.startHeight = height } else if state.hasLongList { state.cardHeight = height } else { state.shortCardHeight = height }
     }
     func windowDidEndLiveResize(_ notification: Notification) {
         preferences.width = panel.frame.width
@@ -165,7 +166,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         Task { [weak self] in
             while NSEvent.pressedMouseButtons & 1 != 0 { try? await Task.sleep(for: .milliseconds(100)) }
             try? await Task.sleep(for: .milliseconds(500))
-            guard let self, self.panel.isVisible, self.host.rootView.showsDropArea, !self.panel.frame.contains(NSEvent.mouseLocation) else { return }
+            guard let self, self.panel.isVisible, self.host.rootView.isStartScreen, !self.panel.frame.contains(NSEvent.mouseLocation) else { return }
             self.close()
         }
     }

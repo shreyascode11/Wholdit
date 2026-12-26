@@ -16,7 +16,7 @@ struct PlunkView: View {
         _pose = ViewState(initialValue: Self.standsStill ? Self.rest(mood) : Self.rest(.idle))
     }
 
-    private var height: CGFloat { panel?.plunkHeight ?? Theme.plunk }
+    private var height: CGFloat { panel.map { Theme.plunk * $0.sceneHeight / Theme.scene.height } ?? Theme.plunk }
 
     var body: some View {
         Group {

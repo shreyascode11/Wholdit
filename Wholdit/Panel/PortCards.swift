@@ -1,105 +1,63 @@
 import SwiftUI
 import WholditKit
 
-/// Everything the panel shows about one port.
-struct PortCard: View {
-    let ports: PortModel
-
-    var body: some View {
+extension PanelView {
+    /// Everything the panel shows about one port.
+    var portCard: CardInfo {
+        let mood = ports.mood, back = { ports.reset() }
         switch ports.state {
-        case .idle: EmptyView()
+        case .idle: return startCard
         case .checking(let port):
-            Message(title: Labels.checking(port), isBusy: true)
-        case .held(let report): HeldPortCard(ports: ports, report: report)
-        case .waiting(_, let holder, let stage):
-            WaitingCard(blocker: holder.blocker, stage: stage, text: Labels.waiting(holder, stage),
-                        onShow: { ports.show($0) }, onStop: { ports.stopWaiting() }, onForce: { ports.forceQuit(holder, userConfirmed: true) }).id(holder.id)
+            return CardInfo(id: "port-looking", scene: SceneSpec(.port(port), mood: mood), headline: Labels.checking(port), line: Labels.fileProgress(nil), back: back)
+        case .held(let report): return held(report)
+        case .waiting(let report, let holder, let stage):
+            return .waiting(holder.blocker, stage, scene: SceneSpec(.port(report.port), [holder.blocker], mood: mood), text: Labels.waiting(holder, stage), panel: panel,
+                            onShow: { ports.show($0) }, onStop: { ports.stopWaiting() }, onForce: { ports.forceQuit(holder, userConfirmed: true) })
         case .free(let port):
-            Message(title: Sentences.free(port))
-            Actions { EmptyView() } main: { Button(Labels.done) { ports.reset() } }
+            return CardInfo(id: "port-free", scene: SceneSpec(.port(port), mood: mood), headline: Labels.portFree(port), line: Labels.portReady, main: CardAction(Labels.done, back))
         case .clearing(let port):
-            Message(title: Labels.notSureYet, text: Sentences.clearing(port))
-            Actions { Button(Labels.back) { ports.reset() } } main: { Button(Labels.checkAgain) { ports.check(port) } }
+            return CardInfo(id: "port-clearing", scene: SceneSpec(.port(port), mood: mood), headline: Labels.notSureYet, line: Sentences.clearing(port), main: CardAction(Labels.checkAgain) { ports.check(port) }, back: back)
         }
     }
-}
 
-private struct HeldPortCard: View {
-    let ports: PortModel
-    let report: PortReport
-    @ViewState private var copied: UUID?
-
-    /// With a single holder, its fix is the main button. Otherwise "Check again" is.
-    private var onlyOne: PortHolder? { report.holders.count == 1 && hasFix(report.holders[0]) ? report.holders[0] : nil }
-
-    var body: some View {
-        Message(title: Labels.portHeadline(report))
-        if let note = report.note { NoteLine(text: note) }
-        if !report.holders.isEmpty { LongList(count: report.holders.count, most: 3) { list } }
-        if let remark = Sentences.completeness(report) { Text(remark).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
-
-        Actions {
-            Button(Labels.back) { ports.reset() }
-            if let onlyOne {
-                Button(Labels.checkAgain) { ports.check(report.port) }
-                showButton(onlyOne)
-            }
-        } main: {
-            if let onlyOne { fix(onlyOne) } else { Button(Labels.checkAgain) { ports.check(report.port) } }
+    private func held(_ report: PortReport) -> CardInfo {
+        var card = CardInfo(id: "port-held", scene: SceneSpec(.port(report.port), report.holders.map(\.blocker), mood: ports.mood), headline: Labels.portHeadline(report), line: Labels.line(report), note: report.note,
+                            back: { ports.reset() }, processes: report.holders.flatMap(\.blocker.processes))
+        let again = CardAction(Labels.checkAgain) { ports.check(report.port) }
+        guard report.holders.count == 1, let only = report.holders.first else {
+            card.main = again
+            if !report.holders.isEmpty { card.list = AnyView(LongList(count: report.holders.count, most: 3) { list(report) }) }
+            return card
         }
-        if !report.holders.isEmpty { ProcessDetails(processes: report.holders.flatMap(\.blocker.processes)) }
+        if let command = Labels.command(only.advice) { card.list = AnyView(CommandText(command: command)) }
+        guard let fix = fix(only, report, isOnlyOne: true) else { card.main = again; return card }
+        card.main = fix
+        card.quiet = show(only) ?? again
+        if show(only) != nil { card.menu = [again] }
+        return card
     }
 
-    private var list: some View {
+    private func fix(_ holder: PortHolder, _ report: PortReport, isOnlyOne: Bool) -> CardAction? {
+        switch holder.advice {
+        case .quit: CardAction(Labels.free(holder, port: report.port, isOnlyOne: isOnlyOne)) { ports.quit(holder) }
+        case .airPlay: CardAction(Labels.openSettings) { NSWorkspace.shared.open(Labels.airPlaySettings) }
+        case .brewService: CardAction(panel.copied == holder.id ? Labels.copied : Labels.copyCommand) { Labels.command(holder.advice).map { panel.copy($0, for: holder.id) } }
+        case .container, .otherUser, .system, .closeYourself: nil
+        }
+    }
+    private func show(_ holder: PortHolder) -> CardAction? {
+        guard holder.blocker.kind == .app, let app = holder.blocker.quitTarget else { return nil }
+        return CardAction(Labels.show(holder.blocker.displayName)) { ports.show(app) }
+    }
+
+    private func list(_ report: PortReport) -> some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
             ForEach(report.holders) { holder in
-                HStack(alignment: .top, spacing: Theme.gap) {
-                    BlockerIcon(blocker: holder.blocker)
-                    VStack(alignment: .leading, spacing: Theme.tight + 2) {
-                        Text(Sentences.describe(holder, port: report.port).withCodeStyle)
-                        if let more = Labels.explain(holder) { Text(more).foregroundStyle(Theme.quiet) }
-                        if let command = Labels.command(holder.advice) {
-                            Text(command).font(Theme.mono).textSelection(.enabled).padding(Theme.tight * 2)
-                                .frame(maxWidth: .infinity, alignment: .leading).background(Theme.subtle, in: .rect(cornerRadius: Theme.corner))
-                        }
-                        if onlyOne == nil {
-                            RowButtons { fix(holder); showButton(holder) }
-                        }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
+                ListRow(text: Sentences.describe(holder, port: report.port), more: Labels.explain(holder), command: Labels.command(holder.advice)) { BlockerIcon(blocker: holder.blocker) } buttons: {
+                    if let fix = fix(holder, report, isOnlyOne: false) { Button(fix.title, action: fix.run) }
+                    if let show = show(holder) { Button(show.title, action: show.run) }
                 }
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func hasFix(_ holder: PortHolder) -> Bool {
-        switch holder.advice {
-        case .quit, .airPlay, .brewService: true
-        case .container, .otherUser, .system, .closeYourself: false
-        }
-    }
-
-    @ViewBuilder private func fix(_ holder: PortHolder) -> some View {
-        switch holder.advice {
-        case .quit: Button(Labels.free(holder, port: report.port, isOnlyOne: onlyOne != nil)) { ports.quit(holder) }
-        case .airPlay: Button(Labels.openSettings) { NSWorkspace.shared.open(Labels.airPlaySettings) }
-        case .brewService:
-            Button(copied == holder.id ? Labels.copied : Labels.copyCommand) {
-                guard let command = Labels.command(holder.advice) else { return }
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(command, forType: .string)
-                copied = holder.id
-                AccessibilityNotification.Announcement(Labels.copied).post()
-                Task { try? await Task.sleep(for: .seconds(2)); if copied == holder.id { copied = nil } }
-            }
-        case .container, .otherUser, .system, .closeYourself: EmptyView()
-        }
-    }
-
-    @ViewBuilder private func showButton(_ holder: PortHolder) -> some View {
-        if holder.blocker.kind == .app, let app = holder.blocker.quitTarget {
-            Button(Labels.show(holder.blocker.displayName)) { ports.show(app) }
         }
     }
 }

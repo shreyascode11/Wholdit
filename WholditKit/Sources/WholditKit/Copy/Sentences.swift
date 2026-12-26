@@ -48,6 +48,21 @@ public enum Sentences {
         }
     }
 
+    /// The new fact for under a headline that already names the holder. `target` is the file in that headline.
+    static func fact(_ b: Blocker, target: String? = nil) -> String {
+        guard let first = b.evidence.first else { return "I can't see which file it has open." }
+        let more = b.evidence.count > 1 ? " and \(b.evidence.count - 1) more" : ""
+        switch first {
+        case .openFile where b.kind == .shell, .workingFolder where b.kind == .shell: return held(b)
+        case .openFile(let path) where AppPath.baseName(path) == target && b.evidence.count == 1: return "Once it has closed, try deleting the file again."
+        case .openFile(let path): return "It has \(fileName(path))\(more) open."
+        case .workingFolder(let path): return "It's working inside \(fileName(path))\(more)."
+        case .runningFrom(let path): return "It's running from here (\(fileName(path)))\(more)."
+        case .isRunning: return "An app can't be deleted while it's open."
+        case .listening: return held(b)
+        }
+    }
+
     /// Said after the findings, or in place of them.
     public static func completeness(_ d: Diagnosis) -> String? {
         switch (d.completeness, d.findings.isEmpty) {

@@ -1,6 +1,14 @@
 import SwiftUI
 import WholditKit
 
+extension PanelView {
+    var startCard: CardInfo {
+        CardInfo(id: "start", scene: SceneSpec(), headline: Labels.whatsStuck, list: AnyView(VStack(alignment: .leading, spacing: Theme.gap) {
+            RestingCard(model: model, ports: ports, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences, isOver: panel.isOver, rowsShown: panel.rowsShown(portsOpen: preferences.showsPorts, jumps: focus.jumps.count), onChoose: onChoose, onTrash: { files.checkTrash() })
+        }))
+    }
+}
+
 struct RestingCard: View {
     let model: DriveModel
     let ports: PortModel
@@ -12,10 +20,8 @@ struct RestingCard: View {
     let rowsShown: Double
     let onChoose: ([URL]) -> Void
     let onTrash: () -> Void
-    let onSettings: () -> Void
 
     var body: some View {
-        Message(title: Labels.whatsStuck)
         dropArea
         SectionGroup(title: Labels.drives) {
             if model.drives.isEmpty { GroupNote(Labels.noDrives) } else { GroupRows(items: model.drives, shown: rowsShown, row: row) }
@@ -24,11 +30,6 @@ struct RestingCard: View {
         SleepSection(sleep: sleep, rowsShown: rowsShown.isInfinite ? rowsShown : min(rowsShown, 2.5))
         SoundSection(sounds: sounds, most: rowsShown.isInfinite ? 6 : 2)
         PortsSection(ports: ports, rowsShown: rowsShown, isOpen: preferences.showsPorts) { preferences.showsPorts.toggle() }
-        HStack {
-            Button(Labels.settings, action: onSettings).buttonStyle(QuietButtonStyle()).keyboardShortcut(",")
-            Spacer()
-            Button(Labels.quitWholdit) { NSApp.terminate(nil) }.buttonStyle(QuietButtonStyle())
-        }
     }
 
     private func choose() {

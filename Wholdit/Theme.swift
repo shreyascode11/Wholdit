@@ -27,7 +27,7 @@ enum Theme {
     static let outline = Color(nsColor: .labelColor).opacity(0.25)
     static let subtleHover = Color(nsColor: .labelColor).opacity(0.12)
 
-    static let headline = Font.system(size: 17, weight: .semibold, design: .rounded)
+    static let headline = Font.system(size: 17, weight: .bold, design: .rounded)
     static let body = Font.system(size: 13)
     static let bodyStrong = Font.system(size: 13, weight: .semibold)
     static let detail = Font.system(size: 11)
@@ -46,7 +46,11 @@ enum Theme {
     static let panelCorner: CGFloat = 16
     static let icon: CGFloat = 32
     static let row: CGFloat = 40
-    static let plunk: CGFloat = 84
+    static let plunk: CGFloat = 79
+    static let topBar: CGFloat = 28
+    /// Where our own buttons start beside the close button.
+    static let afterClose: CGFloat = 34
+    static let scene = CGSize(width: 308, height: 124)
     static let quick = Animation.easeOut(duration: 0.15)
 
     private static func dynamic(light: Int, dark: Int) -> Color {
@@ -79,6 +83,28 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
+/// Back and the menu, beside the close button.
+struct RoundButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { Face(configuration: configuration) }
+
+    private struct Face: View {
+        let configuration: Configuration
+        @ViewState private var isHovered = false
+        @Environment(\.isFocused) private var isFocused
+
+        var body: some View {
+            configuration.label
+                .font(.system(size: 11, weight: .semibold)).foregroundStyle(isHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.quiet))
+                .frame(width: 22, height: 22)
+                .background(isHovered || configuration.isPressed ? Theme.subtleHover : Theme.subtle, in: .circle)
+                .overlay { Circle().strokeBorder(Theme.accent, lineWidth: 2).padding(-3).opacity(isFocused ? 1 : 0) }
+                .opacity(configuration.isPressed ? 0.75 : 1)
+                .frame(width: 28, height: 28).contentShape(.rect) // easier to hit than it looks
+                .onHover { isHovered = $0 }
+        }
+    }
+}
+
 /// Main and secondary buttons, with hover, pressed, focus and disabled states.
 struct PanelButtonStyle: ButtonStyle {
     var isMain = false
@@ -97,10 +123,10 @@ struct PanelButtonStyle: ButtonStyle {
                 .lineLimit(1).truncationMode(.middle)
                 .foregroundStyle(isMain ? Theme.onAccent : Color.primary)
                 .padding(.horizontal, Theme.gap)
-                .frame(maxWidth: fills ? .infinity : nil, minHeight: isMain ? 32 : 28)
-                .background(isMain ? Theme.accent : isHovered ? Theme.subtleHover : Theme.subtle, in: .rect(cornerRadius: Theme.corner))
+                .frame(maxWidth: fills ? .infinity : nil, minHeight: fills ? 34 : 28)
+                .background(isMain ? Theme.accent : isHovered ? Theme.subtleHover : Theme.subtle, in: .capsule)
                 .brightness(isMain && isHovered ? 0.05 : 0)
-                .overlay { RoundedRectangle(cornerRadius: Theme.corner + 2).strokeBorder(Theme.accent, lineWidth: 2).padding(-3).opacity(isFocused ? 1 : 0) }
+                .overlay { Capsule().strokeBorder(Theme.accent, lineWidth: 2).padding(-3).opacity(isFocused ? 1 : 0) }
                 .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.75 : 1)
                 .contentShape(.rect)
                 .onHover { isHovered = $0 }

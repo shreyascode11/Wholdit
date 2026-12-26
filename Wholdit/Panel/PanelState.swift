@@ -1,10 +1,33 @@
-import Foundation
+import AppKit
 import Observation
+import SwiftUI
+import WholditKit
 
-/// What only the window knows: a drag over it, and whether Settings is showing.
+/// What only the window knows: a drag over it, its size, and what is unfolded in it.
 @MainActor @Observable final class PanelState {
     var isOver = false
     var showsSettings = false
+    /// Whether the numbers and paths are unfolded under the card.
+    var showsDetails = false
+    /// The practice file could not be made.
+    var practiceFailed = false
+    /// The blocker that the user is asked about before it is forced to quit.
+    var forceQuestion: UUID?
+    /// The button appears where "Force Quit…" was, so a double-click must not press it.
+    private(set) var canConfirmForce = false
+    func askAboutForce(_ blocker: Blocker, afterDelay: Bool = true) {
+        (canConfirmForce, forceQuestion) = (!afterDelay, blocker.id)
+        if afterDelay { Task { try? await Task.sleep(for: .milliseconds(600)); canConfirmForce = true } }
+    }
+    /// The holder whose command was just copied.
+    private(set) var copied: UUID?
+    func copy(_ text: String, for holder: UUID) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        copied = holder
+        AccessibilityNotification.Announcement(Labels.copied).post()
+        Task { try? await Task.sleep(for: .seconds(2)); if copied == holder { copied = nil } }
+    }
     /// How tall the user made the start screen, and cards with a long list. `nil` means as tall as the content.
     var startHeight: CGFloat?
     var cardHeight: CGFloat?
@@ -23,16 +46,21 @@ import Observation
         onLayout?()
     }
     func listIsGone() { list = nil; listRoom = 0; onLayout?() }
-    func cardChanged() { shortCardHeight = nil; onLayout?() }
-    /// Plunk grows into the room that a tall window leaves.
-    var plunkHeight: CGFloat { Theme.plunk + min(Theme.plunk * 0.8, spare * 0.6) }
+    func cardChanged(to id: String) {
+        shortCardHeight = nil
+        showsDetails = false
+        if id != CardInfo.forceID { forceQuestion = nil }
+        onLayout?()
+    }
+    /// The scene grows into the room that a tall window leaves.
+    var sceneHeight: CGFloat { Theme.scene.height + min(Theme.scene.height * 0.8, spare * 0.6) }
     /// Where Plunk looks: at the pointer while it is over the window.
     private(set) var gaze = CGSize.zero
     private(set) var opened = 0
     /// Height that the window has and the content does not need.
     var spare: CGFloat = 0
     @ObservationIgnored private var greets = false
-    /// How tall the part under Plunk wants to be, and who has to know.
+    /// How tall the part under the scene wants to be, and who has to know.
     @ObservationIgnored private(set) var contentHeight: CGFloat = 0
     @ObservationIgnored var onLayout: (() -> Void)?
     /// There is a result to see, in case the window had stepped aside.
@@ -50,7 +78,7 @@ import Observation
     func look(at pointer: CGPoint?, width: CGFloat) {
         var new = CGSize.zero
         if let pointer {
-            let x = pointer.x - width / 2, y = pointer.y - plunkHeight * 0.7, far = max(1, hypot(x, y)), reach = min(1, far / 80)
+            let x = pointer.x - width / 2, y = pointer.y - Theme.topBar - sceneHeight * 0.7, far = max(1, hypot(x, y)), reach = min(1, far / 80)
             new = CGSize(width: (x / far * reach * 8).rounded() / 2, height: (y / far * reach * 5).rounded() / 2)
         }
         if new != gaze { gaze = new }

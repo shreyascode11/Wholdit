@@ -12,6 +12,8 @@ public enum Labels {
     public static let cancel = "Cancel"
     public static let done = "Done"
     public static let details = "Details"
+    public static let showDetails = "Show Details", hideDetails = "Hide Details"
+    public static let more = "More"
     public static let shown = "Shown", hidden = "Hidden"
     public static let quitWholdit = "Quit Wholdit"
     public static let closeWindow = "Close"
@@ -41,6 +43,24 @@ public enum Labels {
         case let n: "\(n) things are holding \(drive)"
         }
     }
+    /// Under the headline. With several blockers, the list says what each one does.
+    public static func line(_ p: DriveProblem) -> String? {
+        let parts = [p.blockers.count == 1 ? fact(p.blockers[0]) : nil, Sentences.completeness(p), p.others.isEmpty ? nil : "\(alsoEjects(p.others))."]
+        return joined(parts)
+    }
+    private static func joined(_ parts: [String?]) -> String? {
+        let said = parts.compactMap { $0 }
+        return said.isEmpty ? nil : said.joined(separator: " ")
+    }
+    private static func fact(_ b: Blocker) -> String {
+        switch b.kind {
+        case .system where b.displayName == ProcessNames.securityCheck:
+            "It's still checking an app from this drive. Wait a moment, then try again. If it doesn't finish, restarting your Mac releases the drive."
+        case .system: "It's still busy with this drive. Wait a moment, then try again."
+        case .shell: Sentences.held(b) + shellAdvice(b)
+        default: Sentences.fact(b) + (b.quitTarget == nil ? " Close it yourself, then try again." : "")
+        }
+    }
     /// What this blocker is doing, and what to do if there is no button for it.
     public static func explain(_ b: Blocker) -> String {
         switch b.kind {
@@ -66,7 +86,9 @@ public enum Labels {
     public static func waiting(_ b: Blocker, _ stage: WaitStage) -> String {
         stage == .asked ? "I'll eject the drive as soon as it closes." : "\(Sentences.clean(b.displayName)) may be asking you to save. Check its window."
     }
-    public static func forceQuestion(_ b: Blocker) -> String { "Force quit \(Sentences.clean(b.displayName))? Unsaved changes will be lost." }
+    public static func forceQuestion(_ b: Blocker) -> String { "\(forceHeadline(b)) \(forceWarning)" }
+    public static func forceHeadline(_ b: Blocker) -> String { "Force quit \(Sentences.clean(b.displayName))?" }
+    public static let forceWarning = "Unsaved changes will be lost."
     public static func forceConfirm(_ b: Blocker) -> String { "Force quit \(Sentences.clean(b.displayName))" }
 
     public static let safe = "Safe to unplug"
@@ -84,7 +106,7 @@ public enum Labels {
     public static let practiceDone = "That's all there is to it. Now try something that's really stuck."
     public static let practiceFailed = "I couldn't make a practice file. Try it with a file of your own."
 
-    public static let settings = "Settings"
+    public static let settings = "Settings", settingsMenu = "Settings…"
     public static let openAtLogin = "Open Wholdit when I log in"
     public static let loginNeedsApproval = "macOS needs your OK for this, in System Settings under Login Items."
     public static let loginFailed = "macOS didn't allow that change."
@@ -142,7 +164,9 @@ public enum Labels {
     }
     public static let givePermission = "Give permission…"
     public static let permissionHint = "Switch on Wholdit in the list, then come back. This window notices it by itself."
-    public static func noTabFound(_ m: SoundMaker) -> String { "\(soundName(m)) is using the speakers, but I can't see which tab it is. It may be a call, a small floating video, a window on another desktop, or one of so many tabs that it doesn't fit in the window." }
+    public static func browserHeadline(_ m: SoundMaker) -> String { "\(soundName(m)) is using the speakers" }
+    public static func inBrowser(_ m: SoundMaker) -> String { "In \(soundName(m))." }
+    public static let noTabFound = "I can't see which tab it is. It may be a call, a small floating video, a window on another desktop, or one of so many tabs that it doesn't fit in the window."
     public static let pauseTab = "Pause"
     public static let muteTab = "Mute tab"
     public static let mute = "Mute"
@@ -175,7 +199,7 @@ public enum Labels {
         case .idle: nil
         case .needsPermission: tabPermissionHeadline
         case .looking: lookingForTab
-        case .tabs(let m, let note): note ?? (m.tabs.isEmpty ? noTabFound(m) : tabsPlaying(m.tabs))
+        case .tabs(let m, let note): note ?? (m.tabs.isEmpty ? "\(browserHeadline(m)). \(noTabFound)" : tabsPlaying(m.tabs))
         case .working(_, let action): working(action)
         case .waiting(let b, let stage): stage == .asked ? waitingHeadline(b) : waitingForBrowser(b, stage)
         case .stopped(let s): [stopped(s), stoppedText(s)].compactMap { $0 }.joined(separator: ". ")
@@ -295,12 +319,32 @@ public enum Labels {
         let name = short(p.url), holders = p.findings.compactMap(\.blocker)
         if case .missing? = p.findings.first?.reason { return "\(name) isn't there" }
         guard let first = holders.first, holders.count == p.findings.count else {
-            if !p.findings.isEmpty { return "Why “\(name)” won't delete" }
+            if p.findings.count == 1, case .locked(_?, 0) = p.findings[0].reason { return "“\(name)” is locked" }
+            if !p.findings.isEmpty { return "“\(name)” won't delete" }
             return p.completeness == .complete ? nothingFoundHeadline(p.url) : Trash.isTrash(p.url) ? "No answer for the \(Trash.name) yet" : "No answer for “\(name)” yet"
         }
         if holders.count == 1, first.evidence == [.isRunning] { return String(Sentences.held(first).dropLast()) }
         if Trash.isTrash(p.url), holders.count == 1 { return "\(Sentences.clean(first.displayName)) is using something in the \(Trash.name)" }
         return holders.count == 1 ? "\(Sentences.clean(first.displayName)) is using \(name)" : "\(holders.count) things are using \(name)"
+    }
+    /// Under the headline. With several reasons, the list says them all.
+    public static func line(_ p: FileProblem) -> String? {
+        guard p.findings.count == 1 else { return Sentences.completeness(p) }
+        return joined([fact(p.findings[0], p.url), Sentences.completeness(p)])
+    }
+    private static func fact(_ f: Finding, _ url: URL) -> String {
+        guard let b = f.blocker else {
+            return switch f.reason {
+            case .locked(let kind?, 0): "A locked \(Sentences.name(kind)) can't be deleted."
+            case .missing: "It may have been moved or deleted already."
+            default: Sentences.describe(f)
+            }
+        }
+        return switch b.kind {
+        case .system: "It's busy with this. Wait a moment, then check again."
+        case .shell: Sentences.held(b) + shellAdvice(b)
+        default: Sentences.fact(b, target: url.lastPathComponent) + (b.quitTarget == nil ? " Close it yourself, then check again." : "")
+        }
     }
     public static func explain(_ f: Finding) -> String {
         guard let b = f.blocker else { return Sentences.describe(f) }
@@ -368,8 +412,22 @@ public enum Labels {
     public static func portRowButton(_ r: PortReport) -> String { r.holders.allSatisfy { $0.advice == .quit } ? "Free…" : details }
     public static func portRowSpoken(_ r: PortReport) -> String { "Port \(r.port), \(portRow(r)). \(portRowButton(r))" }
     public static func portHeadline(_ r: PortReport) -> String {
-        r.holders.count > 1 ? "\(r.holders.count) things hold port \(r.port)" : "Port \(r.port) is in use"
+        guard r.holders.count <= 1 else { return "\(r.holders.count) things are using port \(r.port)" }
+        guard let h = r.holders.first else { return "Port \(r.port) is in use" }
+        if case .container = h.advice { return "A container is using port \(r.port)" }
+        return "\(Sentences.clean(h.blocker.displayName)) is using port \(r.port)"
     }
+    /// Under the headline: where it comes from, how long it has been running, and what to know before pressing the button.
+    public static func line(_ r: PortReport) -> String? {
+        guard r.holders.count <= 1 else { return nil }
+        guard let h = r.holders.first else { return r.availability == .taken ? "macOS won't show me what is using it." : Sentences.completeness(r) }
+        if case .container = h.advice { return "Stop it in \(containerApp(h))." }
+        let age = h.blocker.kind == .devTool || h.blocker.kind == .unknown ? h.age.map { "running for \(Sentences.duration($0))" } : nil
+        let facts = [h.blocker.project.map { "from `\(Sentences.clean($0))`" }, age].compactMap { $0 }.joined(separator: ", ")
+        return joined([facts.isEmpty ? nil : facts.prefix(1).uppercased() + facts.dropFirst() + ".", explain(h)])
+    }
+    public static func portFree(_ port: UInt16) -> String { "Port \(port) is free" }
+    public static let portReady = "You can use it now."
     /// "Free port 3000" is only promised when nothing else holds it, and never for an app, because the whole app closes.
     public static func free(_ h: PortHolder, port: UInt16, isOnlyOne: Bool) -> String {
         h.blocker.kind == .app || !isOnlyOne ? "Quit \(Sentences.clean(h.blocker.displayName))" : "Free port \(port)"

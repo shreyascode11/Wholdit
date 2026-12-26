@@ -1,13 +1,28 @@
 import SwiftUI
 import WholditKit
 
-struct SettingsCard: View {
+extension PanelView {
+    var settingsCard: CardInfo {
+        CardInfo(id: CardInfo.settingsID, scene: SceneSpec(), headline: Labels.settings, list: AnyView(SettingsList(preferences: preferences, onNormalSize: onNormalSize)), main: CardAction(Labels.done) { panel.showsSettings = false })
+    }
+    /// Shown once, the first time Wholdit opens.
+    var welcomeCard: CardInfo {
+        CardInfo(id: "welcome", scene: SceneSpec(), headline: Labels.welcome, line: panel.practiceFailed ? Labels.practiceFailed : Labels.welcomeText, list: AnyView(WelcomeList(preferences: preferences)),
+                 quiet: CardAction(Labels.skip, cancels: true) { preferences.hasSeenWelcome = true },
+                 main: CardAction(Labels.tryPractice, isEnabled: !panel.practiceFailed) {
+                     guard let file = Practice.make() else { panel.practiceFailed = true; return }
+                     preferences.hasSeenWelcome = true
+                     files.check([file])
+                 })
+    }
+}
+
+private struct SettingsList: View {
     @Bindable var preferences: Preferences
     let onNormalSize: () -> Void
-    let onDone: () -> Void
 
     var body: some View {
-        Text(Labels.settings).font(Theme.headline).frame(maxWidth: .infinity).accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: Theme.gap) {
         VStack(alignment: .leading, spacing: Theme.tight * 2) {
             row(Labels.openAtLogin, isOn: Binding { preferences.loginItem != .off } set: { preferences.setOpensAtLogin($0) })
             if preferences.loginItem == .needsApproval {
@@ -26,7 +41,7 @@ struct SettingsCard: View {
             Text(Labels.about).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
             Link(Labels.sourceCode, destination: Labels.sourceURL).foregroundStyle(Theme.accent).padding(.top, Theme.tight)
         }
-        Actions { EmptyView() } main: { Button(Labels.done, action: onDone) }
+        }
     }
 
     private func row(_ title: String, isOn: Binding<Bool>) -> some View {
@@ -39,15 +54,10 @@ struct SettingsCard: View {
     private func note(_ text: String) -> some View { Text(text).font(Theme.detail).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
 }
 
-/// Shown once, the first time Wholdit opens.
-struct WelcomeCard: View {
+private struct WelcomeList: View {
     let preferences: Preferences
-    let onPractice: () -> Bool
-    let onSkip: () -> Void
-    @ViewState private var failed = false
 
     var body: some View {
-        Message(title: Labels.welcome, text: failed ? Labels.practiceFailed : Labels.welcomeText)
         GroupSurface {
             GroupRow(name: Labels.openAtLogin, detail: preferences.loginItem == .needsApproval || preferences.loginFailed ? nil : Labels.welcomeLogin) { EmptyView() } trailing: {
                 Toggle(Labels.openAtLogin, isOn: Binding { preferences.loginItem != .off } set: { preferences.setOpensAtLogin($0) })
@@ -59,6 +69,5 @@ struct WelcomeCard: View {
                 Button(Labels.openSettings) { preferences.openLoginSettings() }.buttonStyle(PanelButtonStyle()).padding(.bottom, Theme.tight * 2)
             } else if preferences.loginFailed { GroupNote(Labels.loginFailed) }
         }
-        Actions { Button(Labels.skip, action: onSkip).keyboardShortcut(.cancelAction) } main: { Button(Labels.tryPractice) { failed = !onPractice() }.disabled(failed) }
     }
 }

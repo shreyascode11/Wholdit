@@ -24,15 +24,15 @@ import WholditKit
         seen.showsPorts = false
         PlunkView.standsStill = true
         inSettings.showsSettings = true
-        var all = drives.map { ($0.name, AnyView(PanelView(model: $0.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen).padding(.top, 28))) }
-        all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: unfolded).padding(.top, 28))) }
-        all += FileModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: $0.model, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen).padding(.top, 28))) }
-        all += sleeps.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: $0.model, sounds: heard, focus: calm, panel: PanelState(), preferences: seen).padding(.top, 28))) }
-        all += sounds.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: $0.model, focus: calm, panel: PanelState(), preferences: seen).padding(.top, 28))) }
-        all += FocusModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: $0.model, panel: PanelState(), preferences: seen).padding(.top, 28))) }
+        var all = drives.map { ($0.name, AnyView(PanelView(model: $0.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen))) }
+        all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: unfolded))) }
+        all += FileModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: $0.model, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen))) }
+        all += sleeps.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: $0.model, sounds: heard, focus: calm, panel: PanelState(), preferences: seen))) }
+        all += sounds.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: $0.model, focus: calm, panel: PanelState(), preferences: seen))) }
+        all += FocusModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: $0.model, panel: PanelState(), preferences: seen))) }
         let system = VStack(alignment: .leading, spacing: Theme.gap) { PortsSection(ports: ports[0].model, showsSystem: true, typed: "5432") }
         all.append(("ports-system", AnyView(system.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))
-        func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: panel, preferences: p).padding(.top, 28)) }
+        func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: panel, preferences: p)) }
         all.append(("welcome", plain(PanelState(), preferences(seen: false))))
         all.append(("settings", plain(inSettings, seen)))
         let asks = preferences(seen: false)
@@ -45,16 +45,20 @@ import WholditKit
         all.append(("plunk", AnyView(moods.padding(20))))
         let icons = HStack(alignment: .bottom, spacing: 20) { ForEach([1, 2, 6], id: \.self) { n in Image(nsImage: StatusItemController.plunk()).resizable().scaledToFit().frame(height: 17 * CGFloat(n)) } }
         all.append(("menu-bar", AnyView(icons.padding(20))))
+        let unfoldedDetails = PanelState()
+        unfoldedDetails.showsDetails = true
+        all.append(("details", AnyView(PanelView(model: drives.first { $0.name == "blocked" }!.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: unfoldedDetails, preferences: seen))))
         let small = PanelState(), many = SleepModel.samples().first { $0.name == "sleep-many" }!.model, lots = PortModel.samples().first { $0.name == "ports-long" }!.model
         small.fit(screenHeight: 800) // a 13-inch MacBook Air with larger text
-        all.append(("small-screen", AnyView(PanelView(model: drives[0].model, ports: lots, files: noFile, sleep: many, sounds: heard, focus: calm, panel: small, preferences: unfolded).padding(.top, 28))))
+        all.append(("small-screen", AnyView(PanelView(model: drives[0].model, ports: lots, files: noFile, sleep: many, sounds: heard, focus: calm, panel: small, preferences: unfolded))))
         let over = PanelState()
         over.isOver = true
         for sample in drives {
-            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: over, preferences: seen).padding(.top, 28)))) }
+            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: over, preferences: seen)))) }
             if case .waiting(_, let blocker, .canForce) = sample.model.state {
-                let card = VStack(alignment: .leading, spacing: Theme.gap) { WaitingCard(blocker: blocker, stage: .canForce, text: "", asksAboutForce: true, onShow: { _ in }, onStop: {}, onForce: {}) }
-                all.append(("force-question", AnyView(card.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))
+                let asks = PanelState()
+                asks.askAboutForce(blocker, afterDelay: false)
+                all.append(("force-question", AnyView(PanelView(model: sample.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: asks, preferences: seen))))
             }
         }
         return all
