@@ -79,4 +79,4 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 - [x] Force without an earlier polite attempt is refused
 - [x] Force before 10 seconds is refused
 - [ ] Unlocking a symlink never changes its target
-- [ ] A failed eject can never lead to the "safe" state
+- [x] A failed eject can never lead to the "safe" state

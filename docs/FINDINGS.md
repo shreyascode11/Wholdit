@@ -111,6 +111,14 @@ What the code does now:
 - lsof prints a control byte (0x01) and the plain text `^A` the same way. Such a name can't be recovered exactly.
 - Building with only the Command Line Tools prints linker warnings about a missing search path. They come from the tools, not from our code.
 
+## Milestone 2 (26 December 2026)
+
+- Volumes that eject together are found by walking up the I/O Registry to the last whole disk. This works for APFS too, where a volume sits on a virtual disk on top of the real one.
+- In the macOS 27 SDK, `@State` is a macro that only full Xcode can expand. The app uses an alias, `ViewState`, so it also builds with the Command Line Tools.
+- `Process.waitUntilExit()` hung for minutes when called from an async test. Don't use it in async code.
+- While the screen is locked, macOS reports windows at about 90% of their size. Don't measure layout then.
+- Not tested: a real pendrive, network drives, SD card slots, and the build made by Xcode.
+
 ## Hand tests still open
 
 Results go here.

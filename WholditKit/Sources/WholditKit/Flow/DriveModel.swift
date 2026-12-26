@@ -3,10 +3,10 @@ import Observation
 
 /// What the drive screen shows, and the only code that moves it from one state to the next.
 @MainActor @Observable public final class DriveModel {
-    public private(set) var state: DriveState = .idle
-    public private(set) var drives: [Volume] = []
+    public internal(set) var state: DriveState = .idle
+    public internal(set) var drives: [Volume] = []
     /// Drives that eject together, by volume.
-    public private(set) var companions: [Volume.ID: [String]] = [:]
+    public internal(set) var companions: [Volume.ID: [String]] = [:]
 
     private let disks: any VolumeHandling
     private let scanner: any OpenFileScanning

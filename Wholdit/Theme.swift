@@ -1,0 +1,69 @@
+import AppKit
+import SwiftUI
+
+/// The same as `@State`. In the macOS 27 SDK that name is a macro which only full Xcode can expand,
+/// and `scripts/build-app.sh` has to work without it.
+typealias ViewState = SwiftUI.State
+
+/// The only place for colours, sizes and spacing. Values come from docs/DESIGN.md.
+enum Theme {
+    static let accent = dynamic(light: 0x0F766E, dark: 0x2DD4BF)
+    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x06302C)
+    static let warning = Color(nsColor: .systemOrange)
+    /// For supporting text. The system's own grey is too faint for 4.5:1 on a light panel.
+    static let quiet = Color(nsColor: .labelColor).opacity(0.72)
+    static let subtle = Color(nsColor: .labelColor).opacity(0.06)
+    static let subtleHover = Color(nsColor: .labelColor).opacity(0.12)
+
+    static let headline = Font.system(size: 17, weight: .semibold, design: .rounded)
+    static let body = Font.system(size: 13)
+    static let bodyStrong = Font.system(size: 13, weight: .semibold)
+    static let detail = Font.system(size: 11)
+    static let mono = Font.system(size: 11, design: .monospaced)
+
+    static let width: CGFloat = 340
+    static let padding: CGFloat = 16
+    static let gap: CGFloat = 12
+    static let tight: CGFloat = 4
+    static let corner: CGFloat = 8
+    static let panelCorner: CGFloat = 16
+    static let icon: CGFloat = 32
+    static let quick = Animation.easeOut(duration: 0.15)
+
+    private static func dynamic(light: Int, dark: Int) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+            return NSColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: 1)
+        })
+    }
+}
+
+/// Main and secondary buttons, with hover, pressed, focus and disabled states.
+struct PanelButtonStyle: ButtonStyle {
+    var isMain = false
+    var fills = false
+    func makeBody(configuration: Configuration) -> some View { Face(configuration: configuration, isMain: isMain, fills: fills) }
+
+    private struct Face: View {
+        let configuration: Configuration, isMain: Bool, fills: Bool
+        @ViewState private var isHovered = false
+        @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.isFocused) private var isFocused
+
+        var body: some View {
+            configuration.label
+                .font(isMain ? Theme.bodyStrong : Theme.body)
+                .lineLimit(1).truncationMode(.middle)
+                .foregroundStyle(isMain ? Theme.onAccent : Color.primary)
+                .padding(.horizontal, Theme.gap)
+                .frame(maxWidth: fills ? .infinity : nil, minHeight: isMain ? 32 : 28)
+                .background(isMain ? Theme.accent : isHovered ? Theme.subtleHover : Theme.subtle, in: .rect(cornerRadius: Theme.corner))
+                .brightness(isMain && isHovered ? 0.05 : 0)
+                .overlay { RoundedRectangle(cornerRadius: Theme.corner + 2).strokeBorder(Theme.accent, lineWidth: 2).padding(-3).opacity(isFocused ? 1 : 0) }
+                .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.75 : 1)
+                .contentShape(.rect)
+                .onHover { isHovered = $0 }
+                .animation(Theme.quick, value: isHovered)
+        }
+    }
+}

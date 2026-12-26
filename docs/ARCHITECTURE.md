@@ -22,6 +22,7 @@ wholdit/
 │   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner
 │   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
+│   │   ├── Flow/                   DriveModel: the states of the drive screen
 │   │   ├── Act/                    ProcessActions, VolumeActions, FileActions
 │   │   └── Copy/                   All user-facing sentences
 │   └── Tests/WholditKitTests/
@@ -123,7 +124,7 @@ Use one `@MainActor @Observable` model with an enum for state. Avoid several boo
 
 - Use `NSStatusItem`, because SwiftUI's `MenuBarExtra` gives no reliable control over drops on its icon.
 - For the drop target, try a transparent `NSView` subview on the button that registers for `.fileURL` and passes clicks through. Setting the button window's delegate has been reported not to work. M0 decides.
-- Use a borderless, non-activating `NSPanel` under the icon, so the user's app keeps focus.
+- Use one non-activating `NSPanel`, so the user's app keeps focus. It opens under the icon, or near the top right when the icon is hidden. It has a close button and stays open until closed, because dragging something onto it starts with a click elsewhere.
 - `LSUIElement = YES`: no Dock icon.
 - The menu bar icon can be hidden behind the notch or crowded out. Opening the app again from Finder must show the panel as a normal window that also accepts drops.
 

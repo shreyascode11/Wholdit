@@ -1,0 +1,41 @@
+name: Wholdit
+options:
+  bundleIdPrefix: dev.wholdit
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+packages:
+  WholditKit:
+    path: WholditKit
+targets:
+  Wholdit:
+    type: application
+    platform: macOS
+    sources:
+      - path: Wholdit
+        excludes: ["Info.plist"]
+    dependencies:
+      - package: WholditKit
+    info:
+      path: Wholdit/Info.plist
+      properties:
+        CFBundleName: Wholdit
+        CFBundleDisplayName: Wholdit
+        CFBundleShortVersionString: "0.2.0"
+        CFBundleVersion: "2"
+        LSMinimumSystemVersion: "14.0"
+        LSUIElement: true
+        NSRemovableVolumesUsageDescription: Wholdit looks at a drive to find out what is stopping it from ejecting. It never changes your files.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.wholdit.Wholdit
+        SWIFT_VERSION: "6.0"
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+schemes:
+  Wholdit:
+    build:
+      targets:
+        Wholdit: all

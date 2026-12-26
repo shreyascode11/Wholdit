@@ -62,5 +62,13 @@ public enum Sentences {
     public static func noAnswer(_ name: String) -> String { "macOS is still trying to eject \(clean(name)). Don't unplug it yet." }
     public static func ejectFailed(_ name: String, _ why: String) -> String { "\(clean(name)) couldn't be ejected. macOS says: \(clean(why))" }
 
+    public static func completeness(_ p: DriveProblem) -> String? {
+        switch p.completeness {
+        case .complete: nil
+        case .blockedButUnknown: "Something is using this drive, but macOS won't show me what. Close anything that may be using it, then try again."
+        case .partial(let why): "There may be more. I only checked part of it: \(clean(why))."
+        }
+    }
+
     public static let notAPort = "A port is a number from 1 to 65535."
 }

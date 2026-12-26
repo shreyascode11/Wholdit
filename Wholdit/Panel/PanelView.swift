@@ -1,0 +1,82 @@
+import SwiftUI
+import WholditKit
+
+struct PanelView: View {
+    let model: DriveModel
+    let hover: HoverState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.gap) { card }
+            .font(Theme.body)
+            .padding(Theme.padding)
+            .padding(.top, -Theme.gap) // the window already leaves room for its close button
+            .frame(width: Theme.width, alignment: .leading)
+            .overlay {
+                if hover.isOver {
+                    RoundedRectangle(cornerRadius: Theme.panelCorner - 4).strokeBorder(Theme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4])).padding(Theme.tight)
+                }
+            }
+            .animation(Theme.quick, value: hover.isOver)
+            .onChange(of: Labels.announcement(model.state)) { _, text in
+                if let text { AccessibilityNotification.Announcement(text).post() }
+            }
+    }
+
+    @ViewBuilder private var card: some View {
+        switch model.state {
+        case .idle: RestingCard(model: model, isOver: hover.isOver)
+        case .confirming(let volume, let others):
+            Message(symbol: "externaldrive.fill", title: "\(Labels.ejectName(volume.name))?", text: Labels.confirm(volume, others))
+            Actions { Button(Labels.cancel) { model.reset() }.keyboardShortcut(.cancelAction) } main: { Button(Labels.ejectAll) { model.eject(volume) } }
+        case .inspecting(let volume):
+            HStack(spacing: Theme.gap) {
+                ProgressView().controlSize(.small).frame(width: Theme.icon)
+                VStack(alignment: .leading, spacing: Theme.tight) {
+                    Text(Labels.ejecting(volume)).font(Theme.headline)
+                    Text(Labels.looking).foregroundStyle(Theme.quiet)
+                }
+            }
+        case .blocked(let problem): BlockedCard(model: model, problem: problem)
+        case .waiting(_, let blocker, let stage): WaitingCard(model: model, blocker: blocker, stage: stage).id(blocker.id)
+        case .done(let names):
+            Message(symbol: "checkmark.circle.fill", tint: Theme.accent, title: Labels.safe, text: Labels.out(names))
+            Actions { EmptyView() } main: { Button(Labels.done) { model.reset() } }
+        case .failed(let why):
+            Message(symbol: "exclamationmark.triangle.fill", tint: Theme.warning, title: Labels.couldNot, text: why)
+            Actions { EmptyView() } main: { Button(Labels.back) { model.reset() } }
+        }
+    }
+}
+
+/// A headline with one sentence under it.
+struct Message: View {
+    let symbol: String
+    var tint: Color = .secondary
+    let title: String
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Theme.gap) {
+            Image(systemName: symbol).font(.system(size: 24)).foregroundStyle(tint).frame(width: Theme.icon).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Theme.tight) {
+                Text(title).font(Theme.headline).accessibilityAddTraits(.isHeader)
+                Text(text).foregroundStyle(Theme.quiet)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// One main button per card, as wide as the card so its text is never cut short. The Return key presses it.
+struct Actions<Side: View, Main: View>: View {
+    @ViewBuilder let side: Side
+    @ViewBuilder let main: Main
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.tight * 2) {
+            main.buttonStyle(PanelButtonStyle(isMain: true, fills: true)).keyboardShortcut(.defaultAction)
+            HStack(spacing: Theme.tight * 2) { side.buttonStyle(PanelButtonStyle()) }
+        }
+        .padding(.top, Theme.tight)
+    }
+}
