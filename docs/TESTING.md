@@ -50,6 +50,10 @@ Never use a fixed port such as 3000, a real drive, or a process that the test di
 
 Tag the drive tests so they can be skipped where disk images can't be attached, such as some CI machines.
 
+## On GitHub
+
+GitHub's computers have few processors, so `scripts/test.sh` runs the tests one by one there. A test that needs something to happen at an exact moment must hold it there (see `stoppingLeavesAnUnfinishedFolder`), not hope to be fast enough.
+
 ## Speed targets
 
 Measure on the user's Mac and write the results in `FINDINGS.md`.
