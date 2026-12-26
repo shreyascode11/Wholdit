@@ -97,7 +97,7 @@ extension Labels {
         case .shares(let names): "\(drive) shares its disk with \(list(names)). Erasing would delete that too, so I leave it alone."
         case .otherParts: "There is another part on this disk that you can't see here. Erasing would delete that too, so I leave it alone."
         case .timeMachine: "This is a Time Machine drive. Time Machine needs the Mac format, so I leave it alone."
-        case .nothingOnIt: "There are no files on it that could get lost, so you can erase it right away:"
+        case .nothingOnIt: "There are no files on it. If nothing in its \(Trash.name) matters to you, you can erase it right away:"
         case .unreadable(let paths): "macOS won't let me read \(some(paths)). Without that, the copy wouldn't be complete, so I didn't start."
         case .sameDisk: "That folder is on the drive itself, so it would be erased too. Choose one on your Mac."
         case .folderReadOnly: "I can't write in that folder. Choose another one."
