@@ -278,6 +278,8 @@ open build/Build/Products/Debug/Wholdit.app
 
 Look for the plunger in your menu bar. Click it to open the window. Right-click it for **Settings…** and **Quit Wholdit**. If the menu bar is full and you can't see the plunger, open Wholdit again and its window appears.
 
+The script signs the app with a certificate that it makes for your Mac only, in the folder `.signing`. That way a permission you give stays valid when you build again.
+
 On its first start, Wholdit offers a practice file, so you can try it when nothing is stuck.
 
 ### Good to know
@@ -285,6 +287,7 @@ On its first start, Wholdit offers a practice file, so you can try it when nothi
 - Wholdit has to be running to notice an eject that you started in Finder. You can let it open when you log in, in its Settings.
 - Without admin access, macOS hides what other users and some system processes have open. Wholdit says so when that happens.
 - Changing where a drive works needs as much free space on your Mac as the files on the drive take. What lies in the drive's own Trash isn't copied.
+- If Wholdit is switched on under Accessibility but still asks for it, the switch may belong to an older build. Select Wholdit in that list, click the minus button, and press **Give Permission…** again.
 - Tabs are named in Brave, Chrome, Edge and Chromium. Safari and Firefox are named as apps.
 - A small floating panel can take your keyboard without macOS telling anyone. Wholdit can't see those.
 - It can't be on the Mac App Store, because the App Store's sandbox doesn't let apps look at or quit other apps.
@@ -331,7 +334,7 @@ flowchart TD
 |---|---|
 | `scripts/test.sh` | Runs all tests in a few seconds, also without full Xcode |
 | `WHOLDIT_DISK_TESTS=1 scripts/test.sh --filter FormatDiskTests` | Copies, erases and refills disk images that it makes itself |
-| `scripts/build-app.sh` | Builds the app and prints where it is |
+| `scripts/build-app.sh` | Builds the app, signs it for this Mac and prints where it is |
 | `scripts/release.sh --check` | Builds for both chip types and runs every release check |
 | `<app>/Contents/MacOS/Wholdit --snapshots <folder>` | Draws every screen in light and dark, in a debug build |
 | `<app>/Contents/MacOS/Wholdit --photos <folder>` | Photographs a few cards with real glass, in a debug build |

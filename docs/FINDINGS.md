@@ -243,6 +243,7 @@ Tried with separate copies of both browsers and our own test pages. Answer: **ye
 - With many tabs, the tab in front has only a close button, and the ones behind only the mute button. The first version relied on seeing both and failed.
 - Pinned tabs never have a close button.
 - With 1200 points of width, only 34 of about 75 tabs were listed. The rest don't fit in the strip.
+- **The permission belongs to a signature, not to a name.** An ad hoc signed app is known to macOS only by the hash of that one build (`designated => cdhash H"…"`). After the next build, the switch in System Settings was still on, and `AXIsProcessTrusted()` said no. With a certificate made on this Mac, the requirement is `identifier "dev.wholdit.Wholdit" and certificate leaf = H"…"`, the same for every build. The certificate doesn't have to be trusted for that. `scripts/sign-local.sh` does it.
 - Changing another browser's tabs with AppleScript was dropped. It needs a second permission, and it reached the wrong copy of the browser.
 - Not tested: Edge, Safari, Firefox, a page that asks "Leave site?", and tabs in the Brave sidebar.
 

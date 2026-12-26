@@ -156,7 +156,11 @@ public enum Labels {
         "To see and stop one tab in \(soundName(m)), Wholdit needs the Accessibility permission. It only reads tab names and presses the buttons on a tab and play/pause."
     }
     public static let givePermission = "Give Permission…"
-    public static let permissionHint = "macOS says that this lets an app control your Mac. Switch on Wholdit in the list, then come back. This window notices it by itself."
+    /// macOS doesn't tell why it says no, so the second one only says what may be the reason.
+    public static func permissionHint(hasAsked: Bool) -> String {
+        hasAsked ? "Switch on Wholdit in the list. Is it already on? Then the switch may belong to an older version: select Wholdit there, click the minus button, and press \(givePermission) again."
+            : "macOS says that this lets an app control your Mac. Switch on Wholdit in the list, then come back. This window notices it by itself."
+    }
     public static func browserHeadline(_ m: SoundMaker) -> String { "\(soundName(m)) is using the speakers" }
     public static func inBrowser(_ m: SoundMaker) -> String { "In \(soundName(m))." }
     public static let noTabFound = "I can't see which tab it is. It may be a call, a small floating video, a window on another desktop, or one of so many tabs that it doesn't fit in the window."

@@ -39,6 +39,8 @@ public enum SoundState: Sendable {
     public internal(set) var state: SoundState = .idle
     /// `nil` until the first look is done.
     public internal(set) var report: SoundReport?
+    /// The user has pressed the button for the permission, and may need more help with it.
+    public internal(set) var hasAsked = false
     /// The log and the tabs are only read while someone can see the answer.
     @ObservationIgnored public var isShown = false
 
@@ -53,7 +55,6 @@ public enum SoundState: Sendable {
     @ObservationIgnored private var isLooking = false
     /// Something was heard while we were looking.
     @ObservationIgnored private var hasNews = false
-    @ObservationIgnored private var hasAsked = false
     @ObservationIgnored private var turn = 0
     @ObservationIgnored private var task: Task<Void, Never>?
 
@@ -125,9 +126,10 @@ public enum SoundState: Sendable {
         findTabs(maker, note: nil)
     }
     public func givePermission() {
-        // macOS asks only once. After that, the settings are the way.
-        if !hasAsked { hasAsked = true; return browser.askForPermission() }
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(url) }
+        // While Wholdit is on the list, macOS may not ask again, so the settings open too. When it was taken off, asking puts it back.
+        browser.askForPermission()
+        if hasAsked { browser.openPermissionSettings() }
+        hasAsked = true
     }
     public func checkAgain() { if case .tabs(let maker, _) = state { findTabs(maker, note: nil) } }
 

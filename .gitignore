@@ -11,3 +11,6 @@ xcuserdata/
 
 # Written by XcodeGen
 Wholdit/Info.plist
+
+# The certificate for builds on this Mac, made by scripts/sign-local.sh
+.signing/

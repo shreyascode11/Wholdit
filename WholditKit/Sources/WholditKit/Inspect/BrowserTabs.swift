@@ -1,5 +1,6 @@
 import ApplicationServices
 import class AppKit.NSEvent
+import class AppKit.NSWorkspace
 import Foundation
 
 /// A browser tab that plays sound.
@@ -17,6 +18,7 @@ protocol TabControlling: Sendable {
     var isAllowed: Bool { get }
     /// Shows macOS's own question, which also puts Wholdit on the list in System Settings.
     func askForPermission()
+    func openPermissionSettings()
     func playing(in browser: ProcessIdentity) async -> [PlayingTab]
     /// Whether the tab is still open and has gone quiet, whatever its title is by now.
     func isQuiet(_ tab: PlayingTab) async -> Bool
@@ -78,6 +80,7 @@ actor BrowserTabs: TabControlling {
 
     nonisolated var isAllowed: Bool { AXIsProcessTrusted() }
     nonisolated func askForPermission() { _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) }
+    nonisolated func openPermissionSettings() { if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(url) } }
 
     func playing(in browser: ProcessIdentity) -> [PlayingTab] {
         known = known.filter { $0.value.browser != browser }

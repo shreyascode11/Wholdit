@@ -17,6 +17,7 @@ final class FakeTabs: TabControlling {
     var log: [String] { state.withLock { $0.log } }
     var isAllowed: Bool { state.withLock { $0.isAllowed } }
     func askForPermission() { state.withLock { $0.log.append("ask") } }
+    func openPermissionSettings() { state.withLock { $0.log.append("settings") } }
     func playing(in browser: ProcessIdentity) async -> [PlayingTab] { state.withLock { s in s.opened += 1; return s.tabs.filter { !s.quiet.contains($0.id) } } }
     /// A paused tab that the play key wakes up instead.
     let sleeper = OSAllocatedUnfairLock<Bool?>(initialState: nil)
@@ -112,6 +113,13 @@ final class LiveHearing: SoundHearing {
         #expect(s.tabs.log.isEmpty); s.m.givePermission(); #expect(s.tabs.log == ["ask"])
         s.tabs.state.withLock { $0.isAllowed = true }
         try await wait(s.m) { list(s.m) == ["Video A"] }
+    }
+    /// A switch that is on for an older version does nothing. Once that one is off the list, only asking puts Wholdit back on it.
+    @Test func askingAgainPutsItBackOnTheListAndExplainsTheOldSwitch() async throws {
+        let s = setup(FakeTabs(["Video A"], isAllowed: false)); s.m.refresh(); try await wait(s.m) { s.m.report != nil }
+        s.m.open(try #require(s.m.report?.makers.first)); #expect(!s.m.hasAsked); #expect(!Labels.permissionHint(hasAsked: false).contains("older version"))
+        s.m.givePermission(); #expect(s.m.hasAsked); #expect(Labels.permissionHint(hasAsked: true).contains("older version"))
+        s.m.givePermission(); #expect(s.tabs.log == ["ask", "ask", "settings"])
     }
     @Test func pausesTheOnlyTab() async throws {
         let s = setup(FakeTabs(["Video A"])); let t = try await open(s)

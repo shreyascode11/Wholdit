@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 xcodegen generate --quiet
 if xcodebuild -version >/dev/null 2>&1; then
   xcodebuild -quiet -project Wholdit.xcodeproj -scheme Wholdit -configuration Debug -derivedDataPath build build
+  scripts/sign-local.sh build/Build/Products/Debug/Wholdit.app || echo "Not signed with the local certificate, so macOS will ask for permissions again after every build." >&2
   echo "build/Build/Products/Debug/Wholdit.app"
   exit 0
 fi
@@ -27,4 +28,5 @@ cp "$(swift build --package-path "$WORK" --show-bin-path)/Wholdit" "$APP/Content
 sed -e 's/\$(EXECUTABLE_NAME)/Wholdit/; s/\$(PRODUCT_BUNDLE_IDENTIFIER)/dev.wholdit.Wholdit/; s/\$(PRODUCT_NAME)/Wholdit/; s/\$(PRODUCT_BUNDLE_PACKAGE_TYPE)/APPL/; s/\$(DEVELOPMENT_LANGUAGE)/en/' Wholdit/Info.plist > "$APP/Contents/Info.plist"
 cp Wholdit/Resources/AppIcon.icns "$APP/Contents/Resources/"
 codesign --force --options runtime --sign - "$APP"
+scripts/sign-local.sh "$APP" || echo "Not signed with the local certificate, so macOS will ask for permissions again after every build." >&2
 echo "$APP"
