@@ -52,11 +52,11 @@ struct CardView: View {
     var body: some View {
         VStack(spacing: Theme.gap) {
             VStack(spacing: Theme.tight) {
-                Text(card.headline).font(Theme.headline).accessibilityAddTraits(.isHeader)
+                Balanced { Text(card.headline).font(Theme.headline).accessibilityAddTraits(.isHeader) }
                 if let note = card.note { NoteLine(text: note, isWarning: card.noteWarns) }
                 if let line = card.line {
                     HStack(alignment: .firstTextBaseline, spacing: Theme.tight) {
-                        Text(line.withCodeStyle).foregroundStyle(Theme.quiet).monospacedDigit()
+                        Balanced { Text(line.withCodeStyle).foregroundStyle(Theme.quiet).monospacedDigit() }
                         if let link = card.link { Button(link.title, action: link.run).buttonStyle(LinkButtonStyle()) }
                     }
                 }
@@ -86,6 +86,30 @@ struct CardView: View {
         }
         .buttonStyle(PanelButtonStyle(isMain: isMain, fills: true)).disabled(!action.isEnabled)
         if isMain { button.keyboardShortcut(.defaultAction) } else if action.cancels { button.keyboardShortcut(.cancelAction) } else { button }
+    }
+}
+
+/// Centred text with lines of about the same length, instead of a single word on the last one. It takes no more lines than it needs.
+struct Balanced: Layout {
+    func makeCache(subviews: Subviews) -> [CGFloat: CGSize] { [:] }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGFloat: CGSize]) -> CGSize {
+        guard let text = subviews.first else { return .zero }
+        guard let width = proposal.width, width > 0, width < .infinity else { return text.sizeThatFits(proposal) }
+        if let known = cache[width] { return known }
+        func size(_ width: CGFloat) -> CGSize { text.sizeThatFits(.init(width: width, height: nil)) }
+        var best = size(width)
+        if best.height > text.sizeThatFits(.unspecified).height {
+            var low = width / 2, high = width
+            while high - low > 1 {
+                let middle = (low + high) / 2, new = size(middle)
+                if new.height <= best.height { (high, best) = (middle, new) } else { low = middle }
+            }
+        }
+        cache[width] = best
+        return best
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGFloat: CGSize]) {
+        subviews.first?.place(at: bounds.origin, proposal: .init(bounds.size))
     }
 }
 
@@ -128,7 +152,7 @@ struct TopBar: View {
     var body: some View {
         HStack(spacing: 0) {
             if let back = card.back {
-                let button = Button(action: back) { Image(systemName: "chevron.left") }.buttonStyle(RoundButtonStyle()).help(Labels.back).accessibilityLabel(Labels.back)
+                let button = Button(action: back) { Image(systemName: "chevron.left").offset(x: 0.75) }.buttonStyle(RoundButtonStyle()).help(Labels.back).accessibilityLabel(Labels.back)
                 // Everywhere else Escape closes the window. Here it means "no, don't force it".
                 if card.id == CardInfo.forceID { button.keyboardShortcut(.cancelAction) } else { button }
             }
@@ -142,7 +166,7 @@ struct TopBar: View {
             } label: { Image(systemName: "ellipsis") }
                 .menuStyle(.button).menuIndicator(.hidden).buttonStyle(RoundButtonStyle()).fixedSize().help(Labels.more).accessibilityLabel(Labels.more)
         }
-        .padding(.leading, Theme.afterClose).padding(.trailing, Theme.tight * 2)
+        .padding(.leading, Theme.afterClose).padding(.trailing, Theme.tight + 2) // as far from the edge as the close button
         .frame(height: Theme.topBar)
     }
 }
@@ -155,7 +179,7 @@ struct NoteLine: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.tight + 2) {
             if isWarning { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning).accessibilityHidden(true) }
-            Text(text).foregroundStyle(isWarning ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.quiet)).fixedSize(horizontal: false, vertical: true)
+            Balanced { Text(text).foregroundStyle(isWarning ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.quiet)) }
         }
         .padding(.vertical, Theme.tight)
     }
@@ -190,21 +214,23 @@ struct ListRow<Icon: View, Buttons: View>: View {
     let text: String
     var more: String?
     var command: String?
+    let hasButtons: Bool
     @ViewBuilder let icon: Icon
     @ViewBuilder let buttons: Buttons
 
     var body: some View {
-        HStack(alignment: .top, spacing: Theme.gap) {
+        // A single sentence is level with its icon, like the rows on the start screen.
+        HStack(alignment: hasButtons || more != nil ? .top : .center, spacing: Theme.gap) {
             icon
             VStack(alignment: .leading, spacing: Theme.tight + 2) {
-                Text(text.withCodeStyle).frame(minHeight: more == nil ? Theme.icon : nil, alignment: .leading)
+                Text(text.withCodeStyle)
                 if let more { Text(more).foregroundStyle(Theme.quiet) }
                 if let command { CommandText(command: command) }
-                RowButtons { buttons }
+                if hasButtons { RowButtons { buttons } }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, Theme.tight * 2).frame(maxWidth: .infinity, minHeight: Theme.row, alignment: .leading).lined()
         .accessibilityElement(children: .contain).accessibilityLabel(text.replacingOccurrences(of: "`", with: "")) // or nine buttons are all just "Quit Node"
     }
 }
@@ -213,7 +239,7 @@ struct ListRow<Icon: View, Buttons: View>: View {
 struct CommandText: View {
     let command: String
     var body: some View {
-        Text(command).font(Theme.mono).textSelection(.enabled).padding(Theme.tight * 2)
+        Text(command).font(Theme.mono).textSelection(.enabled).padding(.horizontal, Theme.gap).padding(.vertical, Theme.tight * 2)
             .frame(maxWidth: .infinity, alignment: .leading).background(Theme.subtle, in: .rect(cornerRadius: Theme.corner))
     }
 }
@@ -232,19 +258,19 @@ private struct ProcessList: View {
                 Text("\(String(p.pid))  \(Sentences.clean(p.executablePath))").font(Theme.mono).textSelection(.enabled).lineLimit(3).truncationMode(.middle)
             }
         }
-        .foregroundStyle(Theme.quiet).padding(.vertical, Theme.tight).frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(Theme.quiet).padding(.vertical, Theme.tight * 2).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 struct BlockerIcon: View {
     let blocker: Blocker
-    var size = Theme.icon
+    var size = Theme.rowIcon
     var body: some View {
         Group {
             if let path = blocker.bundlePath, blocker.kind == .app {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable()
             } else {
-SymbolTile(symbol: blocker.kind == .system ? "gearshape.fill" : "terminal.fill", tint: blocker.kind == .system ? .grey : .dark, size: size)
+                SymbolTile(symbol: blocker.kind == .system ? "gearshape.fill" : "terminal.fill", tint: blocker.kind == .system ? .grey : .dark, size: size)
             }
         }
         .frame(width: size, height: size).accessibilityHidden(true)

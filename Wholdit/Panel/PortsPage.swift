@@ -20,7 +20,7 @@ private struct PortsList: View {
                 let shown = list.mine + (showsSystem ? list.system : [])
                 if !shown.isEmpty { GroupSurface { LongList(count: shown.count, most: 6) { ForEach(shown, id: \.port, content: row) } } }
                 if !list.system.isEmpty {
-                    Button(Labels.systemPorts(list.system.count, isShown: showsSystem)) { showsSystem.toggle() }.buttonStyle(QuietButtonStyle()).padding(.leading, Theme.tight)
+                    Button(Labels.systemPorts(list.system.count, isShown: showsSystem)) { showsSystem.toggle() }.buttonStyle(QuietButtonStyle()).padding(.leading, Theme.gap) // level with the text in the groups
                 }
             }
             GroupSurface { checkAnother }

@@ -70,7 +70,7 @@ One layout for drives, files, ports, sleep, sound and the front app, and for loo
 
 | Part | Rules |
 |---|---|
-| Top bar, 28 pt | Close, then a round **Back** on cards that can go back. A round menu button on the right |
+| Top bar | Close, then a round **Back** on cards that can go back. A round menu button on the right, as far from the edge as Close. The bar is as high as the title bar of this macOS (28 or 32 pt), so that all three are level |
 | Scene, 308 x 124 pt | See below. Hidden from VoiceOver |
 | Headline | Names the holder: "Node is using port 3000" |
 | Supporting line | One new fact. Never repeats the headline |
@@ -79,6 +79,8 @@ One layout for drives, files, ports, sleep, sound and the front app, and for loo
 
 - News about the last step ("something restarted it") goes under the headline, with a warning sign.
 - With several holders or tabs, the list with its own buttons stands under the headline.
+- Every list lies on a group, with 28 pt icons, 12 pt at the sides and a line between the rows. That goes for Settings too. Words outside a group that belong to it start where the text in the group starts.
+- Centred text has lines of about the same length (`Balanced`), never a single word on the last one. A warning sign stands right beside its text.
 - Title Case on buttons and menus, sentence case everywhere else.
 
 ## The scene
@@ -101,6 +103,8 @@ Positions inside 308 x 124 pt. Icons are placed by their top left corner, Plunk 
 | No answer, or failed | Foot at (214, 112), sorry |
 
 With several holders, the first one's icon is shown with "+2" on it.
+
+When something is stuck, the whole picture is moved 6 pt to the left, and while Plunk pulls 6 pt to the right. That puts what is drawn in the middle, give or take 7 pt.
 
 ## Window size
 

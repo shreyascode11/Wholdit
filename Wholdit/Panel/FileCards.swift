@@ -30,7 +30,7 @@ extension PanelView {
         var card = CardInfo(id: "file-found", scene: .file(problem.url, problem.findings, mood: files.state.mood), headline: Labels.headline(problem), line: Labels.line(problem),
                             note: problem.note, noteWarns: problem.note != Sentences.oneAtATime, back: problem.isFinal ? nil : { files.reset() }, processes: problem.findings.compactMap(\.blocker).flatMap(\.processes))
         let again = CardAction(Labels.checkAgain) { files.checkAgain() }
-        if problem.findings.count > 1 { card.list = AnyView(LongList(count: problem.findings.count) { list(problem) }) }
+        if problem.findings.count > 1 { card.list = AnyView(GroupSurface { LongList(count: problem.findings.count) { list(problem) } }) }
         if let main = problem.mainFix.map({ problem.findings[$0] }) {
             card.main = fix(main)
             card.quiet = show(main) ?? again
@@ -60,18 +60,16 @@ extension PanelView {
     }
 
     private func list(_ problem: FileProblem) -> some View {
-        VStack(alignment: .leading, spacing: Theme.gap) {
-            ForEach(Array(problem.findings.enumerated()), id: \.offset) { i, finding in
-                ListRow(text: Labels.explain(finding)) {
-                    if let blocker = finding.blocker { BlockerIcon(blocker: blocker) } else {
-                        SymbolTile(symbol: symbol(finding.reason), size: Theme.icon).accessibilityHidden(true)
-                    }
-                } buttons: {
-                    if i != problem.mainFix {
-                        if let fix = fix(finding) { Button(fix.title, action: fix.run) }
-                        if let show = show(finding) { Button(show.title, action: show.run) }
-                    }
+        ForEach(Array(problem.findings.enumerated()), id: \.offset) { i, finding in
+            // The buttons of the main one are at the bottom of the card.
+            let fix = i == problem.mainFix ? nil : fix(finding), show = i == problem.mainFix ? nil : show(finding)
+            ListRow(text: Labels.explain(finding), hasButtons: fix != nil || show != nil) {
+                if let blocker = finding.blocker { BlockerIcon(blocker: blocker) } else {
+                    SymbolTile(symbol: symbol(finding.reason)).accessibilityHidden(true)
                 }
+            } buttons: {
+                if let fix { Button(fix.title, action: fix.run) }
+                if let show { Button(show.title, action: show.run) }
             }
         }
     }

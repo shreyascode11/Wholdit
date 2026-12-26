@@ -14,6 +14,8 @@ struct SceneView: View {
         var foot: CGPoint
         var turn = 0.0
         var isMirrored = false
+        /// How far the whole picture is moved, so that what is in it stands in the middle.
+        var shift: CGFloat = 0
 
         init(_ x: CGFloat, _ y: CGFloat, turn: Double = 0, isMirrored: Bool = false) { foot = CGPoint(x: x, y: y); self.turn = turn; self.isMirrored = isMirrored }
         init(_ spec: SceneSpec, _ mood: Mood) {
@@ -24,6 +26,7 @@ struct SceneView: View {
             case .working: self.init(161, 77, turn: 46)
             case .idle, .eager, .popped, .sorry: self.init(214, 112)
             }
+            if spec.stuck != nil { shift = mood == .working ? 6 : -6 }
         }
     }
 
@@ -85,6 +88,7 @@ struct SceneView: View {
             Tick().scaleEffect(isTicked ? 1 : 0.2).opacity(isTicked ? 1 : 0).offset(x: 126, y: 76)
         }
         .frame(width: Theme.scene.width, height: Theme.scene.height, alignment: .topLeading)
+        .offset(x: place.shift)
     }
     /// Something that is moved to its place still counts as being in the corner, so its middle is outside of it.
     private func middle(_ x: CGFloat, _ y: CGFloat, _ size: CGFloat) -> UnitPoint { UnitPoint(x: x / size + 0.5, y: y / size + 0.5) }

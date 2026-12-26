@@ -29,7 +29,7 @@ extension PanelView {
         let again = CardAction(Labels.tryAgain) { model.retry() }
         guard problem.blockers.count == 1, let only = problem.blockers.first else {
             card.main = again
-            if !problem.blockers.isEmpty { card.list = AnyView(LongList(count: problem.blockers.count) { list(problem.blockers) }) }
+            if !problem.blockers.isEmpty { card.list = AnyView(GroupSurface { LongList(count: problem.blockers.count) { list(problem.blockers) } }) }
             return card
         }
         if only.quitTarget != nil { card.main = CardAction(Labels.quit(only, isOnlyOne: true)) { model.quit(only) } } else { card.main = again }
@@ -45,12 +45,11 @@ extension PanelView {
     }
 
     private func list(_ blockers: [Blocker]) -> some View {
-        VStack(alignment: .leading, spacing: Theme.gap) {
-            ForEach(blockers) { blocker in
-                ListRow(text: Labels.explain(blocker)) { BlockerIcon(blocker: blocker) } buttons: {
-                    if blocker.quitTarget != nil { Button(Labels.quit(blocker, isOnlyOne: false)) { model.quit(blocker) } }
-                    if let show = show(blocker) { Button(show.title, action: show.run) }
-                }
+        ForEach(blockers) { blocker in
+            let show = show(blocker)
+            ListRow(text: Labels.explain(blocker), hasButtons: blocker.quitTarget != nil || show != nil) { BlockerIcon(blocker: blocker) } buttons: {
+                if blocker.quitTarget != nil { Button(Labels.quit(blocker, isOnlyOne: false)) { model.quit(blocker) } }
+                if let show { Button(show.title, action: show.run) }
             }
         }
     }

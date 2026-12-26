@@ -55,6 +55,8 @@ struct GroupRow<Leading: View, Trailing: View>: View {
     var detail: String?
     var nameLines = 1
     var isLined = true
+    /// Not when a switch at the end already says it.
+    var isNameSpoken = true
     @ViewBuilder let leading: Leading
     @ViewBuilder let trailing: Trailing
 
@@ -62,7 +64,7 @@ struct GroupRow<Leading: View, Trailing: View>: View {
         HStack(spacing: Theme.gap) {
             leading.accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(name).lineLimit(nameLines).truncationMode(nameLines > 1 ? .tail : .middle).fixedSize(horizontal: false, vertical: true).help(name)
+                Text(name).lineLimit(nameLines).truncationMode(nameLines > 1 ? .tail : .middle).fixedSize(horizontal: false, vertical: true).help(name).accessibilityHidden(!isNameSpoken)
                 if let detail { Text(detail).font(Theme.detail).foregroundStyle(Theme.quiet).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
             }
             .padding(.vertical, Theme.tight + 2)

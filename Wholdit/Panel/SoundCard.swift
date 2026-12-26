@@ -12,7 +12,7 @@ extension PanelView {
         case .idle: return startCard
         case .needsPermission(let maker):
             return CardInfo(id: "sound-permission", scene: scene(maker), headline: Labels.tabPermissionHeadline, line: Labels.tabPermission(maker),
-                            list: AnyView(Text(Labels.permissionHint(hasAsked: sounds.hasAsked)).font(Theme.detail).foregroundStyle(Theme.quiet).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)),
+                            list: AnyView(Balanced { Text(Labels.permissionHint(hasAsked: sounds.hasAsked)).font(Theme.detail).foregroundStyle(Theme.quiet).multilineTextAlignment(.center) }.frame(maxWidth: .infinity)),
                             main: CardAction(Labels.givePermission) { sounds.givePermission() }, back: back, menu: [quit(maker)])
         case .looking(let maker):
             return CardInfo(id: "sound-looking", scene: SceneSpec(.speaker, mood: mood), headline: Labels.lookingForTab, line: Labels.inBrowser(maker), back: back).brief

@@ -98,7 +98,7 @@ private struct CopyBar: View {
                 Capsule().fill(Theme.subtle).overlay(alignment: .leading) { Capsule().fill(Theme.accent).frame(width: max(room.size.height, room.size.width * progress.fraction)) }
             }
             .frame(height: 8).padding(.vertical, Theme.tight).accessibilityElement().accessibilityLabel(Labels.copyProgress).accessibilityValue(Labels.percent(progress))
-            Text(Labels.dontUnplug).font(Theme.detail).foregroundStyle(Theme.quiet).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Balanced { Text(Labels.dontUnplug).font(Theme.detail).foregroundStyle(Theme.quiet).multilineTextAlignment(.center) }
         }
         .frame(maxWidth: .infinity)
     }

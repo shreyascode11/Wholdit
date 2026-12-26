@@ -26,7 +26,7 @@ extension PanelView {
         let again = CardAction(Labels.checkAgain) { ports.check(report.port) }
         guard report.holders.count == 1, let only = report.holders.first else {
             card.main = again
-            if !report.holders.isEmpty { card.list = AnyView(LongList(count: report.holders.count, most: 3) { list(report) }) }
+            if !report.holders.isEmpty { card.list = AnyView(GroupSurface { LongList(count: report.holders.count, most: 3) { list(report) } }) }
             return card
         }
         if let command = Labels.command(only.advice) { card.list = AnyView(CommandText(command: command)) }
@@ -51,12 +51,11 @@ extension PanelView {
     }
 
     private func list(_ report: PortReport) -> some View {
-        VStack(alignment: .leading, spacing: Theme.gap) {
-            ForEach(report.holders) { holder in
-                ListRow(text: Labels.portHolder(holder), more: Labels.explain(holder), command: Labels.command(holder.advice)) { BlockerIcon(blocker: holder.blocker) } buttons: {
-                    if let fix = fix(holder, report, isOnlyOne: false) { Button(fix.title, action: fix.run) }
-                    if let show = show(holder) { Button(show.title, action: show.run) }
-                }
+        ForEach(report.holders) { holder in
+            let fix = fix(holder, report, isOnlyOne: false), show = show(holder)
+            ListRow(text: Labels.portHolder(holder), more: Labels.explain(holder), command: Labels.command(holder.advice), hasButtons: fix != nil || show != nil) { BlockerIcon(blocker: holder.blocker) } buttons: {
+                if let fix { Button(fix.title, action: fix.run) }
+                if let show { Button(show.title, action: show.run) }
             }
         }
     }
