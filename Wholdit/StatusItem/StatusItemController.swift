@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import WholditKit
 
 @MainActor final class StatusItemController: NSObject {
@@ -9,10 +10,7 @@ import WholditKit
         self.onClick = onClick
         super.init()
         guard let button = item.button else { return }
-        // Plunk replaces this symbol in Milestone 5.
-        let image = NSImage(systemSymbolName: "eject.fill", accessibilityDescription: Labels.openPanel)
-        image?.isTemplate = true
-        button.image = image
+        button.image = Self.plunk()
         button.toolTip = Labels.openPanel
         button.target = self
         button.action = #selector(clicked)
@@ -24,6 +22,20 @@ import WholditKit
     }
 
     @objc private func clicked() { onClick() }
+
+    /// A template image, so macOS picks the colour that fits the menu bar.
+    static func plunk() -> NSImage {
+        let height: CGFloat = 17, scale = height / PlunkGrid.size.height
+        let shape = PlunkGrid.silhouette.applying(CGAffineTransform(scaleX: scale, y: scale)).cgPath
+        let image = NSImage(size: NSSize(width: PlunkGrid.size.width * scale, height: height), flipped: true) { _ in
+            NSGraphicsContext.current?.cgContext.addPath(shape)
+            NSGraphicsContext.current?.cgContext.fillPath()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = Labels.openPanel
+        return image
+    }
 
     /// Where the icon is, or `nil` when it is hidden, for example behind the notch.
     var frameOnScreen: NSRect? {

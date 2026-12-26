@@ -61,6 +61,26 @@ public enum Labels {
     public static func out(_ names: [String]) -> String { "\(list(names)) \(names.count == 1 ? "is" : "are") out." }
     public static let couldNot = "That didn't work"
 
+    // MARK: Welcome and settings
+
+    public static let welcome = "Hi, I'm Plunk"
+    public static let welcomeText = "Drop something stuck in here, and I'll tell you what's holding it."
+    public static let tryPractice = "Try it with a practice file"
+    public static let skip = "Skip"
+    public static let practiceName = "Practice file.txt"
+    public static let practiceDone = "That's all there is to it. Now try something that's really stuck."
+    public static let practiceFailed = "I couldn't make a practice file. Try it with a file of your own."
+
+    public static let settings = "Settings"
+    public static let openAtLogin = "Open Wholdit when I log in"
+    public static let loginNeedsApproval = "macOS needs your OK for this, in System Settings under Login Items."
+    public static let loginFailed = "macOS didn't allow that change."
+    public static let popSound = "Play a soft pop when something comes free"
+    public static func version(_ v: String) -> String { "Wholdit \(v)" }
+    public static let about = "Free and open source. Wholdit never goes online, and nothing leaves your Mac."
+    public static let sourceCode = "Source code on GitHub"
+    public static let sourceURL = URL(string: "https://github.com/shreyascode11/Wholdit")!
+
     // MARK: Files
 
     public static let chooseFile = "Choose a file…"
@@ -79,7 +99,7 @@ public enum Labels {
         checked.map { "Still looking. \(Sentences.things($0)) checked so far." } ?? "Looking for what's holding it…"
     }
     public static func nothingFoundText(_ url: URL) -> String { "Try deleting \(short(url)) again. macOS doesn't show me what it or other users have open." }
-    public static func tryDeleting(_ url: URL) -> String { "Try deleting \(short(url)) now." }
+    public static func tryDeleting(_ url: URL) -> String { Practice.isPractice(url) ? practiceDone : "Try deleting \(short(url)) now." }
 
     public static func headline(_ p: FileProblem) -> String {
         let name = short(p.url), holders = p.findings.compactMap(\.blocker)

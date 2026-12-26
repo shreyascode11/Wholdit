@@ -9,20 +9,16 @@ struct PortCard: View {
         switch ports.state {
         case .idle: EmptyView()
         case .checking(let port):
-            HStack(spacing: Theme.gap) {
-                ProgressView().controlSize(.small).frame(width: Theme.icon)
-                Text(Labels.checking(port)).font(Theme.headline)
-            }
-            .frame(minHeight: Theme.row)
+            Message(title: Labels.checking(port), isBusy: true)
         case .held(let report): HeldPortCard(ports: ports, report: report)
         case .waiting(_, let holder, let stage):
             WaitingCard(blocker: holder.blocker, stage: stage, text: Labels.waiting(holder, stage),
                         onShow: { ports.show($0) }, onStop: { ports.stopWaiting() }, onForce: { ports.forceQuit(holder, userConfirmed: true) }).id(holder.id)
         case .free(let port):
-            Message(symbol: "checkmark.circle.fill", tint: Theme.accent, title: Sentences.free(port))
+            Message(title: Sentences.free(port))
             Actions { EmptyView() } main: { Button(Labels.done) { ports.reset() } }
         case .clearing(let port):
-            Message(symbol: "clock.fill", title: Labels.notSureYet, text: Sentences.clearing(port))
+            Message(title: Labels.notSureYet, text: Sentences.clearing(port))
             Actions { Button(Labels.back) { ports.reset() } } main: { Button(Labels.checkAgain) { ports.check(port) } }
         }
     }

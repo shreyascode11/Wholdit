@@ -1,0 +1,45 @@
+import AppKit
+import Observation
+import ServiceManagement
+
+/// The few things Wholdit remembers.
+@MainActor @Observable final class Preferences {
+    enum LoginItem { case off, on, needsApproval }
+
+    var playsPop: Bool { didSet { store.set(playsPop, forKey: "playsPop"); if playsPop { pop() } } }
+    var hasSeenWelcome: Bool { didSet { store.set(hasSeenWelcome, forKey: "hasSeenWelcome") } }
+    var loginItem: LoginItem
+    var loginFailed = false
+
+    @ObservationIgnored private let store: UserDefaults
+
+    init(store: UserDefaults = .standard) {
+        self.store = store
+        playsPop = store.bool(forKey: "playsPop") // off until someone turns it on
+        hasSeenWelcome = store.bool(forKey: "hasSeenWelcome")
+        loginItem = .off
+    }
+
+    /// macOS keeps the real answer, and people can change it in System Settings.
+    func refreshLoginItem() {
+        loginItem = switch SMAppService.mainApp.status {
+        case .enabled: .on
+        case .requiresApproval: .needsApproval
+        default: .off
+        }
+    }
+
+    func setOpensAtLogin(_ wanted: Bool) {
+        loginFailed = false
+        do { try wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } catch { loginFailed = true }
+        refreshLoginItem()
+        if loginItem == .needsApproval || wanted == (loginItem == .on) { loginFailed = false }
+    }
+    func openLoginSettings() { SMAppService.openSystemSettingsLoginItems() }
+
+    func pop() {
+        guard playsPop, let sound = NSSound(named: "Pop") else { return }
+        sound.volume = 0.5
+        sound.play()
+    }
+}

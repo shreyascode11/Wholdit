@@ -36,7 +36,7 @@ struct PortsSection: View {
         let shown = list.mine + (showsSystem ? list.system : [])
         if !list.isReliable { sentence(Labels.portsFailed) } else if list.mine.isEmpty { sentence(Labels.noPorts) }
         // Half a row stays visible at the bottom, as a sign that there is more.
-        if shown.count > 5 { ScrollView { rows(shown) }.frame(height: Theme.row * 5.5) } else { rows(shown) }
+        if shown.count > 4 { ScrollView { rows(shown) }.frame(height: Theme.row * 4.5) } else { rows(shown) }
         if !list.system.isEmpty {
             Button(Labels.systemPorts(list.system.count, isShown: showsSystem)) { showsSystem.toggle() }.buttonStyle(QuietButtonStyle())
         }
@@ -72,6 +72,7 @@ struct PortsSection: View {
                 Spacer(minLength: 0)
                 TextField(Labels.checkAnother, text: $typed, prompt: Text(Labels.portExample))
                     .textFieldStyle(.roundedBorder).font(Theme.monoBody).frame(width: 72)
+                    .accessibilityLabel(Labels.checkAnother)
                     .onSubmit(submit)
                     .onChange(of: typed) { ports.clearTypedError() }
                 Button(Labels.check, action: submit).buttonStyle(PanelButtonStyle()).disabled(typed.isEmpty)

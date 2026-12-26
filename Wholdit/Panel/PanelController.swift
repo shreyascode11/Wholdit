@@ -11,15 +11,17 @@ private final class FloatingPanel: NSPanel {
 
 @MainActor final class PanelController {
     private let panel: FloatingPanel
-    private let hover = HoverState()
+    private let state = PanelState()
+    private let preferences: Preferences
     private let model: DriveModel
     private let ports: PortModel
     private let files: FileModel
 
-    init(model: DriveModel, ports: PortModel, files: FileModel) {
+    init(model: DriveModel, ports: PortModel, files: FileModel, preferences: Preferences) {
         self.model = model
         self.ports = ports
         self.files = files
+        self.preferences = preferences
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: Theme.width, height: 200),
                               styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
         panel.title = "Wholdit"
@@ -33,12 +35,12 @@ private final class FloatingPanel: NSPanel {
         panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
 
         let drop = DropView(frame: .zero)
-        drop.onHover = { [hover] in hover.isOver = $0 }
+        drop.onHover = { [state] in state.isOver = $0 }
         drop.onDrop = { [weak self] in self?.drop($0) }
         let material = NSVisualEffectView()
         material.material = .popover
         material.state = .active
-        let host = NSHostingView(rootView: PanelView(model: model, ports: ports, files: files, hover: hover))
+        let host = NSHostingView(rootView: PanelView(model: model, ports: ports, files: files, panel: state, preferences: preferences))
         host.rootView.onChoose = { [weak self] in self?.drop($0) }
         for view in [material, host] {
             view.translatesAutoresizingMaskIntoConstraints = false
@@ -58,6 +60,8 @@ private final class FloatingPanel: NSPanel {
     func close() { panel.close() }
     /// A drop always wins over whatever was being looked at.
     func drop(_ urls: [URL]) {
+        state.showsSettings = false
+        preferences.hasSeenWelcome = true
         if !ports.state.isIdle { ports.reset() }
         if !files.state.isIdle { files.reset() }
         if !model.drop(urls) {
@@ -76,9 +80,9 @@ private final class FloatingPanel: NSPanel {
         let screen = (icon.flatMap { i in NSScreen.screens.first { $0.frame.intersects(i) } } ?? NSScreen.main)?.visibleFrame ?? .zero
         let x = icon.map { $0.midX - size.width / 2 } ?? screen.maxX - size.width - Theme.padding
         panel.setFrameTopLeftPoint(NSPoint(x: min(max(x, screen.minX + 8), screen.maxX - size.width - 8), y: (icon?.minY ?? screen.maxY) - 8))
+        panel.alphaValue = 0
         panel.makeKeyAndOrderFront(nil)
+        NSAnimationContext.runAnimationGroup { $0.duration = 0.2; panel.animator().alphaValue = 1 }
         panel.makeFirstResponder(nil) // or the port field would take whatever is being typed
     }
 }
-
-@MainActor @Observable final class HoverState { var isOver = false }

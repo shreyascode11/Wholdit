@@ -4,22 +4,42 @@ import WholditKit
 
 /// `Wholdit --snapshots <folder>` draws every screen with made-up data, in light and dark.
 @MainActor enum Snapshots {
-    static var folder: URL? {
-        guard let i = CommandLine.arguments.firstIndex(of: "--snapshots"), CommandLine.arguments.count > i + 1 else { return nil }
+    static var folder: URL? { folder("--snapshots") }
+    static func folder(_ option: String) -> URL? {
+        guard let i = CommandLine.arguments.firstIndex(of: option), CommandLine.arguments.count > i + 1 else { return nil }
         return URL(fileURLWithPath: CommandLine.arguments[i + 1])
     }
 
+    /// Never touches the real settings.
+    private static func preferences(seen: Bool) -> Preferences {
+        let p = Preferences(store: UserDefaults(suiteName: "wholdit.snapshots")!)
+        p.hasSeenWelcome = seen
+        return p
+    }
+
     private static func screens() -> [(name: String, view: AnyView)] {
-        let ports = PortModel.samples(), drives = DriveModel.samples(), noFile = FileModel()
-        var all = drives.map { ($0.name, AnyView(PanelView(model: $0.model, ports: ports[0].model, files: noFile, hover: HoverState()).padding(.top, 28))) }
-        all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, files: noFile, hover: HoverState()).padding(.top, 28))) }
-        all += FileModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: $0.model, hover: HoverState()).padding(.top, 28))) }
+        let ports = PortModel.samples(), drives = DriveModel.samples(), noFile = FileModel(), seen = preferences(seen: true), inSettings = PanelState()
+        PlunkView.standsStill = true
+        inSettings.showsSettings = true
+        var all = drives.map { ($0.name, AnyView(PanelView(model: $0.model, ports: ports[0].model, files: noFile, panel: PanelState(), preferences: seen).padding(.top, 28))) }
+        all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, files: noFile, panel: PanelState(), preferences: seen).padding(.top, 28))) }
+        all += FileModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: $0.model, panel: PanelState(), preferences: seen).padding(.top, 28))) }
         let system = VStack(alignment: .leading, spacing: Theme.gap) { PortsSection(ports: ports[0].model, showsSystem: true, typed: "5432") }
         all.append(("ports-system", AnyView(system.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))
-        let over = HoverState()
+        func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, panel: panel, preferences: p).padding(.top, 28)) }
+        all.append(("welcome", plain(PanelState(), preferences(seen: false))))
+        all.append(("settings", plain(inSettings, seen)))
+        let waiting = preferences(seen: true)
+        waiting.loginItem = .needsApproval
+        all.append(("settings-approval", plain(inSettings, waiting)))
+        let moods = HStack(spacing: 0) { ForEach(Mood.allCases, id: \.self) { m in VStack { PlunkView(mood: m).frame(width: 110); Text(String(describing: m)).font(Theme.detail) } } }
+        all.append(("plunk", AnyView(moods.padding(20))))
+        let icons = HStack(alignment: .bottom, spacing: 20) { ForEach([1, 2, 6], id: \.self) { n in Image(nsImage: StatusItemController.plunk()).resizable().scaledToFit().frame(height: 17 * CGFloat(n)) } }
+        all.append(("menu-bar", AnyView(icons.padding(20))))
+        let over = PanelState()
         over.isOver = true
         for sample in drives {
-            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, ports: ports[0].model, files: noFile, hover: over)))) }
+            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, ports: ports[0].model, files: noFile, panel: over, preferences: seen)))) }
             if case .waiting(_, let blocker, .canForce) = sample.model.state {
                 let card = VStack(alignment: .leading, spacing: Theme.gap) { WaitingCard(blocker: blocker, stage: .canForce, text: "", asksAboutForce: true, onShow: { _ in }, onStop: {}, onForce: {}) }
                 all.append(("force-question", AnyView(card.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))
@@ -32,7 +52,7 @@ import WholditKit
     private static func writeRealWindow(to folder: URL) async {
         for name in ["idle", "blocked-many"] {
             guard let model = DriveModel.samples().first(where: { $0.name == name })?.model else { continue }
-            let controller = PanelController(model: model, ports: PortModel.samples()[0].model, files: FileModel())
+            let controller = PanelController(model: model, ports: PortModel.samples()[0].model, files: FileModel(), preferences: preferences(seen: true))
             let window = controller.windowForSnapshots
             window.makeKeyAndOrderFront(nil)
             try? await Task.sleep(for: .milliseconds(400))
@@ -61,6 +81,7 @@ import WholditKit
                 }
             }
             await writeRealWindow(to: folder)
+            UserDefaults.standard.removePersistentDomain(forName: "wholdit.snapshots")
             NSApp.terminate(nil)
         }
     }

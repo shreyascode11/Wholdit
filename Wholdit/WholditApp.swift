@@ -5,6 +5,7 @@ import WholditKit
     private let model = DriveModel()
     private let ports = PortModel()
     private let files = FileModel()
+    private let preferences = Preferences()
     private var panel: PanelController?
     private var icon: StatusItemController?
 
@@ -19,9 +20,10 @@ import WholditKit
     func applicationDidFinishLaunching(_ notification: Notification) {
         #if DEBUG
         if let folder = Snapshots.folder { return Snapshots.write(to: folder) }
+        if let folder = Snapshots.folder("--icon") { AppIconView.write(to: folder); return NSApp.terminate(nil) }
         #endif
         NSApp.mainMenu = editMenu()
-        let panel = PanelController(model: model, ports: ports, files: files)
+        let panel = PanelController(model: model, ports: ports, files: files, preferences: preferences)
         self.panel = panel
         icon = StatusItemController(
             onClick: { [weak self] in panel.isOpen ? panel.close() : self?.openPanel() },
@@ -32,7 +34,7 @@ import WholditKit
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(drivesChanged), name: name, object: nil)
         }
         // The icon needs a moment to appear. If it stays hidden, the window is the only way in.
-        Task { try? await Task.sleep(for: .seconds(1)); if icon?.frameOnScreen == nil { openPanel() } }
+        Task { try? await Task.sleep(for: .seconds(1)); if !preferences.hasSeenWelcome || icon?.frameOnScreen == nil { openPanel() } }
     }
 
     /// Opening the app again always shows the window, even when the icon is hidden behind the notch.

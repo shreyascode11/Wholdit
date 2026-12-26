@@ -9,27 +9,20 @@ struct FileCard: View {
         switch files.state {
         case .idle: EmptyView()
         case .inspecting(let url, let checked):
-            HStack(alignment: .top, spacing: Theme.gap) {
-                ProgressView().controlSize(.small).frame(width: Theme.icon, height: 24)
-                VStack(alignment: .leading, spacing: Theme.tight) {
-                    Text(Labels.checkingFile(url)).font(Theme.headline).accessibilityAddTraits(.isHeader)
-                    Text(Labels.fileProgress(checked)).foregroundStyle(Theme.quiet).monospacedDigit()
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack { Button(Labels.cancel) { files.reset() }.buttonStyle(PanelButtonStyle()).keyboardShortcut(.cancelAction) }
+            Message(title: Labels.checkingFile(url), text: Labels.fileProgress(checked), isBusy: true)
+            Button(Labels.cancel) { files.reset() }.buttonStyle(PanelButtonStyle(fills: true)).keyboardShortcut(.cancelAction)
         case .found(let problem): FoundFileCard(files: files, problem: problem)
         case .confirmingUnlock(let problem, let items):
-            Message(symbol: "lock.open.fill", title: Labels.unlockQuestion(items.count), text: Labels.unlockScope(problem.url))
+            Message(title: Labels.unlockQuestion(items.count), text: Labels.unlockScope(problem.url))
             Actions { Button(Labels.cancel) { files.cancelUnlock() }.keyboardShortcut(.cancelAction) } main: { Button(Labels.unlockAll(items.count)) { files.confirmUnlock() } }
         case .waiting(_, let blocker, let stage):
             WaitingCard(blocker: blocker, stage: stage, text: Labels.waitingForFile(blocker, stage),
                         onShow: { files.show($0) }, onStop: { files.stopWaiting() }, onForce: { files.forceQuit(blocker, userConfirmed: true) }).id(blocker.id)
         case .clear(let url):
-            Message(symbol: "magnifyingglass", title: Labels.nothingFound, text: Labels.nothingFoundText(url))
+            Message(title: Labels.nothingFound, text: Labels.nothingFoundText(url))
             Actions { Button(Labels.checkAgain) { files.check([url]) } } main: { Button(Labels.done) { files.reset() } }
         case .free(let url):
-            Message(symbol: "checkmark.circle.fill", tint: Theme.accent, title: Labels.fileIsFree, text: Labels.tryDeleting(url))
+            Message(title: Labels.fileIsFree, text: Labels.tryDeleting(url))
             Actions { EmptyView() } main: { Button(Labels.done) { files.reset() } }
         }
     }

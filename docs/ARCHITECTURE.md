@@ -31,8 +31,9 @@ wholdit/
 │   ├── WholditApp.swift
 │   ├── StatusItem/                 NSStatusItem, drop target
 │   ├── Panel/                      Floating panel and SwiftUI cards
-│   ├── Character/                  Plunk and its states
-│   └── Resources/
+│   ├── Character/                  Plunk, its poses, and the drawing of the app icon
+│   ├── Preferences.swift           Open at login, sound, welcome seen
+│   └── Resources/                  AppIcon.icns, made by scripts/make-icon.sh
 └── docs/
 ```
 
@@ -89,6 +90,8 @@ public struct Diagnosis: Sendable {
 ```
 
 `completeness` matters. "I checked everything and found nothing" and "I couldn't check everything" must never look the same on screen.
+
+`Mood` (in `Flow/`) is worked out from the state on screen, so Plunk can only pop after a fix that was checked. The view decides how a mood looks, never which one it is.
 
 Force quit is deliberately **not** a `Remedy`. It exists only as a follow-up that `ProcessActions` allows after a polite attempt.
 

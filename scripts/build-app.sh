@@ -13,7 +13,7 @@ fi
 ROOT=$PWD
 WORK=build/no-xcode
 APP=$WORK/Wholdit.app
-mkdir -p "$WORK/Sources" "$APP/Contents/MacOS"
+mkdir -p "$WORK/Sources" "$APP/Contents/MacOS" "$APP/Contents/Resources"
 ln -sfn "$ROOT/Wholdit" "$WORK/Sources/Wholdit"
 cat > "$WORK/Package.swift" <<P
 // swift-tools-version: 6.0
@@ -25,5 +25,6 @@ P
 swift build --package-path "$WORK" --product Wholdit
 cp "$(swift build --package-path "$WORK" --show-bin-path)/Wholdit" "$APP/Contents/MacOS/Wholdit"
 sed -e 's/\$(EXECUTABLE_NAME)/Wholdit/; s/\$(PRODUCT_BUNDLE_IDENTIFIER)/dev.wholdit.Wholdit/; s/\$(PRODUCT_NAME)/Wholdit/; s/\$(PRODUCT_BUNDLE_PACKAGE_TYPE)/APPL/; s/\$(DEVELOPMENT_LANGUAGE)/en/' Wholdit/Info.plist > "$APP/Contents/Info.plist"
+cp Wholdit/Resources/AppIcon.icns "$APP/Contents/Resources/"
 codesign --force --options runtime --sign - "$APP"
 echo "$APP"

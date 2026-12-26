@@ -6,25 +6,24 @@ struct RestingCard: View {
     let ports: PortModel
     let isOver: Bool
     let onChoose: ([URL]) -> Void
+    let onSettings: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.tight) {
-            Text(Labels.whatsStuck).font(Theme.headline).accessibilityAddTraits(.isHeader)
-            Text(isOver ? Labels.dropNow : Labels.dropHint).foregroundStyle(Theme.quiet)
-        }
+        Message(title: Labels.whatsStuck, text: isOver ? Labels.dropNow : Labels.dropHint)
         Button(Labels.chooseFile, action: choose).buttonStyle(PanelButtonStyle(fills: true))
         VStack(alignment: .leading, spacing: Theme.tight) {
             Text(Labels.drives).font(Theme.detail.weight(.semibold)).foregroundStyle(Theme.quiet).accessibilityAddTraits(.isHeader)
             if model.drives.isEmpty {
                 Text(Labels.noDrives).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.vertical, Theme.tight)
-            } else if model.drives.count > 5 {
-                ScrollView { rows }.frame(height: Theme.row * 5.5)
+            } else if model.drives.count > 4 {
+                ScrollView { rows }.frame(height: Theme.row * 4.5)
             } else {
                 rows
             }
         }
         PortsSection(ports: ports)
         HStack {
+            Button(Labels.settings, action: onSettings).buttonStyle(QuietButtonStyle()).keyboardShortcut(",")
             Spacer()
             Button(Labels.quitWholdit) { NSApp.terminate(nil) }.buttonStyle(QuietButtonStyle()).keyboardShortcut("q")
         }

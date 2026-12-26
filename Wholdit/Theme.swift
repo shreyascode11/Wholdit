@@ -10,6 +10,11 @@ enum Theme {
     static let accent = dynamic(light: 0x0F766E, dark: 0x2DD4BF)
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x06302C)
     static let warning = Color(nsColor: .systemOrange)
+    /// Raspberry and wood belong to Plunk alone.
+    static let cup = dynamic(light: 0xE11D48, dark: 0xFB7185)
+    static let cupShade = dynamic(light: 0xBE123C, dark: 0xE8536C)
+    static let wood = dynamic(light: 0xD6A15E, dark: 0xE0B27A)
+    static let face = dynamic(light: 0x2A0610, dark: 0x3B0A17)
     /// For supporting text. The system's own grey is too faint for 4.5:1 on a light panel.
     static let quiet = Color(nsColor: .labelColor).opacity(0.72)
     static let subtle = Color(nsColor: .labelColor).opacity(0.06)
@@ -30,6 +35,7 @@ enum Theme {
     static let panelCorner: CGFloat = 16
     static let icon: CGFloat = 32
     static let row: CGFloat = 40
+    static let plunk: CGFloat = 72
     static let quick = Animation.easeOut(duration: 0.15)
 
     private static func dynamic(light: Int, dark: Int) -> Color {

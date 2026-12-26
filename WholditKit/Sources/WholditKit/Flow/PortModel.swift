@@ -28,6 +28,8 @@ public enum PortState: Sendable {
     public internal(set) var list: PortList?
     /// Why the typed port was not accepted.
     public internal(set) var typedError: String?
+    /// Whether Wholdit closed something since this port was first looked at.
+    public internal(set) var hasClosedSomething = false
 
     private let inspector: PortInspector
     private let quitter: any ProcessQuitting
@@ -66,7 +68,7 @@ public enum PortState: Sendable {
     }
     public func clearTypedError() { typedError = nil }
 
-    public func check(_ port: UInt16) { look(at: port, note: nil) }
+    public func check(_ port: UInt16) { hasClosedSomething = false; look(at: port, note: nil) }
 
     public func quit(_ holder: PortHolder) {
         guard case .held(let report) = state, holder.advice == .quit, let target = holder.blocker.quitTarget else { return }
@@ -119,6 +121,7 @@ public enum PortState: Sendable {
     private func verify(_ before: PortReport, closed: PortHolder, _ turn: Int) async {
         guard isCurrent(turn) else { return }
         let port = before.port, name = closed.blocker.displayName
+        hasClosedSomething = true
         state = .checking(port)
         for (i, pause) in rechecks.enumerated() {
             try? await Task.sleep(for: pause)

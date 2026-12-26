@@ -151,7 +151,8 @@ final class StepProbe: PortProbing, @unchecked Sendable {
         let q = FakeQuitter(), m = model([scan(row(77, "*:3000")), none], probe: [.free], processes: [node], quitter: q)
         m.check(3000); try await settle(m) { $0.report != nil }
         m.quit(try #require(m.state.report?.holders.first)); try await settle(m) { $0.isFree }
-        #expect(q.log == ["ask 77"]); #expect(Labels.announcement(m.state) == "Port 3000 is free.")
+        #expect(q.log == ["ask 77"]); #expect(Labels.announcement(m.state) == "Port 3000 is free."); #expect(m.mood == .popped)
+        m.check(3000); try await settle(m) { $0.isFree }; #expect(m.mood == .idle) // free, but not thanks to us
     }
     @Test @MainActor func aRestartIsReportedEvenWhenItComesLate() async throws {
         let again = snap("/opt/homebrew/bin/node", pid: 90, parent: 80), nodemon = snap("/opt/homebrew/bin/node", pid: 80)

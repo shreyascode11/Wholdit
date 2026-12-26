@@ -149,6 +149,15 @@ What the code does now:
 - Locks are real in daily life: one project's `.git` folder on this Mac has 4,003 locked files.
 - Not tested: a big folder dropped from Desktop, Documents or Downloads. macOS may ask for permission there.
 
+## Milestone 5 (26 December 2026)
+
+- SwiftUI only builds its accessibility tree when an assistive app asks for it. Setting `AXEnhancedUserInterface` on our own app from inside makes it do so, which let us read what VoiceOver would say. That showed that the switches and the port field had no name.
+- `ImageRenderer` at a small scale drops thin shapes. The icon is drawn large and then made smaller.
+- The menu bar image, the panel and the app icon all come from `PlunkShapes.swift`.
+- The first launch demo uses a locked file that Wholdit makes itself in the temporary folder. Wholdit doesn't delete it; macOS clears that folder.
+- Checked inside the real window: the demo from welcome to pop with only the Return key, Escape (also from the port field), and that the top edge stays put when the content changes.
+- Not tested: VoiceOver itself, Reduce Motion switched on in System Settings, and open at login. Turning that on would have changed this Mac's settings.
+
 ## Hand tests still open
 
 Results go here.

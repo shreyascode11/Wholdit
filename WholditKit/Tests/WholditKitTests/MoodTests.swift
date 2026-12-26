@@ -1,0 +1,35 @@
+import Darwin
+import Foundation
+import Testing
+@testable import WholditKit
+
+@MainActor struct MoodTests {
+    /// The pop belongs to a checked fix and to nothing else.
+    @Test func plunkPopsOnlyForARealFix() {
+        #expect(DriveModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["done", "done-two"])
+        #expect(FileModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["file-free"])
+        #expect(PortModel.samples().allSatisfy { $0.model.mood != .popped }) // nothing was closed in these
+    }
+    @Test func moodsFitTheScreens() {
+        let drives = Dictionary(uniqueKeysWithValues: DriveModel.samples().map { ($0.name, $0.model.state.mood) })
+        #expect(drives["idle"] == .idle); #expect(drives["inspecting"] == .looking); #expect(drives["blocked"] == .found)
+        #expect(drives["unknown"] == .sorry); #expect(drives["failed"] == .sorry); #expect(drives["waiting-force"] == .working)
+        let files = Dictionary(uniqueKeysWithValues: FileModel.samples().map { ($0.name, $0.model.state.mood) })
+        #expect(files["file-clear"] == .idle); #expect(files["file-locked"] == .found); #expect(files["file-system"] == .sorry); #expect(files["file-partial"] == .sorry)
+        let ports = Dictionary(uniqueKeysWithValues: PortModel.samples().map { ($0.name, $0.model.mood) })
+        #expect(ports["port-free"] == .idle); #expect(ports["port-held"] == .found); #expect(ports["port-unknown"] == .sorry)
+    }
+
+    @Test func thePracticeFileWorksFromStartToFinishAndCanBeRepeated() async throws {
+        for _ in 0..<2 {
+            let file = try #require(Practice.make())
+            let m = FileModel(); m.check([file])
+            for _ in 0..<800 where m.state.isBusy { try await Task.sleep(for: .milliseconds(5)) }
+            guard case .unlock(let items)? = m.state.problem?.findings.first?.remedy else { Issue.record("\(m.state)"); return }
+            m.unlock(items)
+            for _ in 0..<800 where m.state.isBusy { try await Task.sleep(for: .milliseconds(5)) }
+            guard case .free(let url) = m.state else { Issue.record("\(m.state)"); return }
+            #expect(Labels.tryDeleting(url) == Labels.practiceDone); #expect(m.state.mood == .popped)
+        }
+    }
+}
