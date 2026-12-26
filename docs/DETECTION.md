@@ -198,6 +198,17 @@ Two sources, because neither knows everything:
 - "Using the speakers", never "playing": a program can keep them on in silence.
 - The wording of log lines is private to macOS and may change. Then the sound is still listed, with "macOS doesn't say whose".
 
+### Which browser tab
+
+For Brave, Chrome, Edge and Chromium. All tabs of a browser play through one helper, so Core Audio can't tell them apart. The browser tells VoiceOver, though, and we read the same thing:
+
+- A tab is an `AXRadioButton` with the subrole `AXTabButton`. Its title is `Page title – Audio playing - Memory usage - 17 MB`, or `Audio muted`.
+- The words differ by language. `TabPhrases.swift` has them for every language of Brave and Chrome 159, taken from their own `locale.pak`. **In a new browser version, look the English text up again. The numbers of the texts change with every version.**
+- A page can have the same words in its title. The last ones count. Without a mute button on the tab, only the memory in use may follow them.
+- Never go below an `AXWebArea`: that is the page itself.
+- What can't be seen: tabs in windows on another desktop, tabs that don't fit in the tab strip, and calls and floating videos, where the browser shows another word instead. Then say so.
+- Safari and Firefox are named as apps, without tabs.
+
 ## Web pages inside apps
 
 Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

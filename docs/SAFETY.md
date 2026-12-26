@@ -72,6 +72,16 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 - Don't log file names or paths in release builds. Mark them `.private` in `Logger`.
 - "Copy report" (for bug reports) replaces the home folder with `~` and shows the text before copying.
 - **Sound:** Wholdit learns which program uses the speakers, never what is playing. From the system log it reads only two kinds of lines: who asked for a short sound, and which app showed a notification. Not the text of notifications. Nothing is saved.
+- **Browser tabs:** only with the Accessibility permission, only while the window is open, and only in a browser that uses the speakers at that moment. Wholdit reads the names of its tabs and the buttons on them. It never goes into a web page, and tab names are never logged or saved.
+
+## Browser tabs
+
+- Act only on the exact browser process that was found playing, and check its identity before every look.
+- Before pressing a button, check that it is still the same tab, with the same title, and still playing.
+- Press only buttons that are known by name in the browser's own language table. Never the nearest one that might fit.
+- The play/pause key goes to whichever player macOS picks. Send it only when this tab is the only thing playing. If something else starts instead, send it again to undo that.
+- A page may ask "Leave site?". That is the user's decision. Say that the tab is still open.
+- Quitting the browser follows the same rules as quitting any other app: ask, wait, and force only as a separate choice.
 
 ## Where each rule lives
 
@@ -80,7 +90,7 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Rule | Code | Test |
 |---|---|---|
 | Ask, wait ten seconds, confirm, then force | `ProcessActions.forceQuit` | `forceNeedsAPoliteAttemptTenSecondsAndAConfirmation`, `aReusedPIDDoesNotInheritThePoliteAttempt` |
-| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting` |
+| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel`, `SoundModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting`, `quittingAsksFirstAndForcesOnlyWhenTold` |
 | Identity is read again right before a signal | `ProcessActions.check` | `anyChangeInIdentityBlocksTheSignal`, `identityChangeStartsOver` |
 | Protected processes, other users, PID 0 and 1, Wholdit itself | `ProcessGuard`, called by `ProcessActions` | `protectedIsRefusedByActionsThemselves`, `specialPIDsAreRefused`, `otherUsersAreRefused`, `symlinkToAProtectedPlaceIsRefused` |
 | Containers and shells are explained, never quit | `ProcessActions.check`, `PortInspector` | `containersAreExplainedAndNeverQuit`, `theColimaTunnelIsRefusedByTheActionsToo`, `shellsAndAppHelpersAreNotSignalled` |
@@ -93,6 +103,10 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Unlock changes one flag, on the same item, never through a link | `FileActions` | `otherFlagsAndPermissionsStay`, `somethingElseAtThatPathIsLeftAlone`, `unlockingALinkNeverChangesItsTarget` |
 | Several unlocks need a confirmation | `FileActions` | `severalUnlocksAskFirst` |
 | "Your Mac can sleep again" only when nothing is left | `SleepReport.canSleep`, `SleepModel.verify` | `othersThatStillKeepItAwakeAreNamed`, `comingBackIsNotSuccess`, `noAnswerAfterwardsIsNotSuccess`, `noAnswerIsNotNobody` |
+| A tab is named only when the browser says that it plays | `TabLabel.read`, `BrowserTabs.current` | `wordsInATitleAreNotAnAnswer`, `everyLanguageIsRead`, `aTabThatCannotBeFoundIsNotInvented` |
+| The play key never leaves another player running | `SoundModel.canPause`, `pauseOrMute` | `pauseIsOnlyForTheOnlySound`, `aPlayerThatWasStartedByMistakeIsStoppedAgain`, `anotherTabThatWokeUpIsStoppedAgain` |
+| "Paused", "Muted" and "Tab closed" only after checking | `BrowserTabs`, `SoundModel.stop` | `nothingIsClaimedThatDidNotHappen` |
+| No look at tabs without permission | `SoundModel.updateTabs`, `open` | `theListNamesTheTab`, `permissionIsAskedOnTheCardAndNoticed` |
 | No shell strings, file names are hostile | `CommandRunner`, `Sentences.clean` | `argumentsAreNotInterpreted`, `hostilePathStaysOneArgumentAfterTheSeparator`, `hostileNamesCantAddLines`, `strangeNames` |
 | A scan that failed is never "nothing found" | `LsofScanner`, `PortProbe` | `exitOneWithErrorIsNotNothing`, `silentToolsNeverMakeABusyPortFree`, `aPartialCheckIsNeverCalledFree` |
 | No network code | `scripts/release.sh` refuses a build that links a networking framework | The script. `PortProbe` opens a socket only to ask macOS whether a port is free, and never connects |

@@ -121,6 +121,21 @@ Rows sit in groups with 10 pt corners. Ports are folded, because most people nev
 └──────────────────────────────────┘
 ```
 
+### A browser tab that plays
+
+```text
+┌──────────────────────────────────┐
+│  [icon] “lofi radio” is playing  │
+│         A tab in Brave Browser   │
+│                                  │
+│  [ Pause ]                       │
+│  Close tab   Show tab            │
+│  Back   Quit Brave Browser       │
+└──────────────────────────────────┘
+```
+
+With several tabs, each has its own row with **Mute** (or **Show**) and **Close**. The big button is always the gentlest thing that works: Pause, then Mute, then Close.
+
 Also design: inspecting, waiting for an app to save, several blockers, nothing found, unknown blocker, and something restarted it.
 
 ## Wording

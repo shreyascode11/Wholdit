@@ -20,7 +20,7 @@ wholdit/
 │   ├── Sources/WholditKit/
 │   │   ├── Model/                  Target, Blocker, Reason, Remedy, Diagnosis
 │   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner, TreeWalk
-│   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, and the watchers for ejects and sound
+│   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, BrowserTabs, and the watchers for ejects and sound
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
 │   │   ├── Flow/                   DriveModel, PortModel and FileModel: the states of each screen
 │   │   ├── Act/                    ProcessActions, VolumeActions, FileActions
@@ -137,7 +137,7 @@ Use `@MainActor @Observable` models with an enum for state: one each for drives,
 
 | Permission | Used for | Plan |
 |---|---|---|
-| Accessibility | Not used | Don't ask |
+| Accessibility | Optional. Naming and stopping a single browser tab, and the play/pause key | Ask only when the user presses **Stop…** and then **Give permission…**. Never at launch |
 | Full Disk Access | Not used in v1 | Don't ask |
 | Automation | Not used in v1 | Don't ask |
 | Removable volumes | macOS may ask when reading a drive | Add `NSRemovableVolumesUsageDescription` with a clear reason |

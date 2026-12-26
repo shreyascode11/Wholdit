@@ -225,6 +225,27 @@ The feasibility test for 1.2. Answer: **yes**, without any permission, from an a
 - macOS keeps the Mac awake for 2 seconds while any app opens (`runningboardd`, `…:FBApplicationProcess`). Such an app was wrongly listed under "Keeping your Mac awake". Fixed.
 - Not tested: a user who isn't an admin (the log should then be closed to us), headphones, AirPlay, calls, and macOS 14 to 26.
 
+## Which browser tab? (26 December 2026, macOS 27.2.1, Brave 159.1 and Chrome 159.0)
+
+Tried with separate copies of both browsers and our own test pages. Answer: **yes**, with the Accessibility permission.
+
+| Step | Result |
+|---|---|
+| Name the playing tabs | 0.05 s, also with 34 tabs on screen, in front or behind, pinned or not |
+| Mute (Brave) | Worked with 2 and 7 tabs, in about 0.1 s, without changing tabs |
+| Mute with 20 tabs or more | Brave keeps the button on the tab but switches it off (`AXEnabled` 0). It was still on with 14 |
+| Mute in Chrome | Switched off, even with 3 tabs. So Wholdit offers **Show** there |
+| Close | 0.3 s, from the front and from behind. Afterwards the tab that was in front is in front again |
+| Pause with the play/pause key | The browser said that the tab was quiet after 2.4 s |
+| Pause a page that makes its sound itself (Web Audio) | **Doesn't work, and the key can go to another player.** Most likely it started one in another browser during this test. That is why Wholdit undoes such a press |
+| Quit the browser | Asked the normal way, gone within a few seconds |
+
+- With many tabs, the tab in front has only a close button, and the ones behind only the mute button. The first version relied on seeing both and failed.
+- Pinned tabs never have a close button.
+- With 1200 points of width, only 34 of about 75 tabs were listed. The rest don't fit in the strip.
+- Changing another browser's tabs with AppleScript was dropped. It needs a second permission, and it reached the wrong copy of the browser.
+- Not tested: Edge, Safari, Firefox, a page that asks "Leave site?", and tabs in the Brave sidebar.
+
 ## Hand tests still open
 
 Results go here.

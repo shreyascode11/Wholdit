@@ -115,7 +115,21 @@ extension SoundModel {
         func report(_ m: [SoundMaker], all: Bool = true, ok: Bool = true) -> SoundReport { SoundReport(makers: m, coversEverything: all, isReliable: ok) }
         let states: [(String, SoundReport?)] = [("sound-usual", report([music, mail])), ("sound-many", report([music, unknown, finder, mail])), ("sound-none", report([])), ("sound-new", report([], all: false)),
                                                 ("sound-failed", report([], ok: false)), ("sound-loading", nil)]
-        return states.map { name, report in let m = SoundModel(); m.report = report; return (name, m) }
+        func tab(_ title: String) -> PlayingTab { PlayingTab(id: UUID(), title: title) }
+        func browser(_ tabs: [PlayingTab]) -> SoundMaker {
+            var m = maker("Google Chrome", .player, "/Applications/Google Chrome.app", age: 0, playing: true)
+            m.browser = m.blocker?.quitTarget; m.tabs = tabs
+            return m
+        }
+        let lofi = tab("lofi hip hop radio – beats to relax/study to"), one = browser([lofi]), none = browser([])
+        let two = browser([lofi, tab("How magnets really work, explained in twelve minutes")]), five = browser([PlayingTab(id: UUID(), title: "Radio", isPinned: true)] + (1...4).map { PlayingTab(id: UUID(), title: "Lecture \($0)", canMute: $0 != 2) })
+        let cards: [(String, SoundState)] = [
+            ("tab-permission", .needsPermission(none)), ("tab-looking", .looking(none)), ("tab-one", .tabs(one, note: nil)), ("tab-two", .tabs(two, note: nil)), ("tab-many", .tabs(five, note: nil)),
+            ("tab-none", .tabs(none, note: nil)), ("tab-open", .tabs(one, note: Labels.couldNotStop(lofi, .close))), ("tab-working", .working(one, .pause)),
+            ("tab-paused", .stopped(.paused(lofi))), ("tab-muted", .stopped(.mutedInstead(lofi))), ("tab-closed", .stopped(.closed(lofi))), ("tab-quit", .stopped(.quit("Google Chrome"))),
+        ] + (one.blocker.map { [("tab-waiting", .waiting($0, stage: .asked)), ("tab-force", .waiting($0, stage: .canForce))] } ?? [])
+        return (states + [("sound-tab", report([one, mail])), ("sound-tabs", report([two, mail]))]).map { name, report in let m = SoundModel(); m.report = report; return (name, m) }
+            + cards.map { name, state in let m = SoundModel(); m.report = report([one]); m.state = state; return (name, m) }
     }
 }
 

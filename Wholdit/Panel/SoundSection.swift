@@ -1,7 +1,7 @@
 import SwiftUI
 import WholditKit
 
-/// Part of the start screen: which app just used the speakers. The buttons only show things.
+/// Part of the start screen: which app just used the speakers. Nothing is stopped from the list.
 struct SoundSection: View {
     let sounds: SoundModel
     let most: Int
@@ -13,7 +13,9 @@ struct SoundSection: View {
                     GroupRow(name: Labels.soundName(maker), detail: Labels.soundDetail(maker)) {
                         icon(maker)
                     } trailing: {
-                        if maker.notificationApp != nil {
+                        if maker.browser != nil {
+                            Button(Labels.stopSound) { sounds.open(maker) }.buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.stopSoundSpoken(maker))
+                        } else if maker.notificationApp != nil {
                             Button(Labels.notificationSettings) { sounds.openNotificationSettings(maker) }.buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.soundButtonSpoken(maker))
                         } else if maker.showTarget != nil {
                             Button(Labels.showIt) { sounds.show(maker) }.buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.soundButtonSpoken(maker))

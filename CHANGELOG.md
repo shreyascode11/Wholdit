@@ -4,6 +4,7 @@
 
 **New**
 - "Who made that sound?" names the app behind a beep, a notification or anything else that used the speakers in the last 10 minutes. It never uses the microphone.
+- In Brave and Chrome it also names the tab that is playing. Pause it, close it, or quit the whole browser. Needs the Accessibility permission, which Wholdit asks for only when you use this.
 - Drag any edge or corner to resize the window. Wholdit remembers the size, and Settings has a Reset button.
 - A new Plunk, with arms, shiny eyes and a magnifying glass. The app icon changed too.
 - Click eject anywhere, for example in Finder. If it fails, Wholdit opens and names what is holding the drive.

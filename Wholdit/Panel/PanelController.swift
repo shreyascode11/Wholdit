@@ -137,6 +137,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if !ports.state.isIdle { ports.reset() }
         if !files.state.isIdle { files.reset() }
         if !sleep.state.isIdle { sleep.reset() }
+        if !sounds.state.isIdle { sounds.reset() }
         if !model.drop(urls) {
             if !model.state.isIdle { model.reset() }
             files.check(urls)

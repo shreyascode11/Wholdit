@@ -138,7 +138,7 @@ final class SlowSoundLog: SoundLogReading {
     /// One beep brings several bits of news. Starting over each time would delay the answer, for as long as anything plays.
     @Test @MainActor func steadyNewsDoesNotDelayTheAnswer() async throws {
         let hearing = FakeHearing([], since: ago(9999)), log = SlowSoundLog()
-        let m = SoundModel(inspector: SoundInspector(hearing: hearing, log: log, resolver: Self.resolver, findApp: { _ in nil }, ownPID: 999, now: { Self.now }), quitter: FakeQuitter(), pause: .milliseconds(20))
+        let m = SoundModel(inspector: SoundInspector(hearing: hearing, log: log, resolver: Self.resolver, findApp: { _ in nil }, ownPID: 999, now: { Self.now }), browser: FakeTabs([]), quitter: FakeQuitter(), pause: .milliseconds(20), tick: .milliseconds(1))
         m.start(); hearing.tell(); try await Task.sleep(for: .milliseconds(50)); #expect(log.reads == 0, "nobody is looking")
         m.isShown = true
         for _ in 0..<400 where m.report == nil { hearing.tell(); try await Task.sleep(for: .milliseconds(10)) }

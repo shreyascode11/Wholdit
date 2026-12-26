@@ -53,6 +53,7 @@ struct LongList<Content: View>: View {
 struct GroupRow<Leading: View, Trailing: View>: View {
     let name: String
     var detail: String?
+    var nameLines = 1
     @ViewBuilder let leading: Leading
     @ViewBuilder let trailing: Trailing
 
@@ -60,7 +61,7 @@ struct GroupRow<Leading: View, Trailing: View>: View {
         HStack(spacing: Theme.gap) {
             leading.accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text(name).lineLimit(1).truncationMode(.middle).help(name)
+                Text(name).lineLimit(nameLines).truncationMode(nameLines > 1 ? .tail : .middle).fixedSize(horizontal: false, vertical: true).help(name)
                 if let detail { Text(detail).font(Theme.detail).foregroundStyle(Theme.quiet).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: Theme.tight)

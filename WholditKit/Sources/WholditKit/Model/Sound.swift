@@ -32,6 +32,10 @@ public struct SoundMaker: Sendable, Identifiable {
     public let age: TimeInterval
     /// For notifications: whose settings to open.
     public let notificationApp: String?
+    /// The browser to look for tabs in, if it is one that we know.
+    public var browser: ProcessIdentity?
+    /// The tabs that play, when Wholdit may look at them.
+    public var tabs: [PlayingTab] = []
 
     /// What can be brought to the front: the app itself, or the one a tool was started from.
     public var showTarget: ProcessIdentity? { blocker.flatMap { $0.kind == .app ? $0.quitTarget : $0.host?.identity } }

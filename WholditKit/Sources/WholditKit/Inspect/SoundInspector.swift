@@ -7,6 +7,7 @@ struct SoundInspector: Sendable {
     let resolver: ProcessResolver
     let findApp: @Sendable (_ bundleID: String) -> String?
     let ownPID: pid_t
+    var isBrowser: @Sendable (_ bundlePath: String?) -> Bool = { BrowserTabs.supports(bundlePath: $0) }
     var now: @Sendable () -> Date = { Date() }
 
     /// Plays beeps and notification sounds for everyone else.
@@ -19,13 +20,14 @@ struct SoundInspector: Sendable {
         var found: [(maker: SoundMaker, key: String)] = []
         func add(_ blocker: Blocker?, _ kind: SoundMaker.Kind, _ last: Date?, app: String? = nil) {
             guard last ?? now >= oldest else { return }
-            let maker = SoundMaker(id: UUID(), blocker: blocker, kind: kind, isPlaying: last == nil, age: max(0, now.timeIntervalSince(last ?? now)), notificationApp: app)
+            var maker = SoundMaker(id: UUID(), blocker: blocker, kind: kind, isPlaying: last == nil, age: max(0, now.timeIntervalSince(last ?? now)), notificationApp: app)
+            if kind == .player, last == nil, let blocker, blocker.kind == .app, isBrowser(blocker.bundlePath) { maker.browser = blocker.quitTarget }
             found.append((maker, "\(kind) \(blocker?.bundlePath ?? blocker?.displayName ?? "")"))
         }
         for sound in heard {
             guard let p = sound.process else { add(nil, .player, sound.end); continue }
             if p.identity.pid == ownPID { continue }
-            if AppPath.baseName(p.identity.executablePath) == Self.siriListener, ProcessGuard.isSystemPath(p.identity.executablePath) { continue }
+            if Self.isSiri(p) { continue }
             if p.identity.executablePath == Self.helper {
                 // Only when the log can't explain it. Then something was heard, but we don't know from whom.
                 let isExplained = (logged ?? []).contains { $0.date > sound.start.addingTimeInterval(-2) && $0.date < (sound.end ?? now).addingTimeInterval(1) }
@@ -44,6 +46,12 @@ struct SoundInspector: Sendable {
         let since = hearing.listeningSince
         return SoundReport(makers: makers, coversEverything: logged != nil && since.map { $0 <= oldest } ?? false, isReliable: logged != nil || since != nil)
     }
+
+    /// Every program that uses the speakers right now, by PID.
+    func playingNow() -> [pid_t: ResolvedProcess] {
+        Dictionary(hearing.heard().filter { $0.end == nil }.compactMap(\.process).filter { !Self.isSiri($0) && $0.identity.pid != ownPID }.map { ($0.identity.pid, $0) }, uniquingKeysWith: { a, _ in a })
+    }
+    private static func isSiri(_ p: ResolvedProcess) -> Bool { AppPath.baseName(p.identity.executablePath) == siriListener && ProcessGuard.isSystemPath(p.identity.executablePath) }
 
     private func blocker(_ p: ResolvedProcess) -> Blocker {
         Blocker(id: UUID(), displayName: p.displayName, kind: p.kind, processes: [p.identity], evidence: [], quitTarget: p.quitTarget, host: p.host, bundlePath: p.bundlePath)

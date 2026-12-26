@@ -110,6 +110,7 @@ public enum Labels {
     }
     /// "Using the speakers", because a program can keep them on while it's silent.
     public static func soundDetail(_ m: SoundMaker) -> String {
+        if m.isPlaying, !m.tabs.isEmpty { return tabsPlaying(m.tabs) }
         if m.isPlaying { return "Using the speakers now" }
         let ago = m.age < 60 ? "just now" : "\(Sentences.duration(m.age)) ago"
         return switch (m.kind, m.blocker == nil) {
@@ -122,6 +123,61 @@ public enum Labels {
     public static let showIt = "Show"
     public static let notificationSettings = "Settings…"
     public static func soundButtonSpoken(_ m: SoundMaker) -> String { m.notificationApp == nil ? "Show \(Sentences.clean(m.blocker?.host?.name ?? soundName(m)))" : "Notification settings for \(soundName(m))" }
+
+    public static let stopSound = "Stop…"
+    public static func stopSoundSpoken(_ m: SoundMaker) -> String { "\(soundName(m)). \(soundDetail(m)). Stop…" }
+
+    // MARK: Sound from a browser tab
+
+    private static func quoted(_ t: PlayingTab) -> String { t.title.isEmpty ? "A tab without a name" : "“\(Sentences.clean(t.title))”" }
+    public static func tabTitle(_ t: PlayingTab) -> String { t.title.isEmpty ? "A tab without a name" : Sentences.clean(t.title) }
+    public static func tabsPlaying(_ tabs: [PlayingTab]) -> String { tabs.count == 1 ? "\(quoted(tabs[0])) is playing" : "\(tabs.count) tabs are playing" }
+    public static let lookingForTab = "Looking for the tab…"
+    public static let tabPermissionHeadline = "Which tab is it?"
+    public static func tabPermission(_ m: SoundMaker) -> String {
+        "To see and stop a single tab in \(soundName(m)), Wholdit needs the Accessibility permission. macOS says that it lets an app control your Mac. Wholdit uses it only to read tab names, press the buttons on a tab, and press play/pause."
+    }
+    public static let givePermission = "Give permission…"
+    public static let permissionHint = "Switch on Wholdit in the list, then come back. This window notices it by itself."
+    public static func noTabFound(_ m: SoundMaker) -> String { "\(soundName(m)) is using the speakers, but I can't see which tab it is. It may be a call, a small floating video, a window on another desktop, or one of so many tabs that it doesn't fit in the window." }
+    public static let pauseTab = "Pause"
+    public static let muteTab = "Mute tab"
+    public static let mute = "Mute"
+    public static let closeTab = "Close tab"
+    public static let closeIt = "Close"
+    public static let showTab = "Show tab"
+    public static func quitBrowser(_ m: SoundMaker) -> String { "Quit \(soundName(m))" }
+    public static func tabIn(_ m: SoundMaker) -> String { "A tab in \(soundName(m))" }
+    public static func tabButtonSpoken(_ button: String, _ t: PlayingTab) -> String { "\(button) \(tabTitle(t))" }
+    public static let severalTabs = "I can pause a tab only when it plays alone. First stop the ones you don't want."
+    public static func working(_ a: TabAction) -> String { switch a { case .pause: "Pausing…"; case .mute: "Muting…"; case .close: "Closing the tab…" } }
+    public static func stopped(_ s: SoundStopped) -> String {
+        switch s { case .paused: "Paused"; case .muted, .mutedInstead: "Muted"; case .closed: "Tab closed"; case .quit(let name): "\(Sentences.clean(name)) has closed" }
+    }
+    public static func stoppedText(_ s: SoundStopped) -> String? {
+        switch s {
+        case .paused(let t): "\(quoted(t)) is quiet now."
+        case .muted(let t): "\(quoted(t)) is still running, without sound."
+        case .mutedInstead(let t): "\(quoted(t)) can't be paused from outside, so I muted it instead."
+        case .closed(let t): "\(quoted(t)) is gone. Shift-Command-T in the browser brings it back."
+        case .quit: nil
+        }
+    }
+    static func couldNotStop(_ t: PlayingTab, _ a: TabAction) -> String {
+        a == .pause ? "\(quoted(t)) can't be paused from outside. It is still playing." : a == .close ? "\(quoted(t)) is still open. The page may be asking if you want to leave." : "That didn't work. \(quoted(t)) is still playing."
+    }
+    public static func waitingForBrowser(_ b: Blocker, _ stage: WaitStage) -> String { stage == .asked ? "All its tabs close with it." : waiting(b, stage) }
+    public static func announcement(_ s: SoundState) -> String? {
+        switch s {
+        case .idle: nil
+        case .needsPermission: tabPermissionHeadline
+        case .looking: lookingForTab
+        case .tabs(let m, let note): note ?? (m.tabs.isEmpty ? noTabFound(m) : tabsPlaying(m.tabs))
+        case .working(_, let action): working(action)
+        case .waiting(let b, let stage): stage == .asked ? waitingHeadline(b) : waitingForBrowser(b, stage)
+        case .stopped(let s): [stopped(s), stoppedText(s)].compactMap { $0 }.joined(separator: ". ")
+        }
+    }
 
     // MARK: Sleep
 
