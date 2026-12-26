@@ -143,14 +143,16 @@ struct ButtonPair: Layout {
     }
 }
 
-/// Next to the close button: the way back on the left, and the menu on the right.
+/// Close and the way back on the left, and the menu on the right. The red button of macOS would be the only small and coloured one, so it is hidden.
 struct TopBar: View {
     let card: CardInfo
+    let onClose: () -> Void
     let onSettings: () -> Void
     @Environment(PanelState.self) private var panel: PanelState?
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: Theme.tight) {
+            Button(action: onClose) { Image(systemName: "xmark") }.buttonStyle(RoundButtonStyle()).help(Labels.closeWindow).accessibilityLabel(Labels.closeWindow)
             if let back = card.back {
                 let button = Button(action: back) { Image(systemName: "chevron.left").offset(x: 0.75) }.buttonStyle(RoundButtonStyle()).help(Labels.back).accessibilityLabel(Labels.back)
                 // Everywhere else Escape closes the window. Here it means "no, don't force it".
@@ -166,7 +168,7 @@ struct TopBar: View {
             } label: { Image(systemName: "ellipsis") }
                 .menuStyle(.button).menuIndicator(.hidden).buttonStyle(RoundButtonStyle()).fixedSize().help(Labels.more).accessibilityLabel(Labels.more)
         }
-        .padding(.leading, Theme.afterClose).padding(.trailing, Theme.tight + 2) // as far from the edge as the close button
+        .padding(.horizontal, Theme.tight + 2)
         .frame(height: Theme.topBar)
     }
 }

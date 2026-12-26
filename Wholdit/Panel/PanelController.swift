@@ -7,6 +7,8 @@ import WholditKit
 private final class FloatingPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override func cancelOperation(_ sender: Any?) { close() }
+    /// Command-W. The close button of macOS, which this would press, is hidden.
+    override func performClose(_ sender: Any?) { close() }
     /// When the last click or key press in this window was, on the clock that counts since the Mac started.
     private(set) var lastUse: TimeInterval = 0
     /// When a different card came. The second click of a double-click was meant for the card before, so it must not press a button on this one.
@@ -60,7 +62,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
         host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, format: format, scrolls: true))
         host.sizingOptions = [] // the window decides, see `fit`
-        host.safeAreaRegions = [] // our own bar goes beside the close button
+        host.safeAreaRegions = [] // our own bar goes where the title bar would be
         super.init()
         state.startHeight = preferences.startHeight
         state.cardHeight = preferences.cardHeight
@@ -73,7 +75,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         panel.title = "Wholdit"
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
-        for button in [NSWindow.ButtonType.miniaturizeButton, .zoomButton] { panel.standardWindowButton(button)?.isHidden = true }
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { panel.standardWindowButton(button)?.isHidden = true }
         panel.isMovableByWindowBackground = true
         panel.level = .floating
         panel.hidesOnDeactivate = false
@@ -87,6 +89,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         panel.isOpaque = false
         panel.backgroundColor = .clear // or its own corners would show behind ours
         host.rootView.onChoose = { [weak self] in self?.drop($0) }
+        host.rootView.onClose = { [weak self] in self?.close() }
         host.rootView.onNormalSize = { [weak self] in self?.useNormalSize() }
         for view in [material, host] {
             view.translatesAutoresizingMaskIntoConstraints = false

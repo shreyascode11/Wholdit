@@ -163,7 +163,7 @@ public enum Labels {
     }
     public static func browserHeadline(_ m: SoundMaker) -> String { "\(soundName(m)) is using the speakers" }
     public static func inBrowser(_ m: SoundMaker) -> String { "In \(soundName(m))." }
-    public static let noTabFound = "I can't see which tab it is. It may be a call, a small floating video, a window on another desktop, or one of so many tabs that it doesn't fit in the window."
+    public static let noTabFound = "I can't see which tab it is. It may be a call, a small floating video, or one of so many tabs that it doesn't fit. If it's on another desktop, go there once, and I'll find it."
     public static let pauseTab = "Pause"
     public static let muteTab = "Mute Tab"
     public static let mute = "Mute"

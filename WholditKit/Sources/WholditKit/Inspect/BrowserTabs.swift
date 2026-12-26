@@ -1,5 +1,6 @@
 import ApplicationServices
 import class AppKit.NSEvent
+import class AppKit.NSRunningApplication
 import class AppKit.NSWorkspace
 import Foundation
 
@@ -19,6 +20,8 @@ protocol TabControlling: Sendable {
     /// Shows macOS's own question, which also puts Wholdit on the list in System Settings.
     func askForPermission()
     func openPermissionSettings()
+    /// Remembers which windows the browsers have on this desktop, to find them again from another one.
+    func noticeWindows() async
     func playing(in browser: ProcessIdentity) async -> [PlayingTab]
     /// Whether the tab is still open and has gone quiet, whatever its title is by now.
     func isQuiet(_ tab: PlayingTab) async -> Bool
@@ -76,12 +79,20 @@ actor BrowserTabs: TabControlling {
     /// The references to interface elements never change, and only this actor uses them.
     private struct Tab: @unchecked Sendable { let browser: ProcessIdentity; let window: AXUIElement; let element: AXUIElement; let title: String; let sound: TabLabel.Sound; let isPinned: Bool; let isSelected: Bool }
     private var known: [UUID: Tab] = [:]
+    /// The windows that were seen on any desktop. Only references, no names.
+    private var seen: [ProcessIdentity: [Window]] = [:]
+    private struct Window: @unchecked Sendable { let element: AXUIElement }
     private let processes: any ProcessInspecting = SystemProcesses()
 
     nonisolated var isAllowed: Bool { AXIsProcessTrusted() }
     nonisolated func askForPermission() { _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) }
     nonisolated func openPermissionSettings() { if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(url) } }
 
+    func noticeWindows() {
+        let running = NSWorkspace.shared.runningApplications.filter { Self.supports(bundlePath: $0.bundleURL?.path) }.compactMap { processes.snapshot(of: $0.processIdentifier)?.identity }
+        seen = seen.filter { running.contains($0.key) }
+        for browser in running { _ = windows(of: browser) }
+    }
     func playing(in browser: ProcessIdentity) -> [PlayingTab] {
         known = known.filter { $0.value.browser != browser }
         return tabs(of: browser).filter { $0.sound == .playing }.map { tab in
@@ -122,6 +133,7 @@ actor BrowserTabs: TabControlling {
     func show(_ tab: PlayingTab) {
         guard let now = current(tab) else { return }
         _ = press(now.element)
+        AXUIElementSetAttributeValue(now.window, kAXMainAttribute as CFString, kCFBooleanTrue) // or another desktop stays where it is
         AXUIElementPerformAction(now.window, kAXRaiseAction as CFString)
     }
 
@@ -145,10 +157,8 @@ actor BrowserTabs: TabControlling {
     }
 
     private func tabs(of browser: ProcessIdentity) -> [Tab] {
-        guard processes.snapshot(of: browser.pid)?.identity == browser else { return [] }
-        let app = AXUIElementCreateApplication(browser.pid)
-        AXUIElementSetMessagingTimeout(app, 1) // a browser that hangs must not hang us
-        return elements(app, kAXWindowsAttribute).flatMap { window -> [Tab] in
+        guard processes.snapshot(of: browser.pid)?.identity == browser else { seen[browser] = nil; return [] }
+        return windows(of: browser).flatMap { window -> [Tab] in
             let found = Self.once(tabElements(window, depth: 0), CFEqual)
             let selected = found.filter { (value($0, kAXValueAttribute) as? NSNumber)?.boolValue == true }
             return found.map { e in
@@ -156,6 +166,21 @@ actor BrowserTabs: TabControlling {
                 return Tab(browser: browser, window: window, element: e, title: title, sound: sound, isPinned: isPinned, isSelected: selected.contains { CFEqual($0, e) })
             }
         }
+    }
+    /// macOS lists only the windows on the desktop in front. The main one is known from everywhere, and a window that was seen before still answers.
+    private func windows(of browser: ProcessIdentity) -> [AXUIElement] {
+        let app = AXUIElementCreateApplication(browser.pid)
+        AXUIElementSetMessagingTimeout(app, 1) // a browser that hangs must not hang us
+        var found = elements(app, kAXWindowsAttribute)
+        for name in [kAXMainWindowAttribute, kAXFocusedWindowAttribute] { if let window = value(app, name), CFGetTypeID(window) == AXUIElementGetTypeID() { found.append(window as! AXUIElement) } }
+        for old in seen[browser] ?? [] {
+            var role: AnyObject? // no answer in time is not the same as closed
+            if AXUIElementCopyAttributeValue(old.element, kAXRoleAttribute as CFString, &role) != .invalidUIElement { found.append(old.element) }
+        }
+        let all = Self.once(found, CFEqual)
+        for window in all { AXUIElementSetMessagingTimeout(window, 1) }
+        seen[browser] = all.map(Window.init)
+        return all
     }
     /// A browser in full screen lists every tab four times.
     static func once<T>(_ all: [T], _ isSame: (T, T) -> Bool) -> [T] { all.reduce(into: []) { found, new in if !found.contains(where: { isSame($0, new) }) { found.append(new) } } }

@@ -14,6 +14,7 @@ struct PanelView: View {
     /// For things picked with the button instead of dropped.
     var onChoose: ([URL]) -> Void = { _ in }
     var onNormalSize: () -> Void = {}
+    var onClose: () -> Void = {}
     /// In the real window the card scrolls when the window is too low for it. The scene stays in place.
     var scrolls = false
 
@@ -44,7 +45,7 @@ struct PanelView: View {
     var body: some View {
         let card = card, mood = panel.isOver ? .eager : card.scene.mood
         VStack(spacing: 0) {
-            TopBar(card: card) { panel.showsSettings = true }
+            TopBar(card: card, onClose: onClose) { panel.showsSettings = true }
             SceneView(spec: card.scene, mood: mood, panel: panel, scale: min(panel.sceneHeight / Theme.scene.height, width / Theme.sceneNeeds))
                 .frame(maxWidth: .infinity).frame(height: panel.sceneHeight)
             if scrolls { ScrollView { content(card) }.scrollBounceBehavior(.basedOnSize).scrollIndicators(panel.needsScrolling ? .automatic : .never) } else { content(card) }

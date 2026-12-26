@@ -207,7 +207,8 @@ For Brave, Chrome, Edge and Chromium. All tabs of a browser play through one hel
 - The words differ by language. `TabPhrases.swift` has them for every language of Brave and Chrome 159, taken from their own `locale.pak`. **In a new browser version, look the English text up again. The numbers of the texts change with every version.**
 - A page can have the same words in its title. The last ones count. Without a mute button on the tab, only the memory in use may follow them.
 - Never go below an `AXWebArea`: that is the page itself.
-- What can't be seen: tabs in windows on another desktop, tabs that don't fit in the tab strip, and calls and floating videos, where the browser shows another word instead. Then say so.
+- `AXWindows` only has the windows of the desktop in front. So the main window (`AXMainWindow`, `AXFocusedWindow`) is asked for too, and every window that was seen before is remembered and asked again. Windows are noticed when another desktop or another app comes to the front, when Wholdit starts, and when it looks at the tabs.
+- What can't be seen: tabs in a window on another desktop that isn't the main one and wasn't seen since Wholdit started, tabs that don't fit in the tab strip, and calls and floating videos, where the browser shows another word instead. Then say so.
 - Safari and Firefox are named as apps, without tabs.
 
 ## Case 6: coming to the front

@@ -70,7 +70,7 @@ One layout for drives, files, ports, sleep, sound and the front app, and for loo
 
 | Part | Rules |
 |---|---|
-| Top bar | Close, then a round **Back** on cards that can go back. A round menu button on the right, as far from the edge as Close. The bar is as high as the title bar of this macOS (28 or 32 pt), so that all three are level |
+| Top bar, 32 pt | Close, then **Back** on cards that can go back. The menu on the right. All three are the same round 22 pt button, 9 pt from the edge. The red button of macOS is hidden, because it is smaller and coloured |
 | Scene, 308 x 124 pt | See below. Hidden from VoiceOver |
 | Headline | Names the holder: "Node is using port 3000" |
 | Supporting line | One new fact. Never repeats the headline |

@@ -243,7 +243,7 @@ Tried with separate copies of both browsers and our own test pages. Answer: **ye
 - With many tabs, the tab in front has only a close button, and the ones behind only the mute button. The first version relied on seeing both and failed.
 - Pinned tabs never have a close button.
 - **In full screen, macOS lists every tab four times**, by two ways that are each there twice. They are the same element (`CFEqual`). One video was shown as "4 tabs are playing", and couldn't be paused. In a window each tab is listed once.
-- A browser in full screen on another desktop lists no windows at all, so its tabs can't be named from there.
+- **From another desktop, `AXWindows` and `AXChildren` are empty**, but `AXMainWindow` and `AXFocusedWindow` still give the main window with all its tabs. A reference to a window that was seen earlier keeps working from anywhere. **Mute** worked on two windows on two other desktops, without moving to them. **Show Tab** goes to the right desktop.
 - With 1200 points of width, only 34 of about 75 tabs were listed. The rest don't fit in the strip.
 - **The permission belongs to a signature, not to a name.** An ad hoc signed app is known to macOS only by the hash of that one build (`designated => cdhash H"…"`). After the next build, the switch in System Settings was still on, and `AXIsProcessTrusted()` said no. With a certificate made on this Mac, the requirement is `identifier "dev.wholdit.Wholdit" and certificate leaf = H"…"`, the same for every build. The certificate doesn't have to be trusted for that. `scripts/sign-local.sh` does it.
 - Changing another browser's tabs with AppleScript was dropped. It needs a second permission, and it reached the wrong copy of the browser.

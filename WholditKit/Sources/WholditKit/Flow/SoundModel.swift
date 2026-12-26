@@ -57,6 +57,8 @@ public enum SoundState: Sendable {
     @ObservationIgnored private var hasNews = false
     @ObservationIgnored private var turn = 0
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var watcher: FrontWatcher?
+    @ObservationIgnored private var noticing: Task<Void, Never>?
 
     public convenience init() {
         self.init(inspector: SoundInspector(hearing: SoundWatcher(), log: SoundLog(), resolver: ProcessResolver(),
@@ -71,6 +73,16 @@ public enum SoundState: Sendable {
 
     public func start() {
         inspector.hearing.start { [weak self] in Task { @MainActor in self?.heardSomething() } }
+        // Another desktop or another app in front can both mean a window that wasn't seen before.
+        watcher = FrontWatcher { [weak self] _ in self?.desktopChanged() }
+        desktopChanged()
+    }
+    func desktopChanged() {
+        noticing?.cancel()
+        noticing = Task { [browser, pause] in
+            try? await Task.sleep(for: pause) // until the desktop has stopped moving
+            if !Task.isCancelled, browser.isAllowed { await browser.noticeWindows() }
+        }
     }
     private func heardSomething() { if isShown { look(after: pause) } }
 
@@ -164,6 +176,8 @@ public enum SoundState: Sendable {
             guard model.isCurrent(turn) else { return }
             let left = await model.withTabs(maker)
             guard model.isCurrent(turn) else { return }
+            // It has quit, or everything went quiet by itself.
+            if result == nil, left.tabs.isEmpty, !model.inspector.playingNow().values.contains(where: { $0.quitTarget == maker.browser }) { return model.reset() }
             if let result { model.state = left.tabs.isEmpty ? .stopped(result) : .tabs(left, note: nil) }
             else { model.state = .tabs(left, note: Labels.couldNotStop(tab, action)) }
         }

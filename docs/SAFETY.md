@@ -87,6 +87,7 @@ Erasing is the one step that can lose everything. Wholdit never does it, and has
 - Don't log file names or paths in release builds. Mark them `.private` in `Logger`.
 - "Copy report" (for bug reports) replaces the home folder with `~` and shows the text before copying.
 - **Sound:** Wholdit learns which program uses the speakers, never what is playing. From the system log it reads only two kinds of lines: who asked for a short sound, and which app showed a notification. Not the text of notifications. Nothing is saved.
+- **Browser windows:** with the Accessibility permission, Wholdit remembers which windows a supported browser has, so that it finds them from another desktop. Only a reference in memory: no names, and nothing is read from them until the rule below allows it.
 - **Browser tabs:** only with the Accessibility permission, only while the window is open, and only in a browser that uses the speakers at that moment. Wholdit reads the names of its tabs and the buttons on them. It never goes into a web page, and tab names are never logged or saved.
 - **Coming to the front:** Wholdit asks macOS how many seconds ago the last click and key press were, and how many key presses there were in total. It can't learn which keys. The list of apps lives in memory for an hour and is gone when Wholdit quits
 

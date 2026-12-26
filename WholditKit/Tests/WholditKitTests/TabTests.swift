@@ -17,6 +17,7 @@ final class FakeTabs: TabControlling {
     var log: [String] { state.withLock { $0.log } }
     var isAllowed: Bool { state.withLock { $0.isAllowed } }
     func askForPermission() { state.withLock { $0.log.append("ask") } }
+    func noticeWindows() async { state.withLock { $0.log.append("windows") } }
     func openPermissionSettings() { state.withLock { $0.log.append("settings") } }
     func playing(in browser: ProcessIdentity) async -> [PlayingTab] { state.withLock { s in s.opened += 1; return s.tabs.filter { !s.quiet.contains($0.id) } } }
     /// A paused tab that the play key wakes up instead.
@@ -119,6 +120,20 @@ final class LiveHearing: SoundHearing {
         #expect(s.tabs.log.isEmpty); s.m.givePermission(); #expect(s.tabs.log == ["ask"])
         s.tabs.state.withLock { $0.isAllowed = true }
         try await wait(s.m) { list(s.m) == ["Video A"] }
+    }
+    /// The card can stay open for hours. A browser that has quit since plays nothing, so nothing may be called "still playing".
+    @Test func aBrowserThatHasQuitIsNotStillPlaying() async throws {
+        let s = setup(FakeTabs(["A"], mutes: false)); let t = try await open(s)
+        s.tabs.state.withLock { $0.tabs = [] }; play([], s.hearing)
+        s.m.stop(t[0], by: .mute); try await wait(s.m) { s.m.state.isIdle }
+    }
+    /// macOS only lists the windows of the desktop in front, so they are noticed as the user comes by.
+    @Test func windowsAreNoticedWhenTheDesktopChangesButOnlyWithPermission() async throws {
+        let s = setup(FakeTabs(["Video A"])); s.m.desktopChanged(); s.m.desktopChanged()
+        for _ in 0..<200 where s.tabs.log.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        try await Task.sleep(for: .milliseconds(30)); #expect(s.tabs.log == ["windows"], "once for several changes in a row")
+        let blind = setup(FakeTabs(["Video A"], isAllowed: false)); blind.m.desktopChanged()
+        try await Task.sleep(for: .milliseconds(60)); #expect(blind.tabs.log.isEmpty)
     }
     /// A switch that is on for an older version does nothing. Once that one is off the list, only asking puts Wholdit back on it.
     @Test func askingAgainPutsItBackOnTheListAndExplainsTheOldSwitch() async throws {

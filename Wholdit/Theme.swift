@@ -70,10 +70,7 @@ enum Theme {
     static let row: CGFloat = 48
     static let rowIcon: CGFloat = 28
     static let plunk: CGFloat = 79
-    /// As high as the title bar of this macOS (32 pt on macOS 27, and 28 on older ones), so that our buttons are level with the close button.
-    @MainActor static let topBar = NSWindow.frameRect(forContentRect: .zero, styleMask: [.titled, .closable]).height
-    /// Where our own buttons start beside the close button.
-    static let afterClose: CGFloat = 34
+    static let topBar: CGFloat = 32
     static let scene = CGSize(width: 308, height: 124)
     /// As wide as what is drawn in it, with the raised arms.
     static let sceneNeeds: CGFloat = 228
@@ -171,7 +168,7 @@ struct RowButtonStyle: ButtonStyle {
     }
 }
 
-/// Back and the menu, beside the close button.
+/// Close, Back and the menu, all alike.
 struct RoundButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View { Face(configuration: configuration) }
 

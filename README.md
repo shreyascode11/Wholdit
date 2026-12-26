@@ -288,7 +288,7 @@ On its first start, Wholdit offers a practice file, so you can try it when nothi
 - Without admin access, macOS hides what other users and some system processes have open. Wholdit says so when that happens.
 - Changing where a drive works needs as much free space on your Mac as the files on the drive take. What lies in the drive's own Trash isn't copied.
 - If Wholdit is switched on under Accessibility but still asks for it, the switch may belong to an older build. Select Wholdit in that list, click the minus button, and press **Give Permission…** again.
-- Tabs are named in Brave, Chrome, Edge and Chromium. Safari and Firefox are named as apps.
+- Tabs are named in Brave, Chrome, Edge and Chromium, also in windows on other desktops. A second window that was on another desktop before Wholdit started is found once you have been there. Safari and Firefox are named as apps.
 - A small floating panel can take your keyboard without macOS telling anyone. Wholdit can't see those.
 - It can't be on the Mac App Store, because the App Store's sandbox doesn't let apps look at or quit other apps.
 
