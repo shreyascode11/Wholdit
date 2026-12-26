@@ -1,6 +1,6 @@
 # Detection
 
-How Wholdit finds the blocker. Claims marked **[verify]** come from general macOS knowledge and must be tested in Milestone 0. Record the results in `FINDINGS.md`.
+How Wholdit finds the blocker. What was seen on a real Mac is in [FINDINGS.md](FINDINGS.md), and it wins over this file. A claim marked **[verify]** hasn't been tested yet.
 
 ## The main tool: lsof
 
@@ -72,6 +72,28 @@ After the user's fix, wait up to 3 seconds for the process to exit, then eject a
 ### Ejects started somewhere else
 
 `EjectWatcher` asks Disk Arbitration to be told about every unmount (`DARegisterDiskUnmountApprovalCallback`) and always answers "no objection". This covers Finder, `diskutil`, `hdiutil` and `umount`.
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant Finder
+    participant macOS
+    participant Wholdit
+    participant VLC
+    You->>Finder: Eject SANDISK 64
+    Finder->>macOS: Eject this disk
+    macOS-->>Finder: Refused, it's in use
+    macOS-->>Wholdit: An eject failed
+    Wholdit->>macOS: Who has files open on it?
+    macOS-->>Wholdit: VLC, lecture.mp4
+    Wholdit->>You: VLC is holding SANDISK 64
+    You->>Wholdit: Quit VLC and Eject
+    Wholdit->>VLC: Please quit
+    VLC-->>Wholdit: Closed
+    Wholdit->>macOS: Eject this disk
+    macOS-->>Wholdit: Done
+    Wholdit->>You: Safe to unplug
+```
 
 - The callback comes **before** the eject and never says how it went. Wait one second. If the volume is still mounted, scan it.
 - Finder asks again every 2.2 seconds while its message is open. Requests less than 4 seconds apart are one attempt, and the user hears about it once.
@@ -165,10 +187,6 @@ Cases to handle:
 - Some helpers are started by the system, so their parent is PID 1. If steps 1–3 fail, don't guess the owner.
 - Group several helpers of one app into one row.
 - `node`, `python` and `java` are tools, not apps. Name them with their project folder.
-
-## Later: what keeps the Mac awake (1.1)
-
-Use `IOPMCopyAssertionsByProcess`, which gives the same information as `pmset -g assertions`. Show assertions that stop system sleep. Audio is often reported under `coreaudiod` on behalf of another app, so look for the real owner before naming one.
 
 ## Case 4: sleep
 

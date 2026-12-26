@@ -36,4 +36,4 @@ scripts/build-app.sh   # builds the app and prints where it is
 6. New logic comes with a test. Tests only touch processes, files and disk images that they made themselves.
 7. Sample output in tests comes from a real Mac, with names and private paths removed.
 
-Planning something bigger? Open an issue first, so you don't build something that doesn't fit [the plan](docs/PRD.md).
+Planning something bigger? Open an issue first, so we can agree that it fits before you put time into it.

@@ -5,7 +5,7 @@
 | Layer | Runs | Covers |
 |---|---|---|
 | Unit | Every change, in seconds | Parsing, naming, safety rules, wording, state changes |
-| Integration | Before finishing a milestone | Real lsof, a real disk image, real ports |
+| Integration | Before a change is finished | Real lsof, a real disk image, real ports |
 | Hand | By the user | Pendrives, dragging, feel, other people's apps |
 
 ## Unit tests that matter most

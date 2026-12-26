@@ -2,7 +2,7 @@
 
 What was seen on a real Mac. **This file wins over the other docs.**
 
-## Milestone 0 (26 December 2026)
+## The first experiments (26 December 2026)
 
 Tested on macOS 27.2.1 (26B131), Mac16,12, Apple M4, lsof 4.91. Nothing here was tested on macOS 14 to 26 or on Intel. All drive tests used disk images made for the test, not physical drives.
 
@@ -73,12 +73,12 @@ A slow pendrive was not measured, so keep the timeouts and Cancel.
 
 ### Setup problems
 
-- **Xcode and XcodeGen are not installed**, only the Command Line Tools. M0 didn't need them. The app target does. `swift test` can't find its testing plugin without Xcode, so `scripts/test.sh` points it there.
+- **Xcode and XcodeGen are not installed**, only the Command Line Tools. The first experiments didn't need them. The app target does. `swift test` can't find its testing plugin without Xcode, so `scripts/test.sh` points it there.
 - About 7.5 GB of disk was free. Xcode needs more than that.
 - `hdiutil create` and `attach` still work but print a deprecation warning in favour of `diskutil image`.
 - A 20 MB APFS image can't hold a second volume. Use a sparse image (1500 MB worked) for sibling tests.
 
-## Milestone 1 (26 December 2026)
+## The engine (26 December 2026)
 
 Same Mac and macOS version.
 
@@ -94,7 +94,7 @@ Same Mac and macOS version.
 | Apple's Python, and a script run with `swift` | Apple tools | Full |
 | Python from python.org, Node | Developer signed | Full |
 
-It looks as if the signature of the calling program decides, but Apple's reason was not found. A Developer ID build of Wholdit **may** get full output. Check that in Milestone 6.
+It looks as if the signature of the calling program decides, but Apple's reason was not found. A Developer ID build of Wholdit **may** get full output. Not checked yet.
 
 What the code does now:
 
@@ -111,7 +111,7 @@ What the code does now:
 - lsof prints a control byte (0x01) and the plain text `^A` the same way. Such a name can't be recovered exactly.
 - Building with only the Command Line Tools prints linker warnings about a missing search path. They come from the tools, not from our code.
 
-## Milestone 2 (26 December 2026)
+## Drives (26 December 2026)
 
 - Volumes that eject together are found by walking up the I/O Registry to the last whole disk. This works for APFS too, where a volume sits on a virtual disk on top of the real one.
 - In the macOS 27 SDK, `@State` is a macro that only full Xcode can expand. The app uses an alias, `ViewState`, so it also builds with the Command Line Tools.
@@ -120,7 +120,7 @@ What the code does now:
 - The app also builds with Xcode 27.3, with no warnings.
 - Not tested: a real pendrive, network drives and SD card slots.
 
-## Milestone 3 (26 December 2026)
+## Ports (26 December 2026)
 
 - **Homebrew has two names for its service files**: `homebrew.mxcl.<name>.plist` and the newer `sh.brew.<name>.plist`. Both were in `~/Library/LaunchAgents` on this Mac. Checking only the first would miss MySQL, and then Wholdit would close it and Homebrew would start it again.
 - `ControlCenter` holds ports 5000 and 7000 while AirPlay Receiver is on. The settings page exists, but the button that opens it waits for the hand test.
@@ -128,9 +128,9 @@ What the code does now:
 - An app can have a second, invisible copy. A headless Chrome held port 9483 beside the normal Chrome. macOS doesn't treat it as a normal app, so Wholdit doesn't offer to quit it.
 - Colima's ports are held by a plain `ssh`. It is recognised by its arguments, and never closed.
 - Not tested with the real thing: Docker, OrbStack and Colima. No container was running, so those tests use made-up processes.
-- Debug builds have no Hardened Runtime flag, because they are ad hoc signed. Check the flag on the release build in Milestone 6.
+- Debug builds have no Hardened Runtime flag, because they are ad hoc signed. `scripts/release.sh` checks the flag on the release build.
 
-## Milestone 4 (26 December 2026)
+## Files (26 December 2026)
 
 ### What the docs had wrong or missed
 
@@ -149,7 +149,7 @@ What the code does now:
 - Locks are real in daily life: one project's `.git` folder on this Mac has 4,003 locked files.
 - Not tested: a big folder dropped from Desktop, Documents or Downloads. macOS may ask for permission there.
 
-## Milestone 5 (26 December 2026)
+## Plunk and the first screens (26 December 2026)
 
 - SwiftUI only builds its accessibility tree when an assistive app asks for it. Setting `AXEnhancedUserInterface` on our own app from inside makes it do so, which let us read what VoiceOver would say. That showed that the switches and the port field had no name.
 - `ImageRenderer` at a small scale drops thin shapes. The icon is drawn large and then made smaller.
@@ -182,7 +182,7 @@ The message belongs to `UnmountAssistantAgent`, not to Finder. Its texts were re
 - "Was ejected" was still showing after 44 seconds, so the user has to click OK.
 - Wholdit doesn't close the message itself. The agent is a protected system process, and clicking in its window would need the Accessibility permission.
 
-## Milestone 6 (26 December 2026)
+## The release build (26 December 2026)
 
 - A normal Release build only ran on Apple Silicon, and it carried `get-task-allow`, which notarization rejects. Both are fixed in `project.yml`, and `scripts/release.sh` checks them.
 - The README's GIF is the real app: a disk image called USB STICK, a video held open by QuickTime Player, and an eject from another program. The frames come from Wholdit's own window at true speed. The dot that shows the click was added afterwards. The still pictures show sample data.
@@ -319,17 +319,3 @@ Tried with small test apps of our own.
 - `diskutil eraseDisk ExFAT` on an image gives a new volume number, and the size of the whole disk stays the same to the byte.
 - The whole way was done in the real app with a 73 MB image: copy, Disk Utility opened with the window still in front, erase, noticed by itself, copied back, ejected. The checksum of the file was the same on all three.
 - Not tested: a real pendrive, NTFS, a drive over 2 TB, a full Mac, a cable pulled half-way, and the files in Windows itself.
-
-## Hand tests still open
-
-Results go here.
-
-| Test | macOS / Mac | Result |
-|---|---|---|
-| Click icons A and B | | |
-| Drop a file on the window | 27.2.1 / Mac16,12 | Works, 3 of 3 files readable (from the spike's log) |
-| Drop a file on icons A and B | | Not logged yet. macOS reports the icons as not visible |
-| Drag a drive onto the window, from the desktop, then from the Finder sidebar | | |
-| Drop a file from the Trash on the window | 27.2.1 / Mac16,12 | Works, file readable (from the spike's log) |
-| Eject a real pendrive with VLC or Preview holding a file | | |
-| M1: a PDF open in Preview, then `wholdit-cli inspect` on it | | |

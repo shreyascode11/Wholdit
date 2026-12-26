@@ -1,7 +1,8 @@
 #!/bin/sh
 # Makes the file people download: build/release/Wholdit.zip
 #   scripts/release.sh --check   build and check only. Needs no Apple account
-#   scripts/release.sh           also signs and notarizes. See docs/RELEASE.md for the one-time setup
+#   scripts/release.sh           also signs and notarizes. One-time setup: a Developer ID certificate, and
+#                              xcrun notarytool store-credentials wholdit-notary
 set -e
 cd "$(dirname "$0")/.."
 OUT=$PWD/build/release
@@ -13,7 +14,7 @@ IDENTITY=-
 if [ "$1" != "--check" ]; then
   [ -z "$(git status --porcelain)" ] || fail "There are uncommitted changes. Commit them first, so the release matches the source."
   IDENTITY=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
-  [ -n "$IDENTITY" ] || fail "No Developer ID certificate on this Mac. It comes with the Apple Developer Program: see docs/RELEASE.md. To only build and check, use --check."
+  [ -n "$IDENTITY" ] || fail "No Developer ID certificate on this Mac. It comes with the Apple Developer Program. To only build and check, use --check."
 fi
 
 rm -rf "$OUT" && mkdir -p "$OUT"

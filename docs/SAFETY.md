@@ -62,6 +62,26 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 
 Erasing is the one step that can lose everything. Wholdit never does it, and has no code for it. It only decides when the user may be sent to Disk Utility.
 
+```mermaid
+flowchart TD
+    A["Copy everything to your Mac"] --> B{"Is every byte<br>the same?"}
+    B -->|No| X["Stop. The drive<br>stays as it is"]
+    B -->|Yes| C["Look once more:<br>did anything change?"]
+    C -->|"Something new"| A
+    C -->|No| D["<b>You</b> erase the drive<br>in Disk Utility"]
+    D --> E["Copy everything back"]
+    E --> F{"Is every byte<br>the same?"}
+    F -->|Yes| G(["Works on Mac and Windows"])
+    F -->|No| H["Say what is missing.<br>The copy is still there"]
+
+    classDef good fill:#0F766E,stroke:#0F766E,color:#FFFFFF
+    classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef care fill:#FFEDD5,stroke:#C2410C,color:#431407
+    class G good
+    class A,B,C,E,F step
+    class D,X,H care
+```
+
 - Copy first. Then read both sides again and compare every byte, every link and every tag. One difference, and there is no way on to the erase.
 - Refuse before the copy: the startup disk, internal disks, network drives, Time Machine, and any disk with a second part, mounted or not.
 - Refuse a folder on the same disk. The copy would be erased, too.

@@ -7,13 +7,44 @@ Drop or pick → Target → Inspector → Diagnosis → Card → Remedy → Veri
                           (WholditKit)          (app)   (WholditKit)
 ```
 
-All decisions live in `WholditKit`, so they can be tested without a window. The app target draws the results and passes on clicks.
+All decisions live in `WholditKit`, so they can be tested without a window. The app target draws the results and passes on clicks, so a mistake in a view can't get around a safety rule.
+
+```mermaid
+flowchart TD
+    UI["<b>Wholdit</b>, the app<br>Menu bar icon, cards and Plunk"]
+    subgraph Kit["WholditKit: all the logic, no windows"]
+        Copy["<b>Copy</b><br>Every word people read"]
+        Flow["<b>Flow</b><br>What the screen shows next"]
+        Inspect["<b>Inspect</b><br>Turns facts into a reason"]
+        Act["<b>Act</b><br>Quit, unlock, eject, copy"]
+        Scan["<b>Scan</b><br>Runs lsof, walks folders"]
+        Process["<b>Process</b><br>Names a program and<br>guards protected ones"]
+    end
+    Mac(["macOS"])
+    UI <-->|"clicks in, state out"| Flow
+    Copy --> UI
+    Flow --> Inspect
+    Flow --> Act
+    Inspect --> Scan
+    Inspect --> Process
+    Act -->|"checks first"| Process
+    Scan --> Mac
+    Process --> Mac
+    Act --> Mac
+
+    classDef app fill:#0F766E,stroke:#0F766E,color:#FFFFFF
+    classDef kit fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef guard fill:#FFEDD5,stroke:#C2410C,color:#431407
+    class UI,Mac app
+    class Flow,Inspect,Scan,Copy kit
+    class Process,Act guard
+    style Kit fill:none,stroke:#64748B
+```
 
 ## Folders
 
 ```text
 wholdit/
-├── CLAUDE.md
 ├── project.yml                     XcodeGen
 ├── WholditKit/
 │   ├── Package.swift
@@ -128,7 +159,7 @@ Use `@MainActor @Observable` models with an enum for state: one each for drives,
 ## Status item and panel
 
 - Use `NSStatusItem`, because SwiftUI's `MenuBarExtra` gives no reliable control over drops on its icon.
-- For the drop target, try a transparent `NSView` subview on the button that registers for `.fileURL` and passes clicks through. Setting the button window's delegate has been reported not to work. M0 decides.
+- For the drop target, try a transparent `NSView` subview on the button that registers for `.fileURL` and passes clicks through. Setting the button window's delegate has been reported not to work.
 - Use one non-activating `NSPanel`, so the user's app keeps focus. It opens under the icon, or near the top right when the icon is hidden. It has a close button and stays open until closed, because dragging something onto it starts with a click elsewhere.
 - The panel floats, but steps behind when its own buttons bring another app forward, such as "Show Word". It comes back with the result, or with a click on the icon. macOS counts clicks up to half a second late, so it waits before deciding.
 - `PanelController.fit()` sets the size of the window. The content only reports how tall it wants to be, and `Preferences` keeps the size that the user dragged.
@@ -155,5 +186,5 @@ Asking for almost nothing is a feature. Say so in the README.
 | `WholditKit` imports one AppKit class, `NSRunningApplication` | It is the only polite way to ask an app to quit. No UI types |
 | `AppControlling` is internal | The app target can end a process only through `ProcessActions`, which checks first |
 | No admin helper in v1 | Large security risk for a small gain |
-| XcodeGen | A readable project file that Claude Code can edit safely |
+| XcodeGen | A readable project file, and no merge conflicts in a generated one |
 | macOS 14 minimum | Modern SwiftUI and `@Observable` |
