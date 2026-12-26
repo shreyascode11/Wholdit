@@ -239,4 +239,7 @@ One page in `site/`, in plain HTML, CSS and JavaScript. Open `site/index.html` t
 - Headlines are in Baloo 2 (Open Font License, in `site/fonts`), text is in the system font.
 - It works with the keyboard, with a screen reader, without JavaScript, and with Reduce Motion.
 - It says only what is true today, also about the warning that macOS shows for a download.
-- GitHub publishes `site/` after every change on `main` (`.github/workflows/website.yml`). The address is https://shreyascode11.github.io/Wholdit/
+- **Reports:** the form opens GitHub with everything filled in, and the person sends it there. Plunk looks worried until the form is complete.
+- **It keeps itself up to date.** `scripts/build-site.py` fills in the version, "What's new" (from `CHANGELOG.md`) and the known problems (from GitHub issues). `.github/workflows/website.yml` runs it after a change to the site, a release, or a confirmed report. `scripts/build-site.py build/site --sample` shows the page with made-up reports.
+- **Titles of reports are written by strangers.** So only issues with the label `confirmed` are shown, their HTML is escaped, and when the writer changes the title later, it has to be confirmed again. `scripts/build-site-test.py` tests this.
+- The address is https://shreyascode11.github.io/Wholdit/

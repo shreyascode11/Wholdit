@@ -53,6 +53,7 @@
     <ul>
       <li><a href="#stuck">What it finds</a></li>
       <li><a href="#careful">How it's careful</a></li>
+      <li class="keep"><a href="#report">Report a problem</a></li>
       <li><a href="https://github.com/shreyascode11/Wholdit">GitHub</a></li>
     </ul>
   </nav>
@@ -148,6 +149,7 @@
         <p>For developers: Wholdit names the program, the project it was started from, and how long it has been running. Then it frees the port.</p>
       </article>
     </div>
+    <p class="ways">Click the plunger in your menu bar, drop something on it, right-click in Finder, or just eject as always.</p>
   </div>
 </section>
 
@@ -171,7 +173,10 @@
       <h2>Get Wholdit</h2>
       <p class="lead">Free, for macOS 14 or later, on Apple Silicon and Intel.</p>
       <p class="actions"><a class="button" href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip">Download Wholdit</a></p>
-      <p>The first time, macOS says that it can't verify the app. That's because Wholdit isn't registered with Apple, which costs $99 a year. You do this once:</p>
+      <p class="release"><!--release-->Version 0.5.0<!--/release--></p>
+      <details class="news"><summary>What's new in <!--version-->0.5.0<!--/version--></summary><div tabindex="0" role="region" aria-label="What's new"><!--news--><p>Everything is in the <a href="https://github.com/shreyascode11/Wholdit/blob/main/CHANGELOG.md">changelog</a>.</p><!--/news--></div></details>
+      <h3>Opening it the first time</h3>
+      <p>macOS says that it can't verify the app. That's because Wholdit isn't registered with Apple, which costs $99 a year. You do this only once:</p>
       <ol class="steps">
         <li>Open the download, and drag Wholdit into Applications.</li>
         <li>Open Wholdit. When macOS warns you, click Done.</li>
@@ -196,6 +201,59 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
     </div>
   </div>
 </section>
+
+<section class="card report" id="report">
+  <div class="wrap report-grid">
+    <div>
+      <h2>Did Wholdit get it wrong?</h2>
+      <p class="lead">Report it, so it can be fixed in an update. A wrong name is the most important kind of bug.</p>
+      <h3>Known problems</h3>
+      <!--problems--><p class="none">None right now.</p><!--/problems-->
+      <p class="hint">A report shows up here once it's confirmed, and stays until a new version fixes it. This list updates by itself.</p>
+      <p class="hint">Did Wholdit close something it shouldn't have? <a href="https://github.com/shreyascode11/Wholdit/security/advisories/new">Report that privately</a>.</p>
+    </div>
+    <div class="paperwork" data-mood="sorry">
+      <div class="clerk" aria-hidden="true">
+        <svg viewBox="-16 -8 132 126">
+          <use href="#plunk-stick" x="-16" y="-8" width="132" height="126"/><use href="#plunk-cup" x="-16" y="-8" width="132" height="126"/>
+          <g class="when-sorry"><g fill="none" stroke="#E8536C" stroke-width="6" stroke-linecap="round"><path d="M15 88Q18.500 100.500 40 103"/><path d="M85 88Q81.500 100.500 60 103"/></g><g fill="#FB7185" stroke="#E8536C" stroke-width="1.500"><circle cx="40" cy="103" r="6.300"/><circle cx="60" cy="103" r="6.300"/></g>
+            <g fill="#3B0A17"><ellipse cx="35" cy="81" rx="5.500" ry="6.500"/><ellipse cx="65" cy="81" rx="5.500" ry="6.500"/><rect x="30.500" y="68" width="9" height="2.600" rx="1.300" transform="rotate(-20 35 69.300)"/><rect x="60.500" y="68" width="9" height="2.600" rx="1.300" transform="rotate(20 65 69.300)"/></g><g fill="#fff"><circle cx="33.700" cy="78.700" r="2.250"/><circle cx="63.700" cy="78.700" r="2.250"/></g><path d="M44 91.500C45.500 86 54.500 86 56 91.500" fill="none" stroke="#3B0A17" stroke-width="3" stroke-linecap="round"/></g>
+          <g class="when-happy"><g fill="none" stroke="#E8536C" stroke-width="6" stroke-linecap="round"><path d="M15 88Q-5.500 78-8 58"/><path d="M85 88Q105.500 78 108 58"/></g><g fill="#FB7185" stroke="#E8536C" stroke-width="1.500"><circle cx="-8" cy="58" r="6.300"/><circle cx="108" cy="58" r="6.300"/></g>
+            <g fill="none" stroke="#3B0A17" stroke-width="3.500" stroke-linecap="round"><path d="M29.500 82C31 73 39 73 40.500 82"/><path d="M59.500 82C61 73 69 73 70.500 82"/></g><path d="M42 85Q50 86.500 58 85C58 98 42 98 42 85Z" fill="#3B0A17"/><ellipse cx="50" cy="92.300" rx="4" ry="2.200" fill="#FDA4B4"/></g>
+        </svg>
+      </div>
+      <p class="sheet without-script"><a class="button" href="https://github.com/shreyascode11/Wholdit/issues/new/choose">Report it on GitHub</a></p>
+      <form class="sheet" novalidate hidden>
+        <fieldset class="kinds"><legend>What is it?</legend>
+          <label><input type="radio" name="kind" value="bug" checked><span>Something went wrong</span></label>
+          <label><input type="radio" name="kind" value="idea"><span>I have an idea</span></label>
+        </fieldset>
+        <div class="for-bug">
+          <p class="field"><label for="r-case">What was stuck?</label>
+            <select id="r-case" required><option value="">Choose one</option><option>A drive</option><option>A file or folder</option><option>The Trash</option><option>A port</option><option>A Mac that won't sleep</option><option>A sound or a browser tab</option><option>An app that jumped to the front</option><option>A drive that works only on Mac or only on Windows</option><option>The tour or the website</option><option>Something else</option></select></p>
+          <p class="field"><label for="r-expected">What did you do, and what did you expect?</label>
+            <textarea id="r-expected" rows="3" maxlength="1200" required placeholder="I clicked Eject while a video was open in VLC."></textarea></p>
+          <p class="field"><label for="r-got">What did Wholdit say?</label>
+            <textarea id="r-got" rows="3" maxlength="1200" required placeholder="The exact words help the most."></textarea></p>
+          <div class="pair">
+            <p class="field"><label for="r-macos">macOS version</label><input id="r-macos" type="text" inputmode="decimal" maxlength="20" required placeholder="15.2" aria-describedby="r-where"></p>
+            <p class="field"><label for="r-version">Wholdit version</label><input id="r-version" type="text" inputmode="decimal" maxlength="20" required aria-describedby="r-where"></p>
+          </div>
+          <p class="where" id="r-where">macOS: Apple menu, About This Mac. Wholdit: in its Settings.</p>
+        </div>
+        <div class="for-idea" hidden>
+          <p class="field"><label for="r-problem">What were you stuck on?</label>
+            <textarea id="r-problem" rows="4" maxlength="1200" required placeholder="When did your Mac leave you guessing?"></textarea></p>
+          <p class="field"><label for="r-idea">What would have helped? <span>(optional)</span></label>
+            <textarea id="r-idea" rows="3" maxlength="1200"></textarea></p>
+        </div>
+        <p class="outcome" role="status"></p>
+        <p><button class="button" type="submit">Continue on GitHub</button></p>
+        <p class="where">GitHub opens with everything filled in, and you send it there. You need a free account. Reports are public, so leave out private file names.</p>
+      </form>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer class="card foot">
@@ -203,7 +261,7 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
     <p>Made by <a href="https://github.com/shreyascode11">Shreyas</a>.</p>
     <ul>
       <li><a href="https://github.com/shreyascode11/Wholdit">Source code</a></li>
-      <li><a href="https://github.com/shreyascode11/Wholdit/issues/new/choose">Report a problem</a></li>
+      <li><a href="#report">Report a problem</a></li>
       <li><a href="https://github.com/shreyascode11/Wholdit/blob/main/LICENSE">MIT license</a></li>
     </ul>
   </div>

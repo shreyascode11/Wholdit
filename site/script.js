@@ -140,7 +140,10 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
     choose(next < 0 ? last : next > last ? 0 : next, true);
   });
   panels.append(...cases);
-  box.append(tabs, panels);
+  const side = document.createElement('div');
+  side.className = 'side';
+  side.append(tabs, document.querySelector('.ways'));
+  box.append(side, panels);
   box.classList.add('has-tabs');
   const linked = cases.findIndex(item => '#' + item.id === location.hash);
   choose(Math.max(0, linked));
@@ -158,4 +161,52 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
       setTimeout(() => { button.textContent = 'Copy'; }, 2000);
     });
   }
+}
+
+// Reports. The page has no server: GitHub opens with everything filled in, and the person sends it there.
+{
+  const box = document.querySelector('.paperwork'), form = box.querySelector('form'), outcome = box.querySelector('.outcome');
+  const $ = id => form.querySelector('#r-' + id), text = id => $(id).value.trim();
+  const parts = { bug: form.querySelector('.for-bug'), idea: form.querySelector('.for-idea') };
+  const kind = () => form.elements.kind.value;
+  const fields = () => [...parts[kind()].querySelectorAll('[required]')];
+  $('version').value = document.querySelector('.news summary').textContent.replace(/[^\d.]/g, '');
+  box.querySelector('.without-script').hidden = true;
+  form.hidden = false;
+
+  const complain = (field, words) => {
+    const id = field.id + '-wrong';
+    form.querySelector('#' + id)?.remove();
+    field.toggleAttribute('aria-invalid', !!words);
+    const others = (field.getAttribute('aria-describedby') || '').split(' ').filter(other => other && other !== id);
+    if (words) {
+      field.setAttribute('aria-invalid', 'true');
+      field.after(Object.assign(document.createElement('span'), { className: 'wrong', id, textContent: words }));
+      others.push(id);
+    }
+    others.length ? field.setAttribute('aria-describedby', others.join(' ')) : field.removeAttribute('aria-describedby');
+  };
+  const cheer = () => { box.dataset.mood = fields().every(field => field.value.trim()) ? 'happy' : 'sorry'; };
+
+  form.addEventListener('input', e => {
+    if (e.target.name === 'kind') for (const name in parts) parts[name].hidden = name !== kind();
+    else if (e.target.value.trim()) complain(e.target, '');
+    outcome.textContent = '';
+    cheer();
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const empty = fields().filter(field => !field.value.trim());
+    for (const field of fields()) complain(field, empty.includes(field) ? (field.tagName === 'SELECT' ? 'Choose what was stuck.' : 'Please fill this in.') : '');
+    if (empty.length) return empty[0].focus();
+    const short = words => { const line = words.replace(/\s+/g, ' '); return line.length > 70 ? line.slice(0, 69) + '…' : line; };
+    const [title, sections] = kind() === 'bug'
+      ? [text('case') + ': ' + short(text('got')), [['What was stuck?', text('case')], ['What did you do, and what did you expect?', text('expected')], ['What did Wholdit say?', text('got')], ['Versions', `Wholdit ${text('version')}, macOS ${text('macos')}`]]]
+      : ['Idea: ' + short(text('problem')), [['What were you stuck on?', text('problem')], ['What would have helped?', text('idea') || 'No answer']]];
+    const url = 'https://github.com/shreyascode11/Wholdit/issues/new?' + new URLSearchParams({ title, body: sections.map(([head, words]) => `### ${head}\n\n${words}`).join('\n\n') });
+    if (url.length > 7500) { outcome.textContent = 'This is too long for GitHub to take over. Please shorten it a little.'; return; }
+    const link = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' });
+    link.click();
+    outcome.replaceChildren('GitHub opened in a new tab. Send the report there. ', Object.assign(link, { textContent: "Didn't open? Try again" }), '.');
+  });
 }

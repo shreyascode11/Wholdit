@@ -252,7 +252,7 @@ That's Plunk. A plunger has one job: getting things unstuck.
 
 ## Help out
 
-**Did Wholdit name the wrong thing?** That's the most important kind of bug. Please [report it](https://github.com/shreyascode11/Wholdit/issues/new/choose). To change the code, start with [CONTRIBUTING.md](CONTRIBUTING.md). Security problems go through [SECURITY.md](SECURITY.md).
+**Did Wholdit name the wrong thing?** That's the most important kind of bug. Please [report it](https://shreyascode11.github.io/Wholdit/#report). To change the code, start with [CONTRIBUTING.md](CONTRIBUTING.md). Security problems go through [SECURITY.md](SECURITY.md).
 
 If Wholdit saved you a restart, a star helps other people find it.
 

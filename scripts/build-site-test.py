@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Tests for build-site.py. Titles come from strangers, so they are the interesting part."""
+import importlib.util, pathlib, unittest
+
+spec = importlib.util.spec_from_file_location("site", pathlib.Path(__file__).with_name("build-site.py"))
+site = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(site)
+
+CONFIRMED = {"event": "labeled", "label": {"name": "confirmed"}, "actor": {"login": site.OWNER}}
+RELEASED = "2027-01-01T00:00:00Z"
+
+
+def renamed(by):
+    return {"event": "renamed", "actor": {"login": by}}
+
+
+def issue(**changes):
+    return {"number": 7, "title": "Wrong name", "state": "open", "state_reason": None, "closed_at": None} | changes
+
+
+class Problems(unittest.TestCase):
+    def show(self, *issues, events=(CONFIRMED,)):
+        return site.problems(issues, RELEASED, lambda number: events)
+
+    def test_open_and_fixed(self):
+        page = self.show(issue(title="B", state="closed", state_reason="completed", closed_at="2027-01-05T00:00:00Z"), issue(title="A"))
+        self.assertLess(page.index("Being looked at"), page.index("Fixed in the next version"))
+
+    def test_leaves_out_what_is_released_or_was_no_bug(self):
+        for old in (issue(state="closed", state_reason="completed", closed_at="2026-12-30T00:00:00Z"), issue(state="closed", state_reason="not_planned", closed_at="2027-01-05T00:00:00Z"), issue(pull_request={})):
+            self.assertIn("None right now", self.show(old))
+
+    def test_a_title_cannot_bring_its_own_html(self):
+        page = self.show(issue(title='<script>alert(1)</script> "x"'))
+        self.assertNotIn("<script", page)
+
+    def test_a_title_that_a_stranger_changed_has_to_be_confirmed_again(self):
+        self.assertIn("None right now", self.show(issue(), events=(CONFIRMED, renamed("stranger"))))
+        self.assertIn("Wrong name", self.show(issue(), events=(CONFIRMED, renamed("stranger"), CONFIRMED)))
+        self.assertIn("Wrong name", self.show(issue(), events=(CONFIRMED, renamed(site.OWNER))))
+
+
+class News(unittest.TestCase):
+    LOG = "# Changelog\n\n## 1.1.0 (soon)\n\n- Later\n\n## 1.0.0 (now)\n\nHello.\n\n**New**\n- One `a<b`\n- **Two**\n\n**Fixed**\n- Three\n\n## 0.9.0\n- Old\n"
+
+    def test_only_this_version(self):
+        self.assertEqual(site.news(self.LOG, "1.0.0"), "<p>Hello.</p><h3>New</h3><ul><li>One <code>a&lt;b</code></li><li><strong>Two</strong></li></ul><h3>Fixed</h3><ul><li>Three</li></ul>")
+
+    def test_a_missing_version_stops_everything(self):
+        with self.assertRaises(SystemExit):
+            site.news(self.LOG, "2.0.0")
+
+
+if __name__ == "__main__":
+    unittest.main()
