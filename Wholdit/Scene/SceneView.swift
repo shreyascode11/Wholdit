@@ -29,7 +29,7 @@ struct SceneView: View {
 
     @ViewState private var pose: PlunkPose
     @ViewState private var place: Place
-    /// The holder stays here for a moment after it let go, so that it can fly off.
+    /// What is drawn. The holder stays here for a moment after it let go, so that it can fly off.
     @ViewState private var held: SceneSpec
     /// How far it has flown, from 0 to 1.
     @ViewState private var flight = 0.0
@@ -68,15 +68,15 @@ struct SceneView: View {
 
     private func stage(pose: PlunkPose, place: Place, held: SceneSpec, flight: Double, pull: Double, isTicked: Bool) -> some View {
         ZStack(alignment: .topLeading) {
-            if let stuck = spec.stuck {
-                StuckIcon(stuck: stuck).id(stuck.kind).offset(x: 58, y: 22).transition(.opacity.combined(with: .scale(scale: 0.85, anchor: UnitPoint(x: 0.33, y: 0.5))))
+            if let stuck = held.stuck {
+                StuckIcon(stuck: stuck).id(stuck.kind).offset(x: 58, y: 22).transition(.opacity.combined(with: .scale(scale: 0.85, anchor: middle(58, 22, StuckIcon.size))))
             }
             if let holder = held.holder {
                 HolderIcon(holder: holder, more: held.more).id(holder)
                     .rotationEffect(.degrees(flight * 50 + pull * 5), anchor: flight > 0 ? .center : .bottomLeading)
                     .scaleEffect(1 - flight * 0.25)
-                    .offset(x: 122 + flight * 74 + pull * 2, y: 68 - flight * 78 - pull * 2).opacity(1 - flight)
-                    .transition(.opacity.combined(with: .scale(scale: 0.5, anchor: UnitPoint(x: 0.47, y: 0.73))))
+                    .offset(x: 122 + flight * 48 + pull * 2, y: 68 - flight * 92 - pull * 2).opacity(1 - flight)
+                    .transition(.opacity.combined(with: .scale(scale: 0.5, anchor: middle(122, 68, HolderIcon.size))))
             }
             PlunkFigure(pose: pose, gaze: mood == .idle ? panel?.gaze ?? .zero : .zero).animation(Theme.quick, value: panel?.gaze)
                 .scaleEffect(x: place.isMirrored ? -size : size, y: size, anchor: PlunkGrid.foot)
@@ -86,6 +86,8 @@ struct SceneView: View {
         }
         .frame(width: Theme.scene.width, height: Theme.scene.height, alignment: .topLeading)
     }
+    /// Something that is moved to its place still counts as being in the corner, so its middle is outside of it.
+    private func middle(_ x: CGFloat, _ y: CGFloat, _ size: CGFloat) -> UnitPoint { UnitPoint(x: x / size + 0.5, y: y / size + 0.5) }
     private var size: CGFloat { Theme.plunk / PlunkGrid.size.height }
 
     /// What starts a new act. So does opening the window again. Nothing moves while it is closed.
@@ -133,6 +135,7 @@ struct SceneView: View {
 
     /// One last squeeze, then the holder flies off, Plunk hops back to the ground, and the tick springs in.
     private func pop(_ rest: PlunkPose, _ there: Place) async {
+        held.stuck = spec.stuck
         // Opening the window again must not do it a second time.
         if isTicked { (pose, place) = (rest, there); return }
         guard await move(.easeOut(duration: 0.12), 0.13, { $0.squash = 0.6; $0.strain = 1 }) else { return }

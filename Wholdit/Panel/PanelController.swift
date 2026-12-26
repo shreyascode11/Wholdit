@@ -9,8 +9,13 @@ private final class FloatingPanel: NSPanel {
     override func cancelOperation(_ sender: Any?) { close() }
     /// When the last click or key press in this window was, on the clock that counts since the Mac started.
     private(set) var lastUse: TimeInterval = 0
+    /// When a different card came. The second click of a double-click was meant for the card before, so it must not press a button on this one.
+    var cardChangedAt: () -> TimeInterval = { 0 }
+    private var ignoresClick = false
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown { ignoresClick = event.clickCount > 1 && cardChangedAt() > lastUse }
         if event.type == .leftMouseDown || event.type == .keyDown { lastUse = ProcessInfo.processInfo.systemUptime }
+        if ignoresClick, [.leftMouseDown, .leftMouseDragged, .leftMouseUp].contains(event.type) { return }
         super.sendEvent(event)
     }
     /// Nothing was clicked or typed anywhere else since.
@@ -62,6 +67,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         state.onResult = { [weak self] in self?.comeBack() }
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(otherAppCameForward), name: NSWorkspace.didActivateApplicationNotification, object: nil)
         panel.delegate = self
+        panel.cardChangedAt = { [state] in state.cardChangedAt }
         panel.title = "Wholdit"
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
@@ -113,40 +119,53 @@ private final class FirstClickHost: NSHostingView<PanelView> {
 
     /// `on` is the display the window is about to open on.
     private func fit(on display: NSRect? = nil) {
-        guard !panel.inLiveResize, state.contentHeight > 0 else { return }
+        guard !isDragged, state.contentHeight > 0 else { return }
         let screen = display ?? panel.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
         let isStart = host.rootView.isStartScreen, most = max(Theme.lowestHeight, screen.height - Theme.padding), needed = min(most, self.needed)
         let chosen = isStart ? state.startHeight : max(needed, (state.hasLongList ? state.cardHeight : state.shortCardHeight) ?? 0)
         let height = min(most, chosen ?? needed)
         panel.minSize = NSSize(width: Theme.widths.lowerBound, height: isStart ? min(needed, Theme.lowestHeight) : needed)
         panel.maxSize = NSSize(width: Theme.widths.upperBound, height: most)
-        var frame = panel.frame
+        var frame = target ?? panel.frame // where it's going, when it's still on the way
         frame.origin.y = frame.maxY - height // the top stays where it is
         frame.size = NSSize(width: preferences.width, height: height)
         if panel.isVisible, frame.minY < screen.minY, frame.maxY <= screen.maxY { frame.origin.y = min(screen.minY, screen.maxY - height) }
-        if frame != panel.frame { panel.setFrame(frame, display: true) }
-        shareRoom()
+        shareRoom(of: height)
+        guard frame != target ?? panel.frame else { return }
+        guard panel.isVisible, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { target = nil; return panel.setFrame(frame, display: true) }
+        target = frame
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = Theme.resize
+            context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            panel.animator().setFrame(frame, display: true)
+        } completionHandler: { [weak self] in MainActor.assumeIsolated { if self?.target == frame { self?.target = nil } } }
     }
+    /// While the height changes, the frame of the window is somewhere in between.
+    private var target: NSRect?
+    /// macOS says "live resize" for our own animation, too.
+    private var isDragged: Bool { panel.inLiveResize && target == nil }
     /// With a long list at its normal height.
     private var needed: CGFloat { (Theme.topBar + Theme.scene.height + state.neededHeight).rounded(.up) }
     /// Free height goes to a long list first, and what is left goes to the scene.
-    private func shareRoom() {
-        let free = max(0, panel.frame.height - needed), room = min(free, max(0, (state.list?.full ?? 0) - PanelState.listHeight))
-        if room != state.listRoom { state.listRoom = room }
-        if free - room != state.spare { state.spare = free - room }
+    private func shareRoom(of height: CGFloat) {
+        let free = max(0, height - needed), room = min(free, max(0, (state.list?.full ?? 0) - PanelState.listHeight))
+        guard room != state.listRoom || free - room != state.spare else { return }
+        let isInstant = isDragged || !panel.isVisible || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        withAnimation(isInstant ? nil : .easeInOut(duration: Theme.resize)) { (state.listRoom, state.spare) = (room, free - room) }
     }
 
     func windowWillClose(_ notification: Notification) { (sounds.isShown, state.isShown) = (false, false); onShown(false) }
     func windowWillStartLiveResize(_ notification: Notification) { heightBeforeDrag = panel.frame.height }
     func windowDidResize(_ notification: Notification) {
-        guard panel.inLiveResize else { return }
-        shareRoom()
+        guard isDragged else { return }
+        shareRoom(of: panel.frame.height)
         // Dragging a side, or a corner almost sideways, leaves the height to the content.
         let height = panel.frame.height
         guard abs(height - heightBeforeDrag) > 8 else { return }
         if host.rootView.isStartScreen { state.startHeight = height } else if state.hasLongList { state.cardHeight = height } else { state.shortCardHeight = height }
     }
     func windowDidEndLiveResize(_ notification: Notification) {
+        guard target == nil else { return }
         preferences.width = panel.frame.width
         if state.startHeight != preferences.startHeight { preferences.startHeight = state.startHeight }
         if state.cardHeight != preferences.cardHeight { preferences.cardHeight = state.cardHeight }

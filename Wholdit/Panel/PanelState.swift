@@ -50,7 +50,10 @@ import WholditKit
         onLayout?()
     }
     func listIsGone() { list = nil; listRoom = 0; onLayout?() }
+    /// When a different card came, on the clock that counts since the Mac started.
+    @ObservationIgnored private(set) var cardChangedAt: TimeInterval = 0
     func cardChanged(to id: String) {
+        cardChangedAt = ProcessInfo.processInfo.systemUptime
         shortCardHeight = nil
         showsDetails = false
         if id != CardInfo.forceID { forceQuestion = nil }

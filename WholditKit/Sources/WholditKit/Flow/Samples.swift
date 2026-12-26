@@ -33,6 +33,11 @@ extension DriveModel {
     }
 }
 
+extension DriveModel {
+    /// Jumps to a made-up state, to film the window. Nothing is ejected or quit.
+    public func pretend(_ state: DriveState) { self.state = state }
+}
+
 extension FileModel {
     public static func samples() -> [(name: String, model: FileModel)] {
         func blocker(_ name: String, _ kind: Blocker.Kind, _ path: String, _ e: [Evidence], quit: Bool = true, host: HostApp? = nil, bundle: String? = nil) -> Blocker {

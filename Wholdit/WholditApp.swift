@@ -24,6 +24,7 @@ import WholditKit
     func applicationDidFinishLaunching(_ notification: Notification) {
         #if DEBUG
         if let folder = Snapshots.folder { return Snapshots.write(to: folder) }
+        if let folder = Snapshots.folder("--film") { return Snapshots.film(to: folder) }
         if let folder = Snapshots.folder("--icon") { AppIconView.write(to: folder); return NSApp.terminate(nil) }
         #endif
         NSApp.mainMenu = editMenu()

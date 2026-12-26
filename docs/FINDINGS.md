@@ -298,6 +298,7 @@ Tried with small test apps of our own.
 | Question | Answer |
 |---|---|
 | Does an `NSColor` with a stronger version for Increase Contrast work in SwiftUI? | **No.** SwiftUI hands it the plain light or dark appearance, whatever the setting is. A `ShapeStyle` that reads `colorSchemeContrast` works |
+| Is `inLiveResize` only true while someone drags an edge? | **No.** An animated `setFrame` counts as a live resize, with all its messages. Without a check, the window would remember a height that nobody chose |
 | Does `icon(for: .volume)` give a drive? | **No**, a folder. The real icon of a connected drive is right. For a drive that is gone, `External.icns` from `IOStorageFamily.kext` is used |
 
 ## Hand tests still open

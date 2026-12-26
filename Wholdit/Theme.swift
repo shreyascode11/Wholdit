@@ -68,6 +68,9 @@ enum Theme {
     /// As wide as what is drawn in it, with the raised arms.
     static let sceneNeeds: CGFloat = 228
     static let quick = Animation.easeOut(duration: 0.15)
+    static let fade = Animation.easeInOut(duration: 0.2)
+    /// How long the window takes to change its height.
+    static let resize = 0.32
 
     private static func dynamic(light: Int, dark: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in

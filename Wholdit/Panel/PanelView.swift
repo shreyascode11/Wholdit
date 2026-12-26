@@ -70,10 +70,21 @@ struct PanelView: View {
     }
 
     private func content(_ card: CardInfo) -> some View {
-        CardView(card: card).id(card.id)
-            .fixedSize(horizontal: false, vertical: true) // or rows get squeezed
-            .padding(.top, Theme.gap).padding([.horizontal, .bottom], Theme.padding)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel.contentChanged($0) }
+        ZStack(alignment: .top) {
+            CardView(card: card)
+                .fixedSize(horizontal: false, vertical: true) // or rows get squeezed
+                .padding(.top, Theme.gap).padding([.horizontal, .bottom], Theme.padding)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel.contentChanged($0) }
+                .id(card.id).transition(CardFade())
+        }
+        .animation(SceneView.standsStill ? nil : Theme.fade, value: card.id)
+    }
+}
+
+/// The new card can be used at once. The old one can't any more while it fades, not even with the Return key.
+private struct CardFade: Transition {
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content.opacity(phase.isIdentity ? 1 : 0).allowsHitTesting(phase != .didDisappear).disabled(phase == .didDisappear).accessibilityHidden(phase == .didDisappear)
     }
 }
 
