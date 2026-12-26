@@ -75,6 +75,12 @@ final class LiveHearing: SoundHearing {
         #expect(!BrowserTabs.supports(bundlePath: nil)); #expect(!BrowserTabs.supports(bundlePath: "/System/Applications/Music.app")); #expect(!BrowserTabs.supports(bundlePath: "/nowhere"))
     }
 
+    /// In full screen macOS lists every tab four times. Two tabs that only have the same name are still two.
+    @Test func aTabThatIsListedFourTimesIsOneTab() {
+        let found = [("Quiet", 1), ("Loud", 2), ("Quiet", 1), ("Loud", 2), ("Loud", 3), ("Quiet", 1), ("Loud", 2)]
+        #expect(BrowserTabs.once(found) { $0.1 == $1.1 }.map(\.1) == [1, 2, 3])
+    }
+
     // MARK: Stopping
 
     let web = "/Applications/Web.app", now = Date(timeIntervalSince1970: 1_800_000_000)

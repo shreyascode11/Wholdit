@@ -149,7 +149,7 @@ actor BrowserTabs: TabControlling {
         let app = AXUIElementCreateApplication(browser.pid)
         AXUIElementSetMessagingTimeout(app, 1) // a browser that hangs must not hang us
         return elements(app, kAXWindowsAttribute).flatMap { window -> [Tab] in
-            let found = tabElements(window, depth: 0)
+            let found = Self.once(tabElements(window, depth: 0), CFEqual)
             let selected = found.filter { (value($0, kAXValueAttribute) as? NSNumber)?.boolValue == true }
             return found.map { e in
                 let (title, sound, isPinned) = TabLabel.read(text(e), buttons: buttons(e).map(text))
@@ -157,6 +157,8 @@ actor BrowserTabs: TabControlling {
             }
         }
     }
+    /// A browser in full screen lists every tab four times.
+    static func once<T>(_ all: [T], _ isSame: (T, T) -> Bool) -> [T] { all.reduce(into: []) { found, new in if !found.contains(where: { isSame($0, new) }) { found.append(new) } } }
     private func tabElements(_ e: AXUIElement, depth: Int) -> [AXUIElement] {
         if value(e, kAXSubroleAttribute) as? String == "AXTabButton" { return [e] }
         // Pages can be huge, and what is in them is none of our business.
