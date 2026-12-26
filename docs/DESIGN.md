@@ -45,6 +45,7 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 - Headline 17 pt semibold, body 13 pt, details 11 pt
 - Panel 340 pt wide, 16 pt padding, 16 pt corners
 - One main button per card
+- News about the last step ("something restarted it") goes under the headline, with a warning sign
 
 ## Screens
 

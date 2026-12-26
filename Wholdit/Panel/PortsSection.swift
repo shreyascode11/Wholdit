@@ -4,11 +4,13 @@ import WholditKit
 /// The ports part of the resting card: who uses what, and a field to ask about one number.
 struct PortsSection: View {
     let ports: PortModel
+    let rowsShown: Double
     @ViewState private var showsSystem: Bool
     @ViewState private var typed: String
 
-    init(ports: PortModel, showsSystem: Bool = false, typed: String = "") {
+    init(ports: PortModel, rowsShown: Double = 4.5, showsSystem: Bool = false, typed: String = "") {
         self.ports = ports
+        self.rowsShown = rowsShown
         _showsSystem = ViewState(initialValue: showsSystem)
         _typed = ViewState(initialValue: typed)
     }
@@ -36,7 +38,7 @@ struct PortsSection: View {
         let shown = list.mine + (showsSystem ? list.system : [])
         if !list.isReliable { sentence(Labels.portsFailed) } else if list.mine.isEmpty { sentence(Labels.noPorts) }
         // Half a row stays visible at the bottom, as a sign that there is more.
-        if shown.count > 4 { ScrollView { rows(shown) }.frame(height: Theme.row * 4.5) } else { rows(shown) }
+        if Double(shown.count) > rowsShown { ScrollView { rows(shown) }.frame(height: Theme.row * rowsShown) } else { rows(shown) }
         if !list.system.isEmpty {
             Button(Labels.systemPorts(list.system.count, isShown: showsSystem)) { showsSystem.toggle() }.buttonStyle(QuietButtonStyle())
         }

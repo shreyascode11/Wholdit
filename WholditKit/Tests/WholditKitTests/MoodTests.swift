@@ -17,7 +17,7 @@ import Testing
         let files = Dictionary(uniqueKeysWithValues: FileModel.samples().map { ($0.name, $0.model.state.mood) })
         #expect(files["file-clear"] == .idle); #expect(files["file-locked"] == .found); #expect(files["file-system"] == .sorry); #expect(files["file-partial"] == .sorry)
         let ports = Dictionary(uniqueKeysWithValues: PortModel.samples().map { ($0.name, $0.model.mood) })
-        #expect(ports["port-free"] == .idle); #expect(ports["port-held"] == .found); #expect(ports["port-unknown"] == .sorry)
+        #expect(ports["port-free"] == .idle); #expect(ports["port-held"] == .found); #expect(ports["port-unknown"] == .sorry); #expect(ports["port-restarted"] == .sorry)
     }
 
     @Test func thePracticeFileWorksFromStartToFinishAndCanBeRepeated() async throws {

@@ -33,8 +33,8 @@ private struct HeldPortCard: View {
     private var onlyOne: PortHolder? { report.holders.count == 1 && hasFix(report.holders[0]) ? report.holders[0] : nil }
 
     var body: some View {
-        if let note = report.note { Text(note).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
         Text(Labels.portHeadline(report)).font(Theme.headline).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        if let note = report.note { NoteLine(text: note) }
         if report.holders.count > 3 { ScrollView { list }.frame(height: 300) } else if !report.holders.isEmpty { list }
         if let remark = Sentences.completeness(report) { Text(remark).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
 

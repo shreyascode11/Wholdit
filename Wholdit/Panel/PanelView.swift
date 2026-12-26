@@ -29,6 +29,7 @@ struct PanelView: View {
             .overlay {
                 if panel.isOver {
                     RoundedRectangle(cornerRadius: Theme.panelCorner - 4).strokeBorder(Theme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4])).padding(Theme.tight)
+                        .ignoresSafeArea() // around the whole window, not through Plunk
                 }
             }
             .animation(Theme.quick, value: panel.isOver)
@@ -61,7 +62,7 @@ struct PanelView: View {
         switch model.state {
         case .idle:
             if !files.state.isIdle { FileCard(files: files) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
-                RestingCard(model: model, ports: ports, isOver: panel.isOver, onChoose: onChoose) {
+                RestingCard(model: model, ports: ports, isOver: panel.isOver, rowsShown: panel.rowsShown, onChoose: onChoose) {
                     preferences.refreshLoginItem()
                     panel.showsSettings = true
                 }
@@ -99,6 +100,19 @@ struct Message: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// News about the last step, under the headline.
+struct NoteLine: View {
+    let text: String
+    var isWarning = true
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.tight * 2) {
+            if isWarning { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning).accessibilityHidden(true) }
+            Text(text).foregroundStyle(isWarning ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.quiet)).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

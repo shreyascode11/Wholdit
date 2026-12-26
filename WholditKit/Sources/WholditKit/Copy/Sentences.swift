@@ -51,7 +51,7 @@ public enum Sentences {
         switch (d.completeness, d.findings.isEmpty) {
         case (.complete, false): nil
         case (.complete, true):
-            "I can't see anything using this. macOS doesn't show me what it or other users have open."
+            "I can't see anything using this. I also can't see what macOS itself or other users have open."
         case (.blockedButUnknown, _): "Something is using this, but macOS won't show me what."
         case (.partial(let why), true): "I couldn't check this: \(clean(why))."
         case (.partial(let why), false): "I only checked part of it: \(clean(why))."

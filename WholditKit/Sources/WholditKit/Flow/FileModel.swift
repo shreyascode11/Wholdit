@@ -14,6 +14,10 @@ public struct FileProblem: Sendable {
         func canFix(_ f: Finding) -> Bool { if case .explainOnly = f.remedy { false } else { true } }
         return findings.contains { !canFix($0) && $0.blocker == nil } ? nil : findings.firstIndex(where: canFix)
     }
+    /// Looking again can't change this answer.
+    public var isPermanent: Bool {
+        findings.contains { switch $0.reason { case .protectedBySystem, .readOnlyVolume: true; default: false } }
+    }
     /// Nothing is left to try here, so the main button is "Done".
     public var isFinal: Bool {
         completeness == .complete && findings.allSatisfy { if case .explainOnly = $0.remedy { $0.blocker == nil } else { false } }

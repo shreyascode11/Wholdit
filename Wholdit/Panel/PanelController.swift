@@ -75,9 +75,10 @@ private final class FloatingPanel: NSPanel {
         guard !panel.isVisible else { return panel.makeKeyAndOrderFront(nil) }
         model.refresh()
         ports.refresh()
+        let screen = (icon.flatMap { i in NSScreen.screens.first { $0.frame.intersects(i) } } ?? NSScreen.main)?.visibleFrame ?? .zero
+        state.fit(screenHeight: screen.height)
         panel.layoutIfNeeded()
         let size = panel.frame.size
-        let screen = (icon.flatMap { i in NSScreen.screens.first { $0.frame.intersects(i) } } ?? NSScreen.main)?.visibleFrame ?? .zero
         let x = icon.map { $0.midX - size.width / 2 } ?? screen.maxX - size.width - Theme.padding
         panel.setFrameTopLeftPoint(NSPoint(x: min(max(x, screen.minX + 8), screen.maxX - size.width - 8), y: (icon?.minY ?? screen.maxY) - 8))
         panel.alphaValue = 0

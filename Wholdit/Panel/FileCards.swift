@@ -36,14 +36,14 @@ private struct FoundFileCard: View {
     private var mainFix: Finding? { problem.mainFix.map { problem.findings[$0] } }
 
     var body: some View {
-        if let note = problem.note { Text(note).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
         Text(Labels.headline(problem)).font(Theme.headline).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        if let note = problem.note { NoteLine(text: note, isWarning: note != Sentences.oneAtATime) }
         if problem.findings.count > 4 { ScrollView { list }.frame(height: 300) } else if !problem.findings.isEmpty { list }
         if let remark = Sentences.completeness(problem) { Text(remark).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
 
         Actions {
             if !problem.isFinal { Button(Labels.back) { files.reset() } }
-            if mainFix != nil || problem.isFinal { Button(Labels.checkAgain) { files.checkAgain() } }
+            if mainFix != nil || problem.isFinal && !problem.isPermanent { Button(Labels.checkAgain) { files.checkAgain() } }
             if let mainFix { showButton(mainFix) }
         } main: {
             if let mainFix { fix(mainFix) } else if problem.isFinal { Button(Labels.done) { files.reset() } } else { Button(Labels.checkAgain) { files.checkAgain() } }

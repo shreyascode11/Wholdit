@@ -12,6 +12,7 @@ public enum Labels {
     public static let cancel = "Cancel"
     public static let done = "Done"
     public static let details = "Details"
+    public static let shown = "Shown", hidden = "Hidden"
     public static let quitWholdit = "Quit Wholdit"
     public static let openPanel = "Wholdit. Drop something that is stuck here."
     public static let stopWaiting = "Stop waiting"
@@ -98,7 +99,7 @@ public enum Labels {
     public static func fileProgress(_ checked: Int?) -> String {
         checked.map { "Still looking. \(Sentences.things($0)) checked so far." } ?? "Looking for what's holding it…"
     }
-    public static func nothingFoundText(_ url: URL) -> String { "Try deleting \(short(url)) again. macOS doesn't show me what it or other users have open." }
+    public static func nothingFoundText(_ url: URL) -> String { "Try deleting \(short(url)) again. I can't see what macOS itself or other users have open." }
     public static func tryDeleting(_ url: URL) -> String { Practice.isPractice(url) ? practiceDone : "Try deleting \(short(url)) now." }
 
     public static func headline(_ p: FileProblem) -> String {
@@ -145,7 +146,7 @@ public enum Labels {
     public static let ports = "Ports"
     public static let refresh = "Look again"
     public static let checkAnother = "Check another port"
-    public static let portExample = "3000"
+    public static let portExample = "Number"
     public static let check = "Check"
     public static let lookingForPorts = "Looking for ports in use…"
     public static let noPorts = "None of your apps are using a port."

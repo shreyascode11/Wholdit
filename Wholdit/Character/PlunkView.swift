@@ -35,7 +35,7 @@ struct PlunkView: View {
         case .idle: PlunkPose()
         case .eager: PlunkPose(tilt: 9, squash: -0.18, look: CGSize(width: 2, height: -3), eyes: 1.45, smile: 0.8)
         case .looking: PlunkPose(squash: 0.35, look: CGSize(width: 4, height: 1), eyes: 1.1, smile: 0.1)
-        case .found: PlunkPose(tilt: -128, lift: 20, look: CGSize(width: -8, height: 3), eyes: 1.1, smile: 0.7, faceTurn: 122)
+        case .found: PlunkPose(tilt: -122, lift: 27, look: CGSize(width: -8, height: 3), eyes: 1.1, smile: 0.35, faceTurn: 116)
         case .working: PlunkPose(squash: 0.15, look: CGSize(width: 0, height: 2), smile: 0.1)
         case .popped: PlunkPose(squash: -0.08, look: CGSize(width: 0, height: -1), eyes: 1.2, smile: 1.15)
         case .sorry: PlunkPose(tilt: -13, squash: 0.12, look: CGSize(width: -1, height: 3), eyes: 0.9, smile: -0.7)

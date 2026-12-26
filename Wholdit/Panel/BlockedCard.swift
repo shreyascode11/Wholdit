@@ -9,8 +9,8 @@ struct BlockedCard: View {
     private var onlyOne: Blocker? { problem.blockers.count == 1 && problem.blockers[0].quitTarget != nil ? problem.blockers[0] : nil }
 
     var body: some View {
-        if let note = problem.note { Text(note).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
         Text(Labels.headline(problem)).font(Theme.headline).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        if let note = problem.note { NoteLine(text: note) }
 
         if problem.blockers.count > 4 { ScrollView { list }.frame(height: 300) } else if !problem.blockers.isEmpty { list }
         if let remark = Sentences.completeness(problem) { Text(remark).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
@@ -50,15 +50,26 @@ struct ProcessDetails: View {
     @ViewState private var isOpen = false
 
     var body: some View {
-        DisclosureGroup(isExpanded: $isOpen) {
-            VStack(alignment: .leading, spacing: Theme.tight) {
-                ForEach(processes, id: \.self) { p in
-                    Text("\(String(p.pid))  \(Sentences.clean(p.executablePath))").font(Theme.mono).textSelection(.enabled).lineLimit(3).truncationMode(.middle)
+        VStack(alignment: .leading, spacing: Theme.tight) {
+            Button { isOpen.toggle() } label: {
+                HStack(spacing: Theme.tight) {
+                    Image(systemName: isOpen ? "chevron.down" : "chevron.right").frame(width: 12)
+                    Text(Labels.details)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.top, Theme.tight)
-        } label: { Text(Labels.details).font(Theme.detail) }
-        .foregroundStyle(Theme.quiet)
+            .buttonStyle(QuietButtonStyle()).accessibilityLabel(Labels.details).accessibilityValue(isOpen ? Labels.shown : Labels.hidden)
+            // Chrome alone can have thirty, which would be taller than the screen.
+            if isOpen { if processes.count > 3 { ScrollView { list }.frame(height: 140) } else { list } }
+        }
+    }
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: Theme.tight) {
+            ForEach(processes, id: \.self) { p in
+                Text("\(String(p.pid))  \(Sentences.clean(p.executablePath))").font(Theme.mono).textSelection(.enabled).lineLimit(3).truncationMode(.middle)
+            }
+        }
+        .foregroundStyle(Theme.quiet).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -85,12 +96,15 @@ struct WaitingCard: View {
     let onStop: () -> Void
     let onForce: () -> Void
     @ViewState private var asksAboutForce: Bool
+    /// The button appears close to where "Force quit…" was, so a double-click must not press it.
+    @ViewState private var canConfirm: Bool
 
     init(blocker: Blocker, stage: WaitStage, text: String, asksAboutForce: Bool = false,
          onShow: @escaping (ProcessIdentity) -> Void, onStop: @escaping () -> Void, onForce: @escaping () -> Void) {
         self.blocker = blocker; self.stage = stage; self.text = text
         self.onShow = onShow; self.onStop = onStop; self.onForce = onForce
         _asksAboutForce = ViewState(initialValue: asksAboutForce)
+        _canConfirm = ViewState(initialValue: asksAboutForce)
     }
 
     var body: some View {
@@ -106,15 +120,21 @@ struct WaitingCard: View {
         }
         if asksAboutForce {
             // Waiting is the main button and what Return does. Force quit is never the default.
-            Actions { Button(Labels.forceConfirm(blocker)) { onForce() } } main: { Button(Labels.keepWaiting) { asksAboutForce = false } }
+            Actions { Button(Labels.forceConfirm(blocker)) { onForce() }.disabled(!canConfirm) } main: { Button(Labels.keepWaiting) { asksAboutForce = false } }
         } else {
             Actions {
                 Button(Labels.stopWaiting) { onStop() }
-                if stage == .canForce { Button(Labels.forceQuit) { asksAboutForce = true } }
+                if stage == .canForce { Button(Labels.forceQuit, action: askAboutForce) }
             } main: {
                 if stage != .asked, blocker.kind == .app, let app = blocker.quitTarget { Button(Labels.show(blocker.displayName)) { onShow(app) } }
             }
         }
+    }
+
+    private func askAboutForce() {
+        canConfirm = false
+        asksAboutForce = true
+        Task { try? await Task.sleep(for: .milliseconds(600)); canConfirm = true }
     }
 }
 

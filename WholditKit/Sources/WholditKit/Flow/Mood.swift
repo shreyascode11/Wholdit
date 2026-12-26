@@ -44,7 +44,8 @@ extension PortModel {
         switch state {
         case .idle: .idle
         case .checking: hasClosedSomething ? .working : .looking
-        case .held(let r): r.holders.isEmpty ? .sorry : .found
+        // Closing something didn't free the port, for example because it was started again.
+        case .held(let r): r.holders.isEmpty || hasClosedSomething ? .sorry : .found
         case .waiting: .working
         // A port that was free all along is no reason for a pop.
         case .free: hasClosedSomething ? .popped : .idle

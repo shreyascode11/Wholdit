@@ -93,6 +93,7 @@ extension PortModel {
         ]
         return states.map { name, state, list in
             let m = PortModel(); m.state = state; m.list = list
+            if name == "port-restarted" { m.hasClosedSomething = true }
             if name == "ports-typo" { m.typedError = Sentences.notAPort }
             return (name, m)
         }

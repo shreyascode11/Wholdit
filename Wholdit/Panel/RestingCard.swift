@@ -5,6 +5,7 @@ struct RestingCard: View {
     let model: DriveModel
     let ports: PortModel
     let isOver: Bool
+    let rowsShown: Double
     let onChoose: ([URL]) -> Void
     let onSettings: () -> Void
 
@@ -15,13 +16,13 @@ struct RestingCard: View {
             Text(Labels.drives).font(Theme.detail.weight(.semibold)).foregroundStyle(Theme.quiet).accessibilityAddTraits(.isHeader)
             if model.drives.isEmpty {
                 Text(Labels.noDrives).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.vertical, Theme.tight)
-            } else if model.drives.count > 4 {
-                ScrollView { rows }.frame(height: Theme.row * 4.5)
+            } else if Double(model.drives.count) > rowsShown {
+                ScrollView { rows }.frame(height: Theme.row * rowsShown)
             } else {
                 rows
             }
         }
-        PortsSection(ports: ports)
+        PortsSection(ports: ports, rowsShown: rowsShown)
         HStack {
             Button(Labels.settings, action: onSettings).buttonStyle(QuietButtonStyle()).keyboardShortcut(",")
             Spacer()

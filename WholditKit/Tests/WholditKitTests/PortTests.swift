@@ -159,7 +159,7 @@ final class StepProbe: PortProbing, @unchecked Sendable {
         let m = model([scan(row(77, "*:3000")), none, scan(row(90, "*:3000"))], probe: [.free, .taken], processes: [node, again, nodemon])
         m.check(3000); try await settle(m) { $0.report != nil }
         m.quit(try #require(m.state.report?.holders.first)); try await settle(m) { $0.report?.note != nil }
-        #expect(m.state.report?.note == "Port 3000 was freed, but something restarted it. It was started by Node."); #expect(!m.state.isFree)
+        #expect(m.state.report?.note == "Port 3000 was freed, but something restarted it. It was started by Node."); #expect(!m.state.isFree); #expect(m.mood == .sorry)
     }
     @Test @MainActor func anotherProgramTakingItIsNotCalledARestart() async throws {
         let m = model([scan(row(77, "*:3000")), scan(row(91, "*:3000"))], probe: [.taken], processes: [node, snap("/opt/x/ruby", pid: 91)])
