@@ -1,6 +1,6 @@
 # Detection
 
-How Unstick finds the blocker. Claims marked **[verify]** come from general macOS knowledge and must be tested in Milestone 0. Record the results in `FINDINGS.md`.
+How Wholdit finds the blocker. Claims marked **[verify]** come from general macOS knowledge and must be tested in Milestone 0. Record the results in `FINDINGS.md`.
 
 ## The main tool: lsof
 

@@ -1,13 +1,13 @@
 # Fixtures
 
-Real output from macOS 27.2.1, lsof 4.91. Only the user name and private paths were replaced. `.bin` files contain NUL bytes, so don't open and save them in a text editor.
+Real output from macOS 27.2.1, lsof 4.91. Only the user name, private paths and the test volume's name were replaced (the volume was renamed with the project, at the same length). `.bin` files contain NUL bytes, so don't open and save them in a text editor.
 
 | File | Command (`lsof -n -P -w` plus) | Exit |
 |---|---|---|
-| `volume-utf8.bin` | `-F0pcLfan -- /Volumes/UNSTICKTEST`, `LC_ALL=en_US.UTF-8` | 0 |
+| `volume-utf8.bin` | `-F0pcLfan -- /Volumes/WHOLDITTEST`, `LC_ALL=en_US.UTF-8` | 0 |
 | `volume-c-locale.bin` | The same with an empty environment | 0 |
-| `folder-deep-exit1.bin` | `-F0pcLfan +D /Volumes/UNSTICKTEST` | **1**, with empty stderr |
-| `folder-cwd.bin` | `-F0pcLfan +D /Volumes/UNSTICKTEST/Projects` | 0 |
+| `folder-deep-exit1.bin` | `-F0pcLfan +D /Volumes/WHOLDITTEST` | **1**, with empty stderr |
+| `folder-cwd.bin` | `-F0pcLfan +D /Volumes/WHOLDITTEST/Projects` | 0 |
 | `missing-path.stderr.txt` | stderr for a path that doesn't exist; stdout was empty | 1 |
 | `port-ipv4-ipv6.bin` | `-F0pcLfn -iTCP:<port> -sTCP:LISTEN` | 0 |
 | `port-ipv4-ipv6-with-type.bin` | The same with the `t` field | 0 |

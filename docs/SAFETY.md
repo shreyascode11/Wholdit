@@ -1,6 +1,6 @@
 # Safety
 
-Unstick closes other people's apps. One lost document costs more trust than a hundred successful ejects can earn. Every rule here needs a test.
+Wholdit closes other people's apps. One lost document costs more trust than a hundred successful ejects can earn. Every rule here needs a test.
 
 ## The ladder
 
@@ -31,7 +31,7 @@ Read all of it again immediately before a signal. If anything differs, don't sen
 
 Never quit or signal:
 
-- PID 0 and 1, and Unstick itself
+- PID 0 and 1, and Wholdit itself
 - Any process belonging to another user or root
 - Any executable under `/System`, `/usr/libexec`, `/usr/sbin` or `/sbin`, **except** user apps in `/System/Applications` (Preview, TextEdit, Music) and `/System/Volumes/Preboot/Cryptexes/App/System/Applications` (Safari)
 - By name, whatever the path: `Finder`, `Dock`, `WindowServer`, `loginwindow`, `SystemUIServer`, `ControlCenter`, `mds`, `mds_stores`, `backupd`, `coreaudiod`, `launchd`, `diskarbitrationd`
@@ -39,7 +39,7 @@ Never quit or signal:
 
 User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected by path, but shells follow the "Show Terminal" rule.
 
-`ProcessGuard` in `UnstickKit` enforces this. `ProcessActions` must call it itself, so a UI bug can't get around it. Resolve symlinks in the path before comparing.
+`ProcessGuard` in `WholditKit` enforces this. `ProcessActions` must call it itself, so a UI bug can't get around it. Resolve symlinks in the path before comparing.
 
 ## Drives
 
@@ -50,7 +50,7 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 
 ## Files
 
-- Unstick never deletes, moves or renames a user's file.
+- Wholdit never deletes, moves or renames a user's file.
 - Unlock changes only the user lock flag. No `chmod`, `chown` or ACL edits.
 - Never follow symlinks when changing a flag.
 - Unlocking more than one item needs a confirmation with the count.

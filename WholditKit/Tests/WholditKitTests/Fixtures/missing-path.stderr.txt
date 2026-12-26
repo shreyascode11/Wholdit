@@ -1,4 +1,4 @@
-lsof: status error on /Volumes/UNSTICKTEST/nope.txt: No such file or directory
+lsof: status error on /Volumes/WHOLDITTEST/nope.txt: No such file or directory
 lsof 4.91
  latest revision: ftp://lsof.itap.purdue.edu/pub/tools/unix/lsof/
  latest FAQ: ftp://lsof.itap.purdue.edu/pub/tools/unix/lsof/FAQ

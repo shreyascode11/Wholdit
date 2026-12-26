@@ -2,7 +2,7 @@
 
 ## Idea
 
-Unstick is a calm helper with a bit of mischief. The user arrives annoyed, so the answer comes first and the charm second.
+Wholdit is a calm helper with a bit of mischief. The user arrives annoyed, so the answer comes first and the charm second.
 
 It must not look like Jelly, a friend's app. That means **no radial wheel, no blob character, no orange**.
 

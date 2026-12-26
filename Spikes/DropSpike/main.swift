@@ -2,10 +2,10 @@
 //   A = transparent subview, hitTest returns nil (clicks fall through)
 //   B = transparent subview that takes the click and forwards it
 //   panel = ordinary window as the fallback target
-// Everything is logged on screen and in ~/Library/Logs/UnstickDropSpike.log
+// Everything is logged on screen and in ~/Library/Logs/WholditDropSpike.log
 import AppKit
 
-let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/UnstickDropSpike.log")
+let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/WholditDropSpike.log")
 let textView = NSTextView()
 func log(_ s: String) {
     let line = s + "\n"
@@ -69,7 +69,7 @@ final class App: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         FileManager.default.createFile(atPath: logURL.path, contents: nil)
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 420), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
-        window.title = "Unstick drop spike"
+        window.title = "Wholdit drop spike"
         window.isReleasedWhenClosed = false
         let content = DropView("panel", frame: window.contentLayoutRect)
         let scroll = NSScrollView(frame: content.bounds.insetBy(dx: 40, dy: 40))
@@ -117,7 +117,7 @@ final class App: NSObject, NSApplicationDelegate {
             w.sendEvent(ev(.leftMouseDown))
         }
         // Control for the Trash question: no drag, so no access granted by a drop.
-        let f = FileManager.default.temporaryDirectory.appendingPathComponent("unstick-spike-trash-test.txt")
+        let f = FileManager.default.temporaryDirectory.appendingPathComponent("wholdit-spike-trash-test.txt")
         try? "test".write(to: f, atomically: true, encoding: .utf8)
         var out: NSURL?
         do { try FileManager.default.trashItem(at: f, resultingItemURL: &out); log("trashed own test file"); probe(out! as URL) } catch { log("trashItem: \(error)") }

@@ -16,7 +16,7 @@ Tested on macOS 27.2.1 (26B131), Mac16,12, Apple M4, lsof 4.91. Nothing here was
 | What does dragging a drive put on the pasteboard? | **Open.** Needs the hand test; the spike logs it |
 | Can a file dropped from the Trash be read without Full Disk Access? | **Yes.** The drop grants access to that file. Without a drop it can't be read |
 | For `python3 -m http.server`, do we get folder and start time? | **Yes**, both |
-| lsof fixtures saved? | **Yes**, in `UnstickKit/Tests/UnstickKitTests/Fixtures/` |
+| lsof fixtures saved? | **Yes**, in `WholditKit/Tests/WholditKitTests/Fixtures/` |
 
 ### What the docs had wrong
 

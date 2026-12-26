@@ -1,3 +1,3 @@
 # lsof fixtures contain NUL bytes and must stay byte-exact
-UnstickKit/Tests/UnstickKitTests/Fixtures/** -text
+WholditKit/Tests/WholditKitTests/Fixtures/** -text
 *.bin binary

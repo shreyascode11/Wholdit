@@ -1,13 +1,13 @@
 // M0 spike. Usage: eject <mount point> [none|self|selfcwd]
 // Tries FileManager.unmountVolume and prints everything the error contains.
-// Refuses anything that isn't a throwaway UNSTICKTEST volume.
+// Refuses anything that isn't a throwaway WHOLDITTEST volume.
 import Foundation
 
 let args = CommandLine.arguments
 guard args.count >= 2 else { print("usage: eject <mount> [none|self|selfcwd]"); exit(2) }
 let url = URL(fileURLWithPath: args[1])
 let name = (try? url.resourceValues(forKeys: [.volumeNameKey]))?.volumeName ?? "?"
-guard name.hasPrefix("UNSTICKTEST"), url.path.hasPrefix("/Volumes/UNSTICKTEST") else {
+guard name.hasPrefix("WHOLDITTEST"), url.path.hasPrefix("/Volumes/WHOLDITTEST") else {
     print("refused: \(name) is not a test volume"); exit(2)
 }
 let hold = args.count > 2 ? args[2] : "none"

@@ -4,30 +4,30 @@
 
 ```text
 Drop or pick → Target → Inspector → Diagnosis → Card → Remedy → Verify → Result
-                          (UnstickKit)          (app)   (UnstickKit)
+                          (WholditKit)          (app)   (WholditKit)
 ```
 
-All decisions live in `UnstickKit`, so they can be tested without a window. The app target draws the results and passes on clicks.
+All decisions live in `WholditKit`, so they can be tested without a window. The app target draws the results and passes on clicks.
 
 ## Folders
 
 ```text
-unstick/
+wholdit/
 ├── CLAUDE.md
 ├── project.yml                     XcodeGen
-├── UnstickKit/
+├── WholditKit/
 │   ├── Package.swift
-│   ├── Sources/UnstickKit/
+│   ├── Sources/WholditKit/
 │   │   ├── Model/                  Target, Blocker, Reason, Remedy, Diagnosis
 │   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner
 │   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
 │   │   ├── Act/                    ProcessActions, VolumeActions, FileActions
 │   │   └── Copy/                   All user-facing sentences
-│   └── Tests/UnstickKitTests/
+│   └── Tests/WholditKitTests/
 │       └── Fixtures/
-├── Unstick/
-│   ├── UnstickApp.swift
+├── Wholdit/
+│   ├── WholditApp.swift
 │   ├── StatusItem/                 NSStatusItem, drop target
 │   ├── Panel/                      Floating panel and SwiftUI cards
 │   ├── Character/                  Plunk and its states
