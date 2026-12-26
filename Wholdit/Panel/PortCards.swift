@@ -67,7 +67,7 @@ private struct HeldPortCard: View {
                                 .frame(maxWidth: .infinity, alignment: .leading).background(Theme.subtle, in: .rect(cornerRadius: Theme.corner))
                         }
                         if onlyOne == nil {
-                            HStack(spacing: Theme.tight * 2) { fix(holder); showButton(holder) }.buttonStyle(PanelButtonStyle())
+                            RowButtons { fix(holder); showButton(holder) }
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)

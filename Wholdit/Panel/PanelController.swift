@@ -14,10 +14,12 @@ private final class FloatingPanel: NSPanel {
     private let hover = HoverState()
     private let model: DriveModel
     private let ports: PortModel
+    private let files: FileModel
 
-    init(model: DriveModel, ports: PortModel) {
+    init(model: DriveModel, ports: PortModel, files: FileModel) {
         self.model = model
         self.ports = ports
+        self.files = files
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: Theme.width, height: 200),
                               styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
         panel.title = "Wholdit"
@@ -36,7 +38,8 @@ private final class FloatingPanel: NSPanel {
         let material = NSVisualEffectView()
         material.material = .popover
         material.state = .active
-        let host = NSHostingView(rootView: PanelView(model: model, ports: ports, hover: hover))
+        let host = NSHostingView(rootView: PanelView(model: model, ports: ports, files: files, hover: hover))
+        host.rootView.onChoose = { [weak self] in self?.drop($0) }
         for view in [material, host] {
             view.translatesAutoresizingMaskIntoConstraints = false
             drop.addSubview(view)
@@ -53,8 +56,15 @@ private final class FloatingPanel: NSPanel {
 
     var isOpen: Bool { panel.isVisible }
     func close() { panel.close() }
-    /// A drop always wins over a port that was being looked at.
-    func drop(_ urls: [URL]) { if !ports.state.isIdle { ports.reset() }; model.drop(urls) }
+    /// A drop always wins over whatever was being looked at.
+    func drop(_ urls: [URL]) {
+        if !ports.state.isIdle { ports.reset() }
+        if !files.state.isIdle { files.reset() }
+        if !model.drop(urls) {
+            if !model.state.isIdle { model.reset() }
+            files.check(urls)
+        }
+    }
 
     /// Under the menu bar icon, or near the top right when the icon is hidden.
     func open(under icon: NSRect?) {

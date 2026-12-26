@@ -20,6 +20,7 @@ public enum DriveState: Sendable {
     case done([String])
     case failed(String)
 
+    public var isIdle: Bool { if case .idle = self { true } else { false } }
     public var isBusy: Bool { if case .inspecting = self { true } else { false } }
     public var isDone: Bool { if case .done = self { true } else { false } }
     public var waitStage: WaitStage? { if case .waiting(_, _, let stage) = self { stage } else { nil } }

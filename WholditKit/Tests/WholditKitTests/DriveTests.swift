@@ -130,11 +130,10 @@ final class FakeQuitter: ProcessQuitting {
         #expect(d.asked.isEmpty)
         #expect(await VolumeActions().eject(drive("Macintosh HD", isRoot: true)) == .refused) // the real one says no too
     }
-    @Test func filesAreNotSupportedYetAndSaySo() async throws {
+    @Test func filesAreLeftToTheFileScreen() async throws {
         let d = FakeDisks([drive("USB")], [.ejected]); let m = model(d)
-        m.drop([URL(fileURLWithPath: "/Volumes/USB/a.txt")]); #expect(d.asked.isEmpty)
-        guard case .failed(let text) = m.state else { Issue.record("\(m.state)"); return }
-        #expect(text == Sentences.onlyDrivesYet)
+        #expect(!m.drop([URL(fileURLWithPath: "/Volumes/USB/a.txt")])); #expect(d.asked.isEmpty)
+        guard case .idle = m.state else { Issue.record("\(m.state)"); return }
     }
     @Test func identityChangeStartsOver() async throws {
         let d = FakeDisks([drive("USB")], [.blocked(by: 50, volume: nil)]); let q = FakeQuitter(error: .changed); let m = model(d, quitter: q, rows: [row])

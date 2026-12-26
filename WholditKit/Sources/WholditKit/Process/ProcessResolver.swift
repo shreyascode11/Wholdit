@@ -40,7 +40,8 @@ public struct ProcessResolver: Sendable {
         if ProcessNames.isShell(path) { return result(base, .shell, host: host(of: snapshot), quit: nil) }
         if let tool = ProcessNames.devTool(path) { return result(tool, .devTool, host: host(of: snapshot), quit: id) }
 
-        let bundle = AppPath.outermostApp(in: path)
+        // Chrome runs from a hidden copy of itself. Then the path has no app in it, but macOS still knows which app it is.
+        let bundle = AppPath.outermostApp(in: path) ?? apps.app(for: pid)?.bundlePath.map(ProcessGuard.standardized).flatMap { AppPath.outermostApp(in: $0) }
         if ProcessGuard.isSystemPath(path) {
             return result(ProcessNames.system(base) ?? bundle.map(AppPath.appName) ?? base, .system, bundle: bundle, quit: nil)
         }

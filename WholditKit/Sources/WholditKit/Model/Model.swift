@@ -11,6 +11,8 @@ public enum Evidence: Sendable, Hashable {
     case openFile(String)
     case workingFolder(String)
     case runningFrom(String)
+    /// The app that was asked about is itself running.
+    case isRunning
     case listening(port: UInt16)
 }
 
@@ -39,29 +41,35 @@ public struct HostApp: Sendable, Hashable {
 
 public enum Reason: Sendable {
     case heldBy(Blocker)
-    case locked(count: Int)
-    case noPermission
+    /// The item itself, things inside it, or both.
+    case locked(itself: ItemKind?, inside: Int)
+    case lockedByOther(count: Int)
+    /// The folder around the item is locked, which protects everything directly in it.
+    case folderLocked(String)
+    case noPermission(folder: String)
+    case noPermissionInside(count: Int)
+    /// In a shared folder such as `/tmp`, only the owner may delete something.
+    case ownedByOther(folder: String)
+    case accessRule(ItemKind)
+    /// macOS says no, and we don't know why.
+    case notAllowed
     case readOnlyVolume
     case protectedBySystem
     case missing
 }
 
-public enum SettingsPane: Sendable, Hashable { case airPlay }
-
 /// Force quit is deliberately not here. Only `ProcessActions` can allow it, after a polite attempt.
 public enum Remedy: Sendable {
-    case retry
     case reveal(ProcessIdentity)
     case quit(Blocker)
-    case unlock(URL)
-    case openSettings(SettingsPane)
-    case copyCommand(String)
+    case unlock([FileID])
     case explainOnly
 }
 
 public struct Finding: Sendable {
     public let reason: Reason
     public let remedy: Remedy
+    public var blocker: Blocker? { if case .heldBy(let b) = reason { b } else { nil } }
 }
 
 public enum Completeness: Sendable, Hashable {

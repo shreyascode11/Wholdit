@@ -35,6 +35,7 @@ final class FakeApps: AppControlling {
     init(_ apps: [pid_t: AppInfo] = [:]) { self.apps = apps }
     var sent: [Sent] { log.withLock { $0 } }
     func app(for pid: pid_t) -> AppInfo? { apps[pid] }
+    func running(bundlePath: String) -> [pid_t] { apps.filter { $0.value.bundlePath == bundlePath }.map(\.key) }
     func terminate(_ pid: pid_t) -> Bool { log.withLock { $0.append(.terminate(pid)) }; return true }
     func forceTerminate(_ pid: pid_t) -> Bool { log.withLock { $0.append(.forceTerminate(pid)) }; return true }
     func activate(_ pid: pid_t) -> Bool { false }

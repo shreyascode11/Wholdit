@@ -31,12 +31,11 @@ struct BlockedCard: View {
                     BlockerIcon(blocker: blocker)
                     VStack(alignment: .leading, spacing: Theme.tight + 2) {
                         Text(Labels.explain(blocker).withCodeStyle).fixedSize(horizontal: false, vertical: true)
-                        HStack(spacing: Theme.tight * 2) {
+                        RowButtons {
                             if onlyOne == nil, blocker.quitTarget != nil { Button(Labels.quit(blocker, isOnlyOne: false)) { model.quit(blocker) } }
                             if blocker.kind == .app, let app = blocker.quitTarget { Button(Labels.show(blocker.displayName)) { model.show(app) } }
                             if blocker.kind == .shell, let host = blocker.host { Button(Labels.show(host.name)) { model.show(host.identity) } }
                         }
-                        .buttonStyle(PanelButtonStyle())
                     }
                 }
             }

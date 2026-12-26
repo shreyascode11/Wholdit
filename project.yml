@@ -21,11 +21,14 @@ targets:
       properties:
         CFBundleName: Wholdit
         CFBundleDisplayName: Wholdit
-        CFBundleShortVersionString: "0.2.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "0.3.0"
+        CFBundleVersion: "3"
         LSMinimumSystemVersion: "14.0"
         LSUIElement: true
-        NSRemovableVolumesUsageDescription: Wholdit looks at a drive to find out what is stopping it from ejecting. It never changes your files.
+        NSRemovableVolumesUsageDescription: Wholdit looks at a drive to find out what is stopping it from ejecting. It never deletes or moves your files.
+        NSDesktopFolderUsageDescription: &files Wholdit looks at the file or folder you gave it, to find out what is stopping you from deleting it. It never deletes or moves your files.
+        NSDocumentsFolderUsageDescription: *files
+        NSDownloadsFolderUsageDescription: *files
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.wholdit.Wholdit

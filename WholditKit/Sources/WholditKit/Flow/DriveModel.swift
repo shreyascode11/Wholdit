@@ -32,13 +32,14 @@ import Observation
 
     // MARK: What the user can do
 
-    public func drop(_ urls: [URL]) {
+    /// `false` when it isn't a drive.
+    @discardableResult public func drop(_ urls: [URL]) -> Bool {
         let all = disks.mounted()
-        guard let url = urls.first else { return }
-        guard let volume = all.first(where: { $0.url.standardizedFileURL.path == url.standardizedFileURL.path }) else { return become(.failed(Sentences.onlyDrivesYet)) }
-        guard VolumeRules.mayEject(volume, among: all) else { return become(.failed(Sentences.notEjectable(volume.name))) }
+        guard let url = urls.first, let volume = all.first(where: { $0.url.standardizedFileURL.path == url.standardizedFileURL.path }) else { return false }
+        guard VolumeRules.mayEject(volume, among: all) else { become(.failed(Sentences.notEjectable(volume.name))); return true }
         let others = others(than: volume, among: all)
         if others.isEmpty { eject(volume) } else { become(.confirming(volume, others: others)) }
+        return true
     }
 
     public func eject(_ volume: Volume) {
@@ -114,7 +115,7 @@ import Observation
         // The refusal names one process, and it can be one that lsof isn't allowed to see.
         if let pid, pid > 0, !rows.contains(where: { $0.pid == pid }) { rows.append(OpenFileProcess(pid: pid, command: "", user: "", files: [])) }
         let blockers = builder.blockers(from: rows)
-        let completeness: Completeness = blockers.isEmpty ? .blockedButUnknown : OpenFileInspector.completeness(scan.status)
+        let completeness: Completeness = blockers.isEmpty ? .blockedButUnknown : scan.status.completeness
         let stuckName = affected.first { $0.url.path == stuck?.path }?.name ?? volume.name
         state = .blocked(DriveProblem(volume: volume, stuckName: stuckName, blockers: blockers, completeness: completeness, note: note))
     }

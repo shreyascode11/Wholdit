@@ -15,10 +15,18 @@ public enum Sentences {
         switch finding.reason {
         case .heldBy(let blocker): held(blocker)
         case .missing: "There's nothing at that location."
-        case .locked(let count): count == 1 ? "This file is locked." : "\(count) items are locked."
-        case .noPermission: "You don't have permission to change this."
-        case .readOnlyVolume: "This drive is read-only."
-        case .protectedBySystem: "macOS protects this."
+        case .locked(let kind?, 0): "This \(name(kind)) is locked."
+        case .locked(let kind?, let n): "This \(name(kind)) and \(things(n)) inside it are locked."
+        case .locked(nil, let n): "\(things(n)) inside \(n == 1 ? "is" : "are") locked."
+        case .lockedByOther(let n): "\(n == 1 ? "A lock" : "\(n) locks") here \(n == 1 ? "belongs" : "belong") to another user, so I can't remove \(n == 1 ? "it" : "them")."
+        case .folderLocked(let folder): "The folder it's in, `\(clean(folder))`, is locked. That protects everything in it."
+        case .noPermission(let folder): "You don't have permission to delete things from `\(clean(folder))`."
+        case .noPermissionInside(let n): "You don't have permission to delete \(things(n)) inside."
+        case .ownedByOther(let folder): "It belongs to another user, and only they can delete it from `\(clean(folder))`."
+        case .accessRule(let kind): "An access rule on this \(name(kind)) blocks deleting it."
+        case .notAllowed: "macOS won't let you delete this, and I can't tell why."
+        case .readOnlyVolume: "This drive is read-only, so nothing on it can be deleted."
+        case .protectedBySystem: "macOS protects this, so it can't be deleted."
         }
     }
 
@@ -33,6 +41,7 @@ public enum Sentences {
             return b.host.map { "A \(clean($0.name)) window is inside \(fileName(path))." } ?? "A command line (\(name)) is inside \(fileName(path))."
         case .workingFolder(let path): return "\(name) is working inside \(fileName(path))\(more)."
         case .runningFrom(let path): return "\(name) is running from here (\(fileName(path)))\(more)."
+        case .isRunning: return "\(name) is running."
         case .openFile(let path): return "\(name) has \(fileName(path)) open\(more)."
         }
     }
@@ -53,7 +62,6 @@ public enum Sentences {
 
     public static let changedWhileLooking = "That changed while we were looking. Here is what I see now."
     public static let couldNotAsk = "I couldn't ask it to quit. Try closing it yourself."
-    public static let onlyDrivesYet = "For now I can only help with drives. Drop the drive itself."
     public static func notEjectable(_ name: String) -> String { "\(clean(name)) is part of this Mac, so it can't be ejected." }
     public static func vanished(_ name: String) -> String { "\(clean(name)) was disconnected before macOS finished with it. Check your files the next time you plug it in." }
     public static func noAnswer(_ name: String) -> String { "macOS is still trying to eject \(clean(name)). Don't unplug it yet." }
@@ -65,6 +73,20 @@ public enum Sentences {
         case .blockedButUnknown: "Something is using this drive, but macOS won't show me what. Close anything that may be using it, then try again."
         case .partial(let why): "There may be more. I only checked part of it: \(clean(why))."
         }
+    }
+
+    // MARK: Files
+
+    static func name(_ kind: ItemKind) -> String {
+        switch kind { case .file: "file"; case .folder: "folder"; case .app: "app"; case .shortcut: "shortcut" }
+    }
+    static func things(_ n: Int) -> String { n == 1 ? "1 thing" : "\(n.formatted(.number.locale(Locale(identifier: "en_US")))) things" }
+
+    public static let oneAtATime = "I can look at one thing at a time. This is the first one."
+    static func couldNotUnlock(_ n: Int) -> String { "I couldn't unlock \(things(n))." }
+    public static func completeness(_ p: FileProblem) -> String? {
+        guard case .partial(let why) = p.completeness else { return p.findings.isEmpty ? Labels.nothingFoundText(p.url) : nil }
+        return p.findings.isEmpty ? "I didn't find a reason, but I only checked part of it: \(clean(why))." : "There may be more. I only checked part of it: \(clean(why))."
     }
 
     // MARK: Ports

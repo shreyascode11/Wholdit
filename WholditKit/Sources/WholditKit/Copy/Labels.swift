@@ -3,7 +3,7 @@ import Foundation
 /// Headlines, buttons and hints.
 public enum Labels {
     public static let whatsStuck = "What's stuck?"
-    public static let dropHint = "Drop a drive here, or pick one below."
+    public static let dropHint = "Drop a drive, file or app here."
     public static let drives = "Drives"
     public static let noDrives = "No drives connected. Plug one in and it will show up here."
     public static let eject = "Eject"
@@ -13,7 +13,7 @@ public enum Labels {
     public static let done = "Done"
     public static let details = "Details"
     public static let quitWholdit = "Quit Wholdit"
-    public static let openPanel = "Wholdit. Drop a stuck drive here."
+    public static let openPanel = "Wholdit. Drop something that is stuck here."
     public static let stopWaiting = "Stop waiting"
     public static let keepWaiting = "Keep waiting"
     public static let forceQuit = "Force quit…"
@@ -60,6 +60,65 @@ public enum Labels {
     public static let safe = "Safe to unplug"
     public static func out(_ names: [String]) -> String { "\(list(names)) \(names.count == 1 ? "is" : "are") out." }
     public static let couldNot = "That didn't work"
+
+    // MARK: Files
+
+    public static let chooseFile = "Choose a file…"
+    public static let choose = "Choose"
+    public static let chooseHint = "Choose the file, folder or app that won't delete."
+    public static let nothingFound = "I found nothing blocking it"
+    public static let fileIsFree = "It's free"
+
+    /// Short enough for a headline. The full name is in Finder.
+    static func short(_ url: URL) -> String {
+        let name = Sentences.clean(url.lastPathComponent)
+        return name.count > 36 ? "\(name.prefix(20))…\(name.suffix(12))" : name
+    }
+    public static func checkingFile(_ url: URL) -> String { "Checking \(short(url))…" }
+    public static func fileProgress(_ checked: Int?) -> String {
+        checked.map { "Still looking. \(Sentences.things($0)) checked so far." } ?? "Looking for what's holding it…"
+    }
+    public static func nothingFoundText(_ url: URL) -> String { "Try deleting \(short(url)) again. macOS doesn't show me what it or other users have open." }
+    public static func tryDeleting(_ url: URL) -> String { "Try deleting \(short(url)) now." }
+
+    public static func headline(_ p: FileProblem) -> String {
+        let name = short(p.url), holders = p.findings.compactMap(\.blocker)
+        if case .missing? = p.findings.first?.reason { return "\(name) isn't there" }
+        guard let first = holders.first, holders.count == p.findings.count else { 
+            if !p.findings.isEmpty { return "Why “\(name)” won't delete" }
+            return p.completeness == .complete ? nothingFound : "No answer for “\(name)” yet"
+        }
+        if holders.count == 1, first.evidence == [.isRunning] { return String(Sentences.held(first).dropLast()) }
+        return holders.count == 1 ? "\(Sentences.clean(first.displayName)) is using \(name)" : "\(holders.count) things are using \(name)"
+    }
+    public static func explain(_ f: Finding) -> String {
+        guard let b = f.blocker else { return Sentences.describe(f) }
+        return switch b.kind {
+        case .system: "\(Sentences.clean(b.displayName)) is busy with this. Wait a moment, then check again."
+        case .shell: Sentences.held(b) + " Close it, or type `cd ~` there."
+        default: Sentences.held(b) + (b.quitTarget == nil ? " Close it yourself, then check again." : "")
+        }
+    }
+    public static func unlock(_ f: Finding, _ count: Int) -> String {
+        if case .folderLocked(let folder) = f.reason { return "Unlock \(Sentences.clean(folder))" }
+        return count == 1 ? "Unlock" : unlockAll(count) + "…"
+    }
+    public static func unlockAll(_ count: Int) -> String { "Unlock \(Sentences.things(count))" }
+    public static func unlockQuestion(_ count: Int) -> String { unlockAll(count) + "?" }
+    public static func unlockScope(_ url: URL) -> String { "This removes the locks in \(short(url)). Nothing is deleted." }
+    public static func waitingForFile(_ b: Blocker, _ stage: WaitStage) -> String { stage == .asked ? "I'll look again as soon as it closes." : waiting(b, stage) }
+
+    public static func announcement(_ s: FileState) -> String? {
+        switch s {
+        case .idle: nil
+        case .inspecting(let url, _): checkingFile(url)
+        case .found(let p): p.note ?? headline(p)
+        case .confirmingUnlock(_, let items): unlockQuestion(items.count)
+        case .waiting(_, let b, let stage): stage == .asked ? waitingHeadline(b) : waitingForFile(b, stage)
+        case .clear: nothingFound
+        case .free(let url): "\(fileIsFree). \(tryDeleting(url))"
+        }
+    }
 
     // MARK: Ports
 

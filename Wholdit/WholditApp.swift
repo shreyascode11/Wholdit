@@ -4,6 +4,7 @@ import WholditKit
 @main @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = DriveModel()
     private let ports = PortModel()
+    private let files = FileModel()
     private var panel: PanelController?
     private var icon: StatusItemController?
 
@@ -20,7 +21,7 @@ import WholditKit
         if let folder = Snapshots.folder { return Snapshots.write(to: folder) }
         #endif
         NSApp.mainMenu = editMenu()
-        let panel = PanelController(model: model, ports: ports)
+        let panel = PanelController(model: model, ports: ports, files: files)
         self.panel = panel
         icon = StatusItemController(
             onClick: { [weak self] in panel.isOpen ? panel.close() : self?.openPanel() },

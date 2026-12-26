@@ -5,12 +5,14 @@ struct RestingCard: View {
     let model: DriveModel
     let ports: PortModel
     let isOver: Bool
+    let onChoose: ([URL]) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.tight) {
             Text(Labels.whatsStuck).font(Theme.headline).accessibilityAddTraits(.isHeader)
             Text(isOver ? Labels.dropNow : Labels.dropHint).foregroundStyle(Theme.quiet)
         }
+        Button(Labels.chooseFile, action: choose).buttonStyle(PanelButtonStyle(fills: true))
         VStack(alignment: .leading, spacing: Theme.tight) {
             Text(Labels.drives).font(Theme.detail.weight(.semibold)).foregroundStyle(Theme.quiet).accessibilityAddTraits(.isHeader)
             if model.drives.isEmpty {
@@ -26,6 +28,17 @@ struct RestingCard: View {
             Spacer()
             Button(Labels.quitWholdit) { NSApp.terminate(nil) }.buttonStyle(QuietButtonStyle()).keyboardShortcut("q")
         }
+    }
+
+    private func choose() {
+        let picker = NSOpenPanel()
+        picker.canChooseDirectories = true
+        picker.resolvesAliases = false // or a shortcut would be swapped for its original
+        picker.message = Labels.chooseHint
+        picker.prompt = Labels.choose
+        picker.level = .modalPanel // above our own floating panel
+        NSApp.activate()
+        if picker.runModal() == .OK { onChoose(picker.urls) }
     }
 
     private var rows: some View {

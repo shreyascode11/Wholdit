@@ -19,10 +19,10 @@ wholdit/
 │   ├── Package.swift
 │   ├── Sources/WholditKit/
 │   │   ├── Model/                  Target, Blocker, Reason, Remedy, Diagnosis
-│   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner
+│   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner, TreeWalk
 │   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
-│   │   ├── Flow/                   DriveModel and PortModel: the states of each screen
+│   │   ├── Flow/                   DriveModel, PortModel and FileModel: the states of each screen
 │   │   ├── Act/                    ProcessActions, VolumeActions, FileActions
 │   │   └── Copy/                   All user-facing sentences
 │   └── Tests/WholditKitTests/
@@ -65,20 +65,19 @@ public struct Blocker: Sendable, Identifiable {
 
 public enum Reason: Sendable {
     case heldBy(Blocker)
-    case locked(count: Int)
-    case noPermission
+    case locked(itself: ItemKind?, inside: Int)
+    case folderLocked(String)
+    case noPermission(folder: String)     // and a few more, see Model.swift
+    case notAllowed                       // macOS says no, reason unknown
     case readOnlyVolume
     case protectedBySystem
     case missing
 }
 
 public enum Remedy: Sendable {
-    case retry
     case reveal(ProcessIdentity)
     case quit(Blocker)
-    case unlock(URL)
-    case openSettings(SettingsPane)
-    case copyCommand(String)
+    case unlock([FileID])                 // path, device and inode
     case explainOnly
 }
 
@@ -115,7 +114,7 @@ idle → inspecting → diagnosed → fixing → verifying → fixed
 any state → failed(message) → idle
 ```
 
-Use `@MainActor @Observable` models with an enum for state: one for drives, one for ports. Only one is active at a time, and a drop resets the port one. Avoid several booleans that can contradict each other.
+Use `@MainActor @Observable` models with an enum for state: one each for drives, ports and files. Only one is active at a time, and a drop resets the others. Avoid several booleans that can contradict each other.
 
 - A new drop cancels the running inspection.
 - Every result carries the ID of its inspection. Ignore late results from an old one.

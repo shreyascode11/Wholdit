@@ -5,7 +5,7 @@ import WholditKit
 @main struct CLI {
     static func main() async {
         let arguments = CommandLine.arguments.dropFirst()
-        let inspector = OpenFileInspector()
+        let inspector = FileInspector()
         switch (arguments.first, arguments.dropFirst().first, arguments.count) {
         case ("inspect", let path?, 2): show(await inspector.inspect(URL(fileURLWithPath: path)))
         case ("port", let text?, 2):

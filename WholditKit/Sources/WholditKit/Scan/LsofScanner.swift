@@ -6,6 +6,15 @@ public enum ScanStatus: Sendable, Hashable {
     case timedOut
     case cancelled
     case failed(String)
+
+    var completeness: Completeness {
+        switch self {
+        case .finished: .complete
+        case .timedOut: .partial("it took too long")
+        case .cancelled: .partial("it was cancelled")
+        case .failed(let why): .partial(why)
+        }
+    }
 }
 
 public struct ScanResult: Sendable {

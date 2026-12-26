@@ -55,6 +55,7 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 │            (Plunk)               │
 │       What's stuck?              │
 │  Drop a drive, file or app here  │
+│        [ Choose a file… ]        │
 │                                  │
 │  Drives                          │
 │   SANDISK 64            [Eject]  │
@@ -100,7 +101,7 @@ Name the thing, say what it is doing, then offer the fix.
 |---|---|
 | Inspecting | "Looking for what's holding it…" |
 | File open | "Preview has `Notes.pdf` open." |
-| File locked | "This file is locked. Nothing is using it." |
+| File locked | "This file is locked." Never add "nothing is using it", because macOS hides what other users have open |
 | Shell | "A Terminal window is inside `Projects`. Close it, or type `cd ~` there." |
 | Port | "Port 3000 is held by Node, from `jewellery-app`." |
 | Waiting | "Word may be asking you to save. Check its window." |

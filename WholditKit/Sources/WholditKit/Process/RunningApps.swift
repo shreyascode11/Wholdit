@@ -1,6 +1,7 @@
 import Darwin
 // The one AppKit type the engine needs. No views, no UI.
 import class AppKit.NSRunningApplication
+import Foundation
 
 struct AppInfo: Sendable, Hashable {
     let name: String
@@ -11,6 +12,8 @@ struct AppInfo: Sendable, Hashable {
 /// Internal on purpose: the only public way to end a process is `ProcessActions`, which checks first.
 protocol AppControlling: Sendable {
     func app(for pid: pid_t) -> AppInfo?
+    /// Running copies of exactly this app, not of another copy elsewhere.
+    func running(bundlePath: String) -> [pid_t]
     /// `true` means the request was sent, not that the app quit.
     func terminate(_ pid: pid_t) -> Bool
     func forceTerminate(_ pid: pid_t) -> Bool
@@ -22,6 +25,11 @@ struct RunningApps: AppControlling {
     func app(for pid: pid_t) -> AppInfo? {
         guard let app = NSRunningApplication(processIdentifier: pid), app.activationPolicy != .prohibited else { return nil }
         return AppInfo(name: app.localizedName ?? "", bundlePath: app.bundleURL?.path, isRegular: app.activationPolicy == .regular)
+    }
+    func running(bundlePath: String) -> [pid_t] {
+        guard let id = Bundle(path: bundlePath)?.bundleIdentifier else { return [] }
+        let path = ProcessGuard.standardized(bundlePath)
+        return NSRunningApplication.runningApplications(withBundleIdentifier: id).filter { $0.bundleURL.map { ProcessGuard.standardized($0.path) } == path }.map(\.processIdentifier)
     }
     func terminate(_ pid: pid_t) -> Bool { NSRunningApplication(processIdentifier: pid)?.terminate() ?? false }
     func forceTerminate(_ pid: pid_t) -> Bool { NSRunningApplication(processIdentifier: pid)?.forceTerminate() ?? false }

@@ -130,6 +130,25 @@ What the code does now:
 - Not tested with the real thing: Docker, OrbStack and Colima. No container was running, so those tests use made-up processes.
 - Debug builds have no Hardened Runtime flag, because they are ad hoc signed. Check the flag on the release build in Milestone 6.
 
+## Milestone 4 (26 December 2026)
+
+### What the docs had wrong or missed
+
+- **A locked folder protects the files directly in it.** The file itself looks normal. This was missing from `DETECTION.md`.
+- **`access(parent, W_OK)` isn't enough.** With a "deny delete_child" rule on the folder it said yes, but deleting failed. `_RMFILE_OK` said no, correctly.
+- **macOS can be asked directly.** `faccessat` with `_DELETE_OK` agreed with a real `rm` for all nine test items. For `Safari.app` it says yes although the system protects it, so the flags are checked too.
+- **Append-only files** (`chflags uappnd`) can't be deleted either. Wholdit says it can't tell why, because this is rare.
+
+### Other notes
+
+- The check works on a file in the Trash from an ordinary app, without Full Disk Access and without a drop. Opening that file still fails.
+- `~/Documents` and `~/Library` have an "everyone deny delete" rule from macOS.
+- `lchflags` on a symlink leaves the target alone. A locked item inside a locked folder can be unlocked directly.
+- Checking 64,000 items for locks and permissions took 0.3 s. `lsof +D` on the same folder took 1.6 s. All of `~/Documents` hit the 15 second limit and said so.
+- **Chrome runs from a hidden copy of itself**, so by path it looked like a second, unknown program.
+- Locks are real in daily life: one project's `.git` folder on this Mac has 4,003 locked files.
+- Not tested: a big folder dropped from Desktop, Documents or Downloads. macOS may ask for permission there.
+
 ## Hand tests still open
 
 Results go here.

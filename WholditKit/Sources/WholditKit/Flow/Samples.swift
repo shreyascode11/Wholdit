@@ -31,6 +31,38 @@ extension DriveModel {
     }
 }
 
+extension FileModel {
+    public static func samples() -> [(name: String, model: FileModel)] {
+        func blocker(_ name: String, _ kind: Blocker.Kind, _ path: String, _ e: [Evidence], quit: Bool = true, host: HostApp? = nil, bundle: String? = nil) -> Blocker {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path, userID: 501)
+            return Blocker(id: UUID(), displayName: name, kind: kind, processes: [i], evidence: e, quitTarget: quit ? i : nil, host: host, bundlePath: bundle)
+        }
+        func url(_ n: String) -> URL { URL(fileURLWithPath: "/Users/me/Documents/\(n)") }
+        func ids(_ n: Int) -> [FileID] { (0..<n).map { FileID(path: "/x/\($0)", stat()) } }
+        func problem(_ u: URL, _ f: [Finding], _ c: Completeness = .complete, note: String? = nil) -> FileProblem { FileProblem(url: u, findings: f, completeness: c, note: note) }
+        func plain(_ r: Reason) -> Finding { Finding(reason: r, remedy: .explainOnly) }
+        let notes = url("Notes.pdf"), long = url("A very long file name that keeps going नमस्ते दुनिया and does not stop.mp4"), project = url("node_modules")
+        let preview = blocker("Preview", .app, "/System/Applications/Preview.app/Contents/MacOS/Preview", [.openFile(notes.path)], bundle: "/System/Applications/Preview.app")
+        let host = HostApp(name: "Terminal", identity: preview.processes[0])
+        let shell = blocker("zsh", .shell, "/bin/zsh", [.workingFolder(project.path)], quit: false, host: host)
+        let held = Finding(reason: .heldBy(preview), remedy: .quit(preview)), inside = Finding(reason: .heldBy(shell), remedy: .reveal(host.identity))
+        let locked = Finding(reason: .locked(itself: .file, inside: 0), remedy: .unlock(ids(1)))
+        let states: [(String, FileState)] = [
+            ("file-checking", .inspecting(long, checked: nil)), ("file-checking-big", .inspecting(project, checked: 128_400)),
+            ("file-open", .found(problem(notes, [held]))), ("file-locked", .found(problem(notes, [locked]))), ("file-both", .found(problem(long, [locked, held]))),
+            ("file-folder-locked", .found(problem(notes, [Finding(reason: .folderLocked("Projects"), remedy: .unlock(ids(1)))]))),
+            ("file-many-locked", .found(problem(project, [Finding(reason: .locked(itself: .folder, inside: 12), remedy: .unlock(ids(13))), inside], .partial("it took too long")))),
+            ("file-confirm", .confirmingUnlock(problem(project, []), ids(13))),
+            ("file-no-permission", .found(problem(notes, [plain(.noPermission(folder: "shared")), plain(.accessRule(.file)), held]))),
+            ("file-system", .found(problem(url("Safari.app"), [plain(.protectedBySystem)]))), ("file-read-only", .found(problem(notes, [plain(.readOnlyVolume)]))),
+            ("file-missing", .found(problem(notes, [plain(.missing)]))), ("file-unknown", .found(problem(notes, [plain(.notAllowed)]))),
+            ("file-partial", .found(problem(project, [], .partial("it took too long")))), ("file-first-of-many", .found(problem(notes, [locked], note: Sentences.oneAtATime))),
+            ("file-waiting", .waiting(problem(notes, [held]), for: preview, stage: .asked)), ("file-clear", .clear(notes)), ("file-free", .free(long)),
+        ]
+        return states.map { name, state in let m = FileModel(); m.state = state; return (name, m) }
+    }
+}
+
 extension PortModel {
     public static func samples() -> [(name: String, model: PortModel)] {
         func holder(_ name: String, _ kind: Blocker.Kind, _ path: String, _ advice: PortAdvice, project: String? = nil, age: TimeInterval = 7300, bundle: String? = nil) -> PortHolder {

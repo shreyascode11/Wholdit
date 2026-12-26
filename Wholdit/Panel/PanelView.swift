@@ -4,7 +4,10 @@ import WholditKit
 struct PanelView: View {
     let model: DriveModel
     let ports: PortModel
+    let files: FileModel
     let hover: HoverState
+    /// For things picked with the button instead of dropped.
+    var onChoose: ([URL]) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.gap) { card }
@@ -21,6 +24,9 @@ struct PanelView: View {
             .onChange(of: Labels.announcement(model.state)) { _, text in
                 if let text { AccessibilityNotification.Announcement(text).post() }
             }
+            .onChange(of: Labels.announcement(files.state)) { _, text in
+                if let text { AccessibilityNotification.Announcement(text).post() }
+            }
             .onChange(of: Labels.announcement(ports.state) ?? ports.typedError) { _, text in
                 if let text { AccessibilityNotification.Announcement(text).post() }
             }
@@ -29,7 +35,9 @@ struct PanelView: View {
     @ViewBuilder private var card: some View {
         switch model.state {
         case .idle:
-            if ports.state.isIdle { RestingCard(model: model, ports: ports, isOver: hover.isOver) } else { PortCard(ports: ports) }
+            if !files.state.isIdle { FileCard(files: files) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
+                RestingCard(model: model, ports: ports, isOver: hover.isOver, onChoose: onChoose)
+            }
         case .confirming(let volume, let others):
             Message(symbol: "externaldrive.fill", title: "\(Labels.ejectName(volume.name))?", text: Labels.confirm(volume, others))
             Actions { Button(Labels.cancel) { model.reset() }.keyboardShortcut(.cancelAction) } main: { Button(Labels.ejectAll) { model.eject(volume) } }
@@ -74,6 +82,19 @@ struct Message: View {
     }
 }
 
+/// Secondary buttons side by side, or below each other when a long name needs the room.
+struct RowButtons<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Theme.tight * 2) { content }
+            VStack(alignment: .leading, spacing: Theme.tight * 2) { content }
+        }
+        .buttonStyle(PanelButtonStyle())
+    }
+}
+
 /// One main button per card, as wide as the card so its text is never cut short. The Return key presses it.
 struct Actions<Side: View, Main: View>: View {
     @ViewBuilder let side: Side
@@ -82,7 +103,7 @@ struct Actions<Side: View, Main: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.tight * 2) {
             main.buttonStyle(PanelButtonStyle(isMain: true, fills: true)).keyboardShortcut(.defaultAction)
-            HStack(spacing: Theme.tight * 2) { side.buttonStyle(PanelButtonStyle()) }
+            RowButtons { side }
         }
         .padding(.top, Theme.tight)
     }

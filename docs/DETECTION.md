@@ -86,15 +86,18 @@ Only claim what we know. An open file does not prove that a video is *playing*, 
 
 A file can have several problems. Run every check and list all the results.
 
+**macOS decides, our checks explain.** `faccessat(path, _DELETE_OK, AT_SYMLINK_NOFOLLOW)` answers "may I delete this?" without changing anything. Give a permission or access rule as the reason only when that says no. When it says no and no check explains it, say "I can't tell why". The one exception is macOS's own protection: for `Safari.app` the answer is wrongly yes, so the protection flags count by themselves.
+
 | Check | How | Fix |
 |---|---|---|
 | Doesn't exist | `lstat` | Explain |
 | Read-only drive | `volumeIsReadOnlyKey` | Explain |
-| Locked | `isUserImmutableKey` | **Unlock** |
-| System-locked or protected | `isSystemImmutableKey`, `SF_RESTRICTED` in `st_flags` | Explain; no button |
-| Parent folder not writable | `access(parent, W_OK)` | Explain |
+| Locked | `UF_IMMUTABLE` in `st_flags` | **Unlock** |
+| The folder around it is locked | `UF_IMMUTABLE` on the parent | **Unlock** that folder, by name |
+| System-locked or protected | `SF_IMMUTABLE`, `SF_APPEND`, `SF_NOUNLINK`, `SF_RESTRICTED`, `UF_DATAVAULT` | Explain; no button |
+| Parent folder doesn't allow it | `access(parent, _RMFILE_OK)`, which also sees access rules | Explain |
 | Sticky folder, different owner | `S_ISVTX` on parent, plus owner check | Explain |
-| Access rule blocks deletion | ACL has a deny-delete entry | Explain |
+| Access rule blocks deletion | The first ACL entry about deleting that applies to this user is a deny | Explain |
 | Open in an app | lsof | Quit the app |
 
 Notes:
@@ -102,8 +105,10 @@ Notes:
 - Unix allows an open file to be deleted, so "open" is not always the real reason. List locks and permissions **before** open apps.
 - Use `lstat`, and never follow a symlink when unlocking. Otherwise we could unlock a different file.
 - For a locked folder, check the folder itself. Search inside for locked items with a limit and a Cancel button, and show the count before unlocking more than one.
-- Unlock by setting `isUserImmutable = false`. Read it back to confirm.
-- For an app bundle, look for a running app with that bundle URL before scanning with lsof.
+- Unlock with `lchflags`, which never follows a symlink, and keep all other flags. Read it back to confirm.
+- For an app bundle, also look for a running app with that bundle URL. Then say only "Chrome is running", not which of its own files it has open.
+- For an app bundle, leave out parts of macOS that have its files open. Notification Center reads texts from Chrome, and that never stops Chrome from being deleted.
+- For a shortcut (symlink), don't run lsof. It would report who has the original open.
 - The Trash is privacy-protected. Dropping a file from the Trash gives access to that file (seen on macOS 27.2.1). Never require Full Disk Access in v1.
 
 ## Case 3: ports
@@ -135,7 +140,7 @@ Raw names such as `Google Chrome Helper (Renderer)` mean nothing to most people.
 0. If the executable is a shell or a developer tool (`zsh`, `node`, `python`, `java`…), name it as that and **stop**. Its parent app is only its host. Otherwise a server started in an editor's terminal would offer to quit the editor.
 1. `NSRunningApplication(processIdentifier:)` has a normal bundle → use its name and icon.
 2. Walk up the parents to find the app's main process. Accept a parent only if this process lives inside that app's bundle. Any other parent is just where it was started. Stop at PID 1.
-3. The executable path contains `.app` → use the **outermost** `.app`.
+3. The executable path contains `.app` → use the **outermost** `.app`. If it contains none, use the bundle that macOS gives for that PID. Chrome runs from a hidden copy in `/private/var/folders`.
 4. The process is in the known-names table (`mds` → Spotlight, `backupd` → Time Machine).
 5. Fall back to the command name.
 

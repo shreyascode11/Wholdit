@@ -4,7 +4,8 @@ import Foundation
 struct BlockerBuilder: Sendable {
     let resolver: ProcessResolver
 
-    func blockers(from rows: [OpenFileProcess], port: UInt16? = nil) -> [Blocker] {
+    /// `app` is the app being asked about, if it is one. Its own files say nothing more than that it is running.
+    func blockers(from rows: [OpenFileProcess], port: UInt16? = nil, app: String? = nil) -> [Blocker] {
         var order: [String] = []
         var groups: [String: [(ResolvedProcess, OpenFileProcess)]] = [:]
         for row in rows {
@@ -21,6 +22,7 @@ struct BlockerBuilder: Sendable {
                     evidence.append(item)
                 }
             }
+            if let app, key == ProcessGuard.standardized(app) { evidence = [.isRunning] }
             return Blocker(id: UUID(), displayName: first.displayName.isEmpty ? group[0].1.command : first.displayName, kind: first.kind,
                            processes: group.map(\.0.identity), evidence: evidence,
                            quitTarget: group.lazy.compactMap(\.0.quitTarget).first, host: first.host, bundlePath: first.bundlePath)

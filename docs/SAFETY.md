@@ -53,7 +53,8 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 - Wholdit never deletes, moves or renames a user's file.
 - Unlock changes only the user lock flag. No `chmod`, `chown` or ACL edits.
 - Never follow symlinks when changing a flag.
-- Unlocking more than one item needs a confirmation with the count.
+- Unlocking more than one item needs a confirmation with the count. `FileActions` refuses without it.
+- Check that the same item (device and inode) is still at that path before unlocking.
 
 ## Honest wording
 
@@ -78,5 +79,5 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 - [x] A changed start time, path or user blocks the signal
 - [x] Force without an earlier polite attempt is refused
 - [x] Force before 10 seconds is refused
-- [ ] Unlocking a symlink never changes its target
+- [x] Unlocking a symlink never changes its target
 - [x] A failed eject can never lead to the "safe" state
