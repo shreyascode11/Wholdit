@@ -31,18 +31,21 @@ xcodegen generate --quiet
 xcodebuild -quiet -project Wholdit.xcodeproj -scheme Wholdit -configuration Release -destination 'generic/platform=macOS' \
   -derivedDataPath build/release-work build
 ditto build/release-work/Build/Products/Release/Wholdit.app "$APP"
-if [ "$IDENTITY" != "-" ]; then codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"; fi
+BIN=$APP/Contents/MacOS/Wholdit
+strip -S -x "$BIN" 2>/dev/null # leaves out where the source was on this Mac. Has to come before signing
+if [ "$IDENTITY" = "-" ]; then codesign --force --options runtime --sign - "$APP" 2>/dev/null
+else codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"; fi
 # The same certificate every time, so that a permission stays valid when people update.
 if [ "$1" = "--free" ]; then scripts/sign-local.sh "$APP"; fi
 
 echo "Checking…"
-BIN=$APP/Contents/MacOS/Wholdit
 for arch in arm64 x86_64; do lipo -archs "$BIN" | grep -qw $arch || fail "Doesn't run on $arch"; done
 codesign --verify --deep --strict "$APP" || fail "The signature is broken"
 codesign -dv "$APP" 2>&1 | grep -q 'flags=.*runtime' || fail "Hardened Runtime is off"
 if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q 'get-task-allow'; then fail "Has the get-task-allow entitlement"; fi
-if strings -a "$BIN" | grep -q -- '--snapshots'; then fail "Contains debug code"; fi
-if strings -a "$BIN" | grep -q "^$HOME"; then fail "Contains a private path"; fi
+# Every byte, because `strings` skips the part with the symbols.
+if grep -qa -- '--snapshots' "$BIN"; then fail "Contains debug code"; fi
+if grep -rqaF "$HOME" "$APP"; then fail "Contains a private path"; fi
 if otool -L "$BIN" | grep -qE 'Network\.framework|CFNetwork|WebKit'; then fail "Links a networking framework"; fi
 [ -f "$APP/Contents/Resources/LICENSE" ] || fail "The license is missing"
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")
