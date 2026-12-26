@@ -131,8 +131,8 @@ final class SlowSoundLog: SoundLogReading {
     }
     @Test func ownAndOldSoundsAreLeftOut() { #expect(look([heard(10, 900, 700)], [LoggedSound(date: ago(20), pid: 999, name: "Wholdit"), LoggedSound(date: ago(700), pid: 10, name: "Player")]).makers.isEmpty) }
     @Test func anEmptyListSaysHowSureItIs() {
-        #expect(Labels.soundRemark(look()) == "No sound in the last 10 minutes."); #expect(Labels.soundRemark(look(since: 60)) == "No sound since Wholdit opened.")
-        #expect(Labels.soundRemark(look([], nil, since: nil)) == Labels.soundFailed); #expect(Labels.soundRemark(look([heard(10, 9, 8)])) == nil)
+        #expect(look().coversEverything); #expect(!look(since: 60).coversEverything)
+        #expect(!look([], nil, since: nil).isReliable); #expect(look([heard(10, 9, 8)]).isReliable)
     }
 
     /// A log that didn't answer once says nothing about what it said before.

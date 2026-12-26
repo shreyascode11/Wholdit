@@ -8,8 +8,6 @@ import ServiceManagement
 
     var playsPop: Bool { didSet { store.set(playsPop, forKey: "playsPop"); if playsPop { pop() } } }
     var hasSeenWelcome: Bool { didSet { store.set(hasSeenWelcome, forKey: "hasSeenWelcome") } }
-    /// Whether the ports are unfolded on the start screen.
-    var showsPorts: Bool { didSet { store.set(showsPorts, forKey: "showsPorts") } }
     /// The size the user gave the window. Without a height it is as tall as what it shows.
     var width: CGFloat { didSet { store.set(Double(width), forKey: "width") } }
     var startHeight: CGFloat? { didSet { save(startHeight, "startHeight") } }
@@ -24,7 +22,6 @@ import ServiceManagement
         self.store = store
         playsPop = store.bool(forKey: "playsPop") // off until someone turns it on
         hasSeenWelcome = store.bool(forKey: "hasSeenWelcome")
-        showsPorts = store.bool(forKey: "showsPorts")
         let height = { (key: String) -> CGFloat? in (store.object(forKey: key) as? Double).map { max(Theme.lowestHeight, CGFloat($0)) } }
         width = (store.object(forKey: "width") as? Double).map { min(max($0, Theme.widths.lowerBound), Theme.widths.upperBound) } ?? Theme.width
         startHeight = height("startHeight")

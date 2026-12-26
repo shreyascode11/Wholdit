@@ -1,0 +1,82 @@
+import SwiftUI
+import WholditKit
+
+extension PanelView {
+    var startCard: CardInfo {
+        CardInfo(id: "start", scene: SceneSpec(), headline: Labels.whatsStuck, line: panel.isOver ? Labels.dropNow : Labels.dropHint, link: panel.isOver ? nil : CardAction(Labels.chooseLink, choose),
+                 list: hasRows ? AnyView(GroupSurface { startRows }) : nil,
+                 menu: [CardAction(Labels.chooseFile, choose), CardAction(Labels.checkTrash) { files.checkTrash() }, CardAction(Labels.checkPort) { panel.showsPorts = true }])
+    }
+
+    private func choose() {
+        let picker = NSOpenPanel()
+        picker.canChooseDirectories = true
+        picker.resolvesAliases = false // or a shortcut would be swapped for its original
+        picker.message = Labels.chooseHint
+        picker.prompt = Labels.choose
+        picker.level = .modalPanel // above our own floating panel
+        NSApp.activate()
+        if picker.runModal() == .OK { onChoose(picker.urls) }
+    }
+
+    // MARK: What is happening now
+
+    private var isLooking: Bool { sleep.report == nil || sounds.report == nil }
+    private var awake: [SleepHolder] { sleep.report?.mine ?? [] }
+    /// Playing now first. Older ones are only interesting for a moment.
+    private var heard: [SoundMaker] { Array((sounds.report?.makers ?? []).prefix(3)) }
+    private var portsInUse: PortList? { ports.list.flatMap { $0.isReliable && $0.mine.isEmpty ? nil : $0 } }
+    private var hasRows: Bool {
+        !model.drives.isEmpty || !focus.jumps.isEmpty || !awake.isEmpty || !heard.isEmpty || portsInUse != nil || isLooking
+            || sleep.report.map { !$0.isReliable || Labels.sleepNote($0) != nil } == true || sounds.report?.isReliable == false
+    }
+
+    /// Only drives have a button. Everything else opens a card, and nothing is closed from here.
+    @ViewBuilder private var startRows: some View {
+        ForEach(model.drives) { drive in
+            GroupRow(name: Sentences.clean(drive.name), detail: model.companions[drive.id].flatMap { $0.isEmpty ? nil : Labels.alsoEjects($0) }) {
+                Image(nsImage: SceneIcons.volume(drive.url)).resizable().frame(width: Theme.rowIcon, height: Theme.rowIcon)
+            } trailing: {
+                Button(Labels.eject) { model.eject(drive) }.buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.ejectName(drive.name))
+            }
+        }
+        ForEach(focus.jumps) { jump in
+            RowButton(name: Sentences.clean(jump.blocker.displayName), detail: Labels.focusRowDetail(jump)) { BlockerIcon(blocker: jump.blocker, size: Theme.rowIcon) } run: { focus.open(jump) }
+        }
+        ForEach(awake) { holder in
+            RowButton(name: Sentences.clean(holder.blocker.displayName), detail: Labels.sleepRowDetail(holder)) { BlockerIcon(blocker: holder.blocker, size: Theme.rowIcon) } run: { sleep.open(holder) }
+        }
+        if let report = sleep.report {
+            if !report.isReliable { failed(Labels.sleepFailed) { sleep.refresh() } } else if let note = Labels.sleepNote(report) { GroupNote(note) }
+        }
+        ForEach(heard) { maker in
+            if let run = open(maker) {
+                RowButton(name: Labels.soundName(maker), detail: Labels.soundDetail(maker), hint: Labels.soundHint(maker)) { icon(maker) } run: { run() }
+            } else { GroupRow(name: Labels.soundName(maker), detail: Labels.soundDetail(maker)) { icon(maker) } trailing: { EmptyView() } }
+        }
+        if sounds.report?.isReliable == false { failed(Labels.soundFailed) { sounds.refresh() } }
+        if let list = portsInUse {
+            RowButton(name: Labels.ports, detail: Labels.portsSummary(list)) { SymbolIcon("network") } run: { panel.showsPorts = true }
+        }
+        if isLooking { GroupNote(Labels.lookingForSleep) }
+    }
+
+    /// "Couldn't check" must never look like "nothing". A click checks again.
+    private func failed(_ text: String, again: @escaping () -> Void) -> some View {
+        RowButton(name: text, detail: Labels.clickToCheck, nameLines: 2, trailing: "arrow.clockwise") { SymbolIcon("questionmark.circle.fill") } run: { again() }
+    }
+    private func open(_ maker: SoundMaker) -> (() -> Void)? {
+        if maker.browser != nil { return { sounds.open(maker) } }
+        if maker.notificationApp != nil { return { sounds.openNotificationSettings(maker) } }
+        return maker.showTarget != nil ? { sounds.show(maker) } : nil
+    }
+    @ViewBuilder private func icon(_ maker: SoundMaker) -> some View {
+        if let blocker = maker.blocker { BlockerIcon(blocker: blocker, size: Theme.rowIcon) } else { SymbolIcon(maker.kind == .notification ? "bell.fill" : "speaker.wave.2.fill") }
+    }
+}
+
+private struct SymbolIcon: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+    var body: some View { Image(systemName: name).font(.system(size: 17)).foregroundStyle(Theme.quiet).frame(width: Theme.rowIcon, height: Theme.rowIcon) }
+}

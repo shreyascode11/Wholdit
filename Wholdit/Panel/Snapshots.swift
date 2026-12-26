@@ -21,19 +21,16 @@ import WholditKit
 
     private static func screens() -> [(name: String, view: AnyView)] {
         let ports = PortModel.samples(), drives = DriveModel.samples(), noFile = FileModel(), sleeps = SleepModel.samples(), awake = sleeps[0].model, sounds = SoundModel.samples(), heard = sounds[0].model, calm = FocusModel(), seen = preferences(seen: true), inSettings = PanelState()
-        let unfolded = preferences(seen: true)
-        unfolded.showsPorts = true
-        seen.showsPorts = false
+        let onPorts = PanelState()
+        onPorts.showsPorts = true
         SceneView.standsStill = true
         inSettings.showsSettings = true
         var all = drives.map { ($0.name, AnyView(PanelView(model: $0.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen))) }
-        all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: unfolded))) }
+        all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: onPorts, preferences: seen))) }
         all += FileModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: $0.model, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen))) }
         all += sleeps.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: $0.model, sounds: heard, focus: calm, panel: PanelState(), preferences: seen))) }
         all += sounds.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: $0.model, focus: calm, panel: PanelState(), preferences: seen))) }
         all += FocusModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: $0.model, panel: PanelState(), preferences: seen))) }
-        let system = VStack(alignment: .leading, spacing: Theme.gap) { PortsSection(ports: ports[0].model, showsSystem: true, typed: "5432") }
-        all.append(("ports-system", AnyView(system.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))
         func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: panel, preferences: p)) }
         all.append(("welcome", plain(PanelState(), preferences(seen: false))))
         all.append(("settings", plain(inSettings, seen)))
@@ -50,9 +47,8 @@ import WholditKit
         let unfoldedDetails = PanelState()
         unfoldedDetails.showsDetails = true
         all.append(("details", AnyView(PanelView(model: drives.first { $0.name == "blocked" }!.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: unfoldedDetails, preferences: seen))))
-        let small = PanelState(), many = SleepModel.samples().first { $0.name == "sleep-many" }!.model, lots = PortModel.samples().first { $0.name == "ports-long" }!.model
-        small.fit(screenHeight: 800) // a 13-inch MacBook Air with larger text
-        all.append(("small-screen", AnyView(PanelView(model: drives[0].model, ports: lots, files: noFile, sleep: many, sounds: heard, focus: calm, panel: small, preferences: unfolded))))
+        let nothing = SleepModel.samples().first { $0.name == "sleep-none" }!.model, quiet = SoundModel.samples().first { $0.name == "sound-none" }!.model, noPorts = PortModel.samples().first { $0.name == "ports-empty" }!.model
+        all.append(("idle-nothing", AnyView(PanelView(model: drives.first { $0.name == "idle-empty" }!.model, ports: noPorts, files: noFile, sleep: nothing, sounds: quiet, focus: calm, panel: PanelState(), preferences: seen))))
         let over = PanelState()
         over.isOver = true
         for sample in drives {

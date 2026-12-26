@@ -21,7 +21,7 @@ struct PanelView: View {
     private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle }
     private var showsWelcome: Bool { !preferences.hasSeenWelcome && nothingIsOpen }
     /// It has a height of its own, and nobody misses it when a drag that opened it ends somewhere else.
-    var isStartScreen: Bool { !panel.showsSettings && !showsWelcome && nothingIsOpen }
+    var isStartScreen: Bool { !panel.showsSettings && !showsWelcome && nothingIsOpen && !panel.showsPorts }
 
     /// What is on screen now. A drive wins, because it is what the user wants to unplug.
     private var card: CardInfo {
@@ -32,7 +32,8 @@ struct PanelView: View {
         if !sleep.state.isIdle { return sleepCard }
         if !sounds.state.isIdle { return soundCard }
         if !focus.state.isIdle { return focusCard }
-        return ports.state.isIdle ? startCard : portCard
+        if !ports.state.isIdle { return portCard }
+        return panel.showsPorts ? portsPage : startCard
     }
 
     var body: some View {
@@ -52,8 +53,8 @@ struct PanelView: View {
         }
         .overlay {
             if panel.isOver {
-                RoundedRectangle(cornerRadius: Theme.panelCorner - Theme.tight).strokeBorder(Theme.accent, lineWidth: 2)
-                    .background(Theme.accent.opacity(0.1), in: .rect(cornerRadius: Theme.panelCorner - Theme.tight))
+                RoundedRectangle(cornerRadius: Theme.panelCorner - Theme.tight).fill(Theme.accent.opacity(0.1))
+                    .overlay { RoundedRectangle(cornerRadius: Theme.panelCorner - Theme.tight).strokeBorder(Theme.accent, lineWidth: 2) }
                     .padding(Theme.tight).allowsHitTesting(false)
             }
         }

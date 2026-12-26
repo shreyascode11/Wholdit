@@ -1,24 +1,6 @@
 import SwiftUI
 import WholditKit
 
-/// Part of the start screen: which app came to the front by itself. Only there when one did. Nothing is closed from the list.
-struct FocusSection: View {
-    let focus: FocusModel
-    let rowsShown: Double
-
-    var body: some View {
-        SectionGroup(title: Labels.whoJumped) {
-            GroupRows(items: focus.jumps, shown: rowsShown) { jump in
-                GroupRow(name: Sentences.clean(jump.blocker.displayName), detail: Labels.focusRowDetail(jump)) {
-                    BlockerIcon(blocker: jump.blocker, size: 24)
-                } trailing: {
-                    Button(Labels.focusRowButton(jump)) { focus.open(jump) }.buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.focusRowSpoken(jump))
-                }
-            }
-        }
-    }
-}
-
 extension PanelView {
     /// Everything the panel shows about one app that jumped to the front.
     var focusCard: CardInfo {

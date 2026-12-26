@@ -61,12 +61,12 @@ final class FakePower: PowerReading {
         #expect(r.mine.map(\.blocker.displayName) == ["Editor", "caffeinate"]); #expect(r.system.map(\.blocker.displayName) == ["Bluetooth"])
         #expect(r.mine[0].keepsScreenOn); #expect(!r.mine[1].keepsScreenOn)
         #expect(r.mine[0].age == TimeInterval(432_000)); #expect(r.mine[0].blocker.quitTarget?.pid == 38463); #expect(r.system[0].blocker.quitTarget == nil)
-        #expect(Labels.sleepRowDetail(r.mine[0]) == "For 5 days, screen too")
+        #expect(Labels.sleepRowDetail(r.mine[0]) == "Keeping your Mac and screen awake for 5 days")
     }
     @Test func noAnswerIsNotNobody() async {
         let failed = await inspector(FakePower([nil])).look(), empty = await inspector(FakePower([[]])).look(), never = await inspector(FakePower([[]], never: true)).look()
         #expect(!failed.isReliable); #expect(empty.isReliable)
-        #expect(Labels.sleepRemark(failed) == Labels.sleepFailed); #expect(Labels.sleepRemark(empty) == Labels.nobodyKeepsAwake); #expect(Labels.sleepRemark(never) == Labels.neverSleeps)
+        #expect(Labels.sleepNote(empty) == nil); #expect(Labels.sleepNote(never) == Labels.neverSleeps); #expect(!failed.isReliable, "the start screen has a row for that")
         #expect(!failed.canSleep); #expect(empty.canSleep); #expect(!never.canSleep)
     }
 

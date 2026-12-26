@@ -39,7 +39,7 @@ extension PanelView {
     private func list(_ tabs: [PlayingTab]) -> some View {
         GroupSurface {
             LongList(count: tabs.count) {
-                GroupRows(items: tabs, shown: .infinity) { tab in
+                ForEach(tabs) { tab in
                     GroupRow(name: Labels.tabTitle(tab), nameLines: 2) { EmptyView() } trailing: {
                         HStack(spacing: Theme.tight * 2) {
                             if tab.canMute { Button(Labels.mute) { sounds.stop(tab, by: .mute) }.accessibilityLabel(Labels.tabButtonSpoken(Labels.mute, tab)) }

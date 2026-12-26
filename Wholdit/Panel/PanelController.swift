@@ -173,7 +173,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     func close() { panel.close() }
     /// A drop always wins over whatever was being looked at.
     func drop(_ urls: [URL], asksFirst: Bool = false) {
-        state.showsSettings = false
+        (state.showsSettings, state.showsPorts) = (false, false)
         preferences.hasSeenWelcome = true
         if !ports.state.isIdle { ports.reset() }
         if !files.state.isIdle { files.reset() }
@@ -188,7 +188,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
 
     /// For news nobody asked for: the window appears, but typing keeps going where it went before.
     func showNotice(under icon: NSRect?) {
-        state.showsSettings = false
+        (state.showsSettings, state.showsPorts) = (false, false)
         open(under: icon, takesFocus: false)
     }
 
@@ -213,6 +213,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if case .stopped = sounds.state { sounds.reset() }
         if focus.state.isClosed { focus.reset() }
         if case .free = ports.state { ports.reset() }
+        if ports.state.isIdle { state.showsPorts = false }
     }
 
     /// Under the menu bar icon, or near the top right when the icon is hidden.
@@ -231,7 +232,6 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         sleep.refresh()
         preferences.refreshLoginItem()
         let screen = (icon.flatMap { i in NSScreen.screens.first { $0.frame.intersects(i) } } ?? NSScreen.main)?.visibleFrame ?? .zero
-        state.fit(screenHeight: screen.height)
         if takesFocus { state.greet() }
         panel.layoutIfNeeded()
         fit(on: screen)

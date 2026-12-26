@@ -1,32 +1,6 @@
 import SwiftUI
 import WholditKit
 
-/// Part of the start screen: who keeps this Mac awake.
-struct SleepSection: View {
-    let sleep: SleepModel
-    let rowsShown: Double
-
-    var body: some View {
-        SectionGroup(title: Labels.keepsAwake) {
-            if let report = sleep.report {
-                GroupRows(items: report.mine, shown: rowsShown) { holder in
-                    GroupRow(name: Sentences.clean(holder.blocker.displayName), detail: Labels.sleepRowDetail(holder)) {
-                        BlockerIcon(blocker: holder.blocker, size: 24)
-                    } trailing: {
-                        // Opens the card. Nothing is closed from the list.
-                        Button(Labels.sleepRowButton(holder)) { sleep.open(holder) }
-                            .buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.sleepRowSpoken(holder))
-                    }
-                }
-                if let remark = Labels.sleepRemark(report) { GroupNote(remark) }
-                if !report.isReliable { Button(Labels.checkAgain) { sleep.refresh() }.buttonStyle(PanelButtonStyle()).padding(.bottom, Theme.tight * 2) }
-            } else {
-                GroupNote(Labels.lookingForSleep)
-            }
-        }
-    }
-}
-
 extension PanelView {
     /// Everything the panel shows about one app that keeps the Mac awake.
     var sleepCard: CardInfo {

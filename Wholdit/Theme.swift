@@ -59,7 +59,8 @@ enum Theme {
     static let groupCorner: CGFloat = 10
     static let panelCorner: CGFloat = 16
     static let icon: CGFloat = 32
-    static let row: CGFloat = 40
+    static let row: CGFloat = 48
+    static let rowIcon: CGFloat = 28
     static let plunk: CGFloat = 79
     static let topBar: CGFloat = 28
     /// Where our own buttons start beside the close button.
@@ -92,6 +93,44 @@ struct QuietButtonStyle: ButtonStyle {
                 .foregroundStyle(isHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.quiet))
                 .frame(minWidth: 24, minHeight: 24)
                 .overlay { RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.accent, lineWidth: 2).padding(.horizontal, -Theme.tight).opacity(isFocused ? 1 : 0) }
+                .opacity(configuration.isPressed ? 0.75 : 1)
+                .contentShape(.rect)
+                .onHover { isHovered = $0 }
+        }
+    }
+}
+
+/// A few words in a sentence that can be clicked.
+struct LinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { Face(configuration: configuration) }
+
+    private struct Face: View {
+        let configuration: Configuration
+        @ViewState private var isHovered = false
+        @Environment(\.isFocused) private var isFocused
+
+        var body: some View {
+            configuration.label.font(Theme.bodyStrong).foregroundStyle(Theme.accent).underline(isHovered).opacity(configuration.isPressed ? 0.75 : 1)
+                .overlay { RoundedRectangle(cornerRadius: Theme.tight).strokeBorder(Theme.accent, lineWidth: 2).padding(-3).opacity(isFocused ? 1 : 0) }
+                .contentShape(.rect.inset(by: -6))
+                .onHover { isHovered = $0 }
+        }
+    }
+}
+
+/// A whole row in a group.
+struct RowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { Face(configuration: configuration) }
+
+    private struct Face: View {
+        let configuration: Configuration
+        @ViewState private var isHovered = false
+        @Environment(\.isFocused) private var isFocused
+
+        var body: some View {
+            configuration.label
+                .background { Rectangle().fill(isHovered || configuration.isPressed ? Theme.subtle : .clear).padding(.horizontal, -Theme.gap) }
+                .overlay { RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.accent, lineWidth: 2).padding(.horizontal, -Theme.tight * 2).padding(.vertical, 3).opacity(isFocused ? 1 : 0) }
                 .opacity(configuration.isPressed ? 0.75 : 1)
                 .contentShape(.rect)
                 .onHover { isHovered = $0 }

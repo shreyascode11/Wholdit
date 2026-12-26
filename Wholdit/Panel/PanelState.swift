@@ -9,6 +9,8 @@ import WholditKit
     /// The window is open. Plunk rests while it isn't.
     var isShown = true
     var showsSettings = false
+    /// The full list of ports, instead of the start screen.
+    var showsPorts = false
     /// Whether the numbers and paths are unfolded under the card.
     var showsDetails = false
     /// The practice file could not be made.
@@ -37,7 +39,7 @@ import WholditKit
     @ObservationIgnored var shortCardHeight: CGFloat?
     /// A list that scrolls on a card: how tall it is in full, and how tall it is drawn.
     @ObservationIgnored private(set) var list: (full: CGFloat, drawn: CGFloat)?
-    static let listHeight: CGFloat = 300
+    static let listHeight: CGFloat = 312 // with half a row at the bottom, which says that there is more
     /// What a taller window adds to that list.
     var listRoom: CGFloat = 0
     /// Everything on the card, with a long list at its normal height.
@@ -71,7 +73,6 @@ import WholditKit
     @ObservationIgnored private var staysUntil: TimeInterval = 0
     func stayInFront() { staysUntil = ProcessInfo.processInfo.systemUptime + 3 }
     var staysInFront: Bool { ProcessInfo.processInfo.systemUptime < staysUntil }
-    private var screenHeight: CGFloat = 1000
 
     func greet() { greets = true; opened += 1 }
     func takeGreeting() -> Bool { defer { greets = false }; return greets }
@@ -84,16 +85,5 @@ import WholditKit
             new = CGSize(width: (x / far * reach * 8).rounded() / 2, height: (y / far * reach * 5).rounded() / 2)
         }
         if new != gaze { gaze = new }
-    }
-
-    func fit(screenHeight: CGFloat) { self.screenHeight = screenHeight }
-    /// How many rows a long list shows before it scrolls, so that the last buttons stay on small displays.
-    /// The half row hints that there is more. Everything but the drives and ports needs up to 694 points, and 834 with the ports unfolded.
-    /// Apps that jumped to the front add up to 124.
-    /// In a window with a height of its own, lists are whole and the window scrolls.
-    func rowsShown(portsOpen: Bool, jumps: Int = 0) -> Double {
-        if startHeight != nil { return .infinity }
-        let rows = (screenHeight - (portsOpen ? 834 : 694) - (jumps == 0 ? 0 : 44 + Theme.row * CGFloat(min(jumps, 2)))) / Theme.row / (portsOpen ? 2 : 1)
-        return min(4.5, max(1.5, (rows - 0.5).rounded(.down) + 0.5))
     }
 }

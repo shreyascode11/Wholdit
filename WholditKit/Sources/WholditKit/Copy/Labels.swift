@@ -3,18 +3,15 @@ import Foundation
 /// Headlines, buttons and hints.
 public enum Labels {
     public static let whatsStuck = "What's stuck?"
-    public static let dropHint = "Drop a drive, file or folder here"
-    public static let drives = "Drives"
-    public static let noDrives = "No drives connected."
+    public static let dropHint = "Drop a drive, file or folder, or"
+    public static let chooseLink = "choose…"
     public static let eject = "Eject"
     public static let tryAgain = "Try again"
     public static let back = "Back"
     public static let cancel = "Cancel"
     public static let done = "Done"
-    public static let details = "Details"
     public static let showDetails = "Show Details", hideDetails = "Hide Details"
     public static let more = "More"
-    public static let shown = "Shown", hidden = "Hidden"
     public static let quitWholdit = "Quit Wholdit"
     public static let closeWindow = "Close"
     public static let openPanel = "Wholdit. Drop something that is stuck here."
@@ -32,7 +29,6 @@ public enum Labels {
     /// Also in project.yml, for Finder's menu.
     public static let service = "Check with Wholdit"
     public static func ejecting(_ v: Volume) -> String { "Ejecting \(Sentences.clean(v.name))…" }
-    public static func scrollHint(_ count: Int) -> String { "Scroll to see all \(count)." }
     public static let looking = "If something is holding it, I'll find out what."
 
     public static func headline(_ p: DriveProblem) -> String {
@@ -122,13 +118,8 @@ public enum Labels {
 
     // MARK: Sound
 
-    public static let whoMadeSound = "Who made that sound?"
-    public static let soundFailed = "I couldn't check this."
-    public static func soundRemark(_ r: SoundReport) -> String? {
-        if !r.isReliable { return soundFailed }
-        if !r.makers.isEmpty { return nil }
-        return r.coversEverything ? "No sound in the last 10 minutes." : "No sound since Wholdit opened."
-    }
+    public static let soundFailed = "Couldn't check for sounds"
+    public static let clickToCheck = "Click to check again"
     public static func soundName(_ m: SoundMaker) -> String {
         if let b = m.blocker { return Sentences.clean(b.displayName) }
         return switch m.kind { case .notification: "A notification"; case .short: "A short sound"; case .player: "Something that has closed" }
@@ -146,11 +137,11 @@ public enum Labels {
         }
     }
     public static let showIt = "Show"
-    public static let notificationSettings = "Settings…"
-    public static func soundButtonSpoken(_ m: SoundMaker) -> String { m.notificationApp == nil ? "Show \(Sentences.clean(m.blocker?.host?.name ?? soundName(m)))" : "Notification settings for \(soundName(m))" }
-
-    public static let stopSound = "Stop…"
-    public static func stopSoundSpoken(_ m: SoundMaker) -> String { "\(soundName(m)). \(soundDetail(m)). Stop…" }
+    /// What a click on its row does.
+    public static func soundHint(_ m: SoundMaker) -> String {
+        if m.browser != nil { return "See which tab it is" }
+        return m.notificationApp == nil ? "Show \(Sentences.clean(m.blocker?.host?.name ?? soundName(m)))" : "Open the notification settings for \(soundName(m))"
+    }
 
     // MARK: Sound from a browser tab
 
@@ -208,14 +199,11 @@ public enum Labels {
 
     // MARK: Coming to the front
 
-    public static let whoJumped = "What jumped to the front?"
     private static func times(_ n: Int) -> String { n == 2 ? "twice" : "\(n) times" }
-    private static func ago(_ j: FocusJump) -> String { j.age < 60 ? "just now" : "\(Sentences.duration(j.age)) ago" }
     public static func focusRowDetail(_ j: FocusJump) -> String {
-        j.count == 1 ? "\(j.whileTyping ? "While you were typing" : "By itself"), \(ago(j))" : "\(times(j.count).prefix(1).uppercased() + times(j.count).dropFirst()), \(j.age < 60 ? "" : "last ")\(ago(j))"
+        let ago = j.age < 60 ? "just now" : "\(Sentences.duration(j.age)) ago"
+        return "Jumped to the front " + (j.count > 1 ? "\(times(j.count)), \(j.age < 60 ? "" : "last ")" : j.whileTyping ? "while you were typing, " : "") + ago
     }
-    public static func focusRowButton(_ j: FocusJump) -> String { j.quitTarget == nil ? details : "Quit…" }
-    public static func focusRowSpoken(_ j: FocusJump) -> String { "\(Sentences.clean(j.blocker.displayName)). \(focusRowDetail(j)). \(focusRowButton(j))" }
     public static func focusHeadline(_ j: FocusJump) -> String { "\(Sentences.clean(j.blocker.displayName)) jumped to the front" }
     /// Only what was seen. Another app may have opened it, and macOS doesn't say so.
     public static func focusExplain(_ j: FocusJump) -> String {
@@ -241,26 +229,18 @@ public enum Labels {
 
     // MARK: Sleep
 
-    public static let keepsAwake = "Keeping your Mac awake"
     public static let lookingForSleep = "Looking…"
-    public static let nobodyKeepsAwake = "Nothing. It can sleep when you stop using it."
     public static let neverSleeps = "Your Mac is set to never sleep by itself. You can change that in System Settings, under Battery or Energy."
-    public static let sleepFailed = "I couldn't check this."
+    public static let sleepFailed = "Couldn't check what keeps your Mac awake"
     public static let canSleepNow = "Your Mac can sleep again."
     public static let checkingSleep = "Checking if your Mac can sleep…"
 
     private static func ago(_ h: SleepHolder) -> String? { h.age.map(Sentences.duration) }
-    public static func sleepRowDetail(_ h: SleepHolder) -> String {
-        [ago(h).map { "For \($0)" }, h.usesSound ? "using sound" : nil, h.keepsScreenOn ? "screen too" : nil].compactMap { $0 }.joined(separator: ", ")
-    }
-    public static func sleepRowButton(_ h: SleepHolder) -> String { h.blocker.quitTarget == nil ? details : h.blocker.kind == .app ? "Quit…" : "Stop…" }
-    public static func sleepRowSpoken(_ h: SleepHolder) -> String { "\(Sentences.clean(h.blocker.displayName)). \(sleepRowDetail(h)). \(sleepRowButton(h))" }
-    /// Under the list, or in place of it.
-    public static func sleepRemark(_ r: SleepReport) -> String? {
-        if !r.isReliable { return sleepFailed }
+    public static func sleepRowDetail(_ h: SleepHolder) -> String { "Keeping your Mac \(h.keepsScreenOn ? "and screen " : "")awake" + (ago(h).map { " for \($0)" } ?? "") }
+    /// What keeps it awake when no app does.
+    public static func sleepNote(_ r: SleepReport) -> String? {
         if r.neverSleeps { return neverSleeps }
-        guard r.mine.isEmpty else { return nil }
-        return r.system.isEmpty ? nobodyKeepsAwake : "Only macOS itself: \(list(r.system.map(\.blocker.displayName))). That usually passes."
+        return r.mine.isEmpty && !r.system.isEmpty ? "macOS itself is keeping your Mac awake (\(list(r.system.map(\.blocker.displayName)))). That usually passes." : nil
     }
     public static func sleepHeadline(_ h: SleepHolder) -> String { "\(Sentences.clean(h.blocker.displayName)) is keeping your Mac awake" }
     public static func sleepExplain(_ h: SleepHolder) -> String {
@@ -278,7 +258,7 @@ public enum Labels {
     /// Only promises sleep when nothing at all is left.
     public static func sleepReleased(_ left: SleepReport) -> String {
         if !left.mine.isEmpty { return "\(list(left.mine.map(\.blocker.displayName))) \(left.mine.count == 1 ? "is" : "are") still keeping your Mac awake." }
-        return left.canSleep ? canSleepNow : sleepRemark(left) ?? sleepFailed
+        return left.canSleep ? canSleepNow : left.isReliable ? sleepNote(left) ?? "\(sleepFailed)." : "\(sleepFailed)."
     }
     public static func announcement(_ s: SleepState) -> String? {
         switch s {
@@ -378,10 +358,14 @@ public enum Labels {
     // MARK: Ports
 
     public static let ports = "Ports"
-    public static func portsSummary(_ list: PortList?) -> String {
-        guard let list else { return "For developers" }
-        return "For developers. " + (list.isReliable ? "\(list.mine.count) in use" : "Couldn't check")
+    /// In the row on the start screen, which is only there when some are in use.
+    public static func portsSummary(_ list: PortList) -> String { list.isReliable ? "\(list.mine.count) in use, for developers" : "Couldn't get the list" }
+    /// On the page with all of them.
+    public static func portsLine(_ list: PortList?) -> String {
+        guard let list else { return lookingForPorts }
+        return !list.isReliable ? portsFailed : list.mine.isEmpty ? noPorts : "\(list.mine.count) in use by your apps."
     }
+    public static let checkPort = "Check a Port…"
     public static let refresh = "Look again"
     public static let checkAnother = "Check another port"
     public static let portExample = "Number"
@@ -408,9 +392,7 @@ public enum Labels {
     public static func portRowDetail(_ r: PortReport) -> String? {
         r.holders.first.flatMap { $0.blocker.project == nil ? nil : Sentences.clean($0.blocker.displayName) }
     }
-    /// Only offers to free what can be freed.
-    public static func portRowButton(_ r: PortReport) -> String { r.holders.allSatisfy { $0.advice == .quit } ? "Free…" : details }
-    public static func portRowSpoken(_ r: PortReport) -> String { "Port \(r.port), \(portRow(r)). \(portRowButton(r))" }
+    public static func portRowSpoken(_ r: PortReport) -> String { "Port \(r.port), \(portRow(r))" }
     public static func portHeadline(_ r: PortReport) -> String {
         guard r.holders.count <= 1 else { return "\(r.holders.count) things are using port \(r.port)" }
         guard let h = r.holders.first else { return "Port \(r.port) is in use" }

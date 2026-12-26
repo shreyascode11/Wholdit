@@ -13,19 +13,19 @@ import WholditKit
             show(await PortInspector().check(port))
         case ("ports", nil, 1):
             let list = await PortInspector().list()
-            for r in list.mine + list.system { print("\(r.port)  \([Labels.portRow(r), Labels.portRowDetail(r)].compactMap { $0 }.joined(separator: " / "))  [\(Labels.portRowButton(r))]") }
+            for r in list.mine + list.system { print("\(r.port)  \([Labels.portRow(r), Labels.portRowDetail(r)].compactMap { $0 }.joined(separator: " / "))") }
             if !list.isReliable { print(Labels.portsFailed) }
         case ("awake", nil, 1):
             let report = await SleepInspector().look()
             for h in report.mine + report.system { print("\(Labels.sleepHeadline(h)). \(Labels.sleepRowDetail(h))\(h.blocker.quitTarget == nil ? "" : "  [\(Labels.sleepQuit(h))]")") }
-            if let remark = Labels.sleepRemark(report) { print(remark) }
+            if !report.isReliable { print(Labels.sleepFailed) } else if let note = Labels.sleepNote(report) { print(note) }
         case ("trash", nil, 1): show(await inspector.inspectTrash())
         case ("sounds", nil, 1):
             let sounds = SoundModel()
             sounds.refresh()
             for _ in 0..<100 where sounds.report == nil { try? await Task.sleep(for: .milliseconds(100)) }
             for m in sounds.report?.makers ?? [] { print("\(Labels.soundName(m)): \(Labels.soundDetail(m))") }
-            if sounds.report?.makers.isEmpty != false { print(sounds.report.flatMap(Labels.soundRemark) ?? Labels.soundFailed) }
+            if sounds.report?.isReliable != true { print(Labels.soundFailed) }
         default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports\n       wholdit-cli awake\n       wholdit-cli sounds\n       wholdit-cli trash")
         }
     }

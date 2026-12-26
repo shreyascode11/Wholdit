@@ -70,18 +70,18 @@ final class FakeInput: InputReading {
         let clock = OSAllocatedUnfairLock(initialState: Self.now), (m, _) = model(clock: clock)
         await m.cameForward(60)?.value; await m.cameForward(50)?.value
         #expect(m.jumps.map(\.blocker.displayName) == ["Zoom", "Pages"]); #expect(m.jumps[0].blocker.quitTarget?.pid == 50)
-        #expect(Labels.focusRowDetail(m.jumps[0]) == "By itself, just now")
+        #expect(Labels.focusRowDetail(m.jumps[0]) == "Jumped to the front just now")
         clock.withLock { $0 += 1200 }
         await m.cameForward(60)?.value
-        #expect(m.jumps.map(\.count) == [2, 1]); #expect(Labels.focusRowDetail(m.jumps[1]) == "By itself, 20 minutes ago")
-        #expect(Labels.focusRowDetail(m.jumps[0]) == "Twice, just now"); #expect(!Labels.focusExplain(m.jumps[0]).contains("Once")); #expect(Labels.focusExplain(m.jumps[1]).contains("Once"))
+        #expect(m.jumps.map(\.count) == [2, 1]); #expect(Labels.focusRowDetail(m.jumps[1]) == "Jumped to the front 20 minutes ago")
+        #expect(Labels.focusRowDetail(m.jumps[0]) == "Jumped to the front twice, just now"); #expect(!Labels.focusExplain(m.jumps[0]).contains("Once")); #expect(Labels.focusExplain(m.jumps[1]).contains("Once"))
         clock.withLock { $0 += 2500 }
         m.updateAges(); #expect(m.jumps.map(\.count) == [1], "only the last hour")
     }
     @Test func typingIsMentioned() async {
         let (m, _) = model(input(key: 0.2, keysAfter: 5))
         await m.cameForward(50)?.value
-        #expect(m.jumps.first?.whileTyping == true); #expect(Labels.focusRowDetail(m.jumps[0]) == "While you were typing, just now")
+        #expect(m.jumps.first?.whileTyping == true); #expect(Labels.focusRowDetail(m.jumps[0]) == "Jumped to the front while you were typing, just now")
     }
     @Test func theNextAppAfterOneClosedIsNoThief() async {
         let (m, p) = model()
@@ -98,10 +98,10 @@ final class FakeInput: InputReading {
     }
     @Test func anAppThatClosedStaysOnTheListWithoutAQuitButton() async throws {
         let (m, p) = model()
-        await m.cameForward(50)?.value; #expect(Labels.focusRowButton(m.jumps[0]) == "Quit…")
+        await m.cameForward(50)?.value; #expect(m.jumps[0].quitTarget != nil)
         p.set(50, nil); m.updateAges()
         let jump = try #require(m.jumps.first)
-        #expect(jump.quitTarget == nil); #expect(Labels.focusRowButton(jump) == Labels.details); #expect(Labels.focusExplain(jump).hasSuffix("It has closed since then."))
+        #expect(jump.quitTarget == nil); #expect(Labels.focusExplain(jump).hasSuffix("It has closed since then."))
         m.open(jump); m.quit(); #expect(m.state.waitStage == nil)
     }
     @Test func theLockScreenAndWholditItselfAreLeftOut() async {

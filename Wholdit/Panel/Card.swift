@@ -23,6 +23,8 @@ import WholditKit
     var headline: String
     /// One new fact. Never repeats the headline.
     var line: String?
+    /// Goes on after that line, as a button.
+    var link: CardAction?
     /// News about the last step.
     var note: String?
     var noteWarns = true
@@ -50,7 +52,12 @@ struct CardView: View {
             VStack(spacing: Theme.tight) {
                 Text(card.headline).font(Theme.headline).accessibilityAddTraits(.isHeader)
                 if let note = card.note { NoteLine(text: note, isWarning: card.noteWarns) }
-                if let line = card.line { Text(line.withCodeStyle).foregroundStyle(Theme.quiet).monospacedDigit() }
+                if let line = card.line {
+                    HStack(alignment: .firstTextBaseline, spacing: Theme.tight) {
+                        Text(line.withCodeStyle).foregroundStyle(Theme.quiet).monospacedDigit()
+                        if let link = card.link { Button(link.title, action: link.run).buttonStyle(LinkButtonStyle()) }
+                    }
+                }
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)

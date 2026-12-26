@@ -12,10 +12,12 @@ import WholditKit
 
     static func drive(_ url: URL?) -> NSImage {
         guard let url else { return lastDrive ?? unknownDrive }
-        let icon = icon(url, orElse: unknownDrive)
+        let icon = volume(url)
         lastDrive = icon
         return icon
     }
+    /// For the list, where nothing was ejected yet.
+    static func volume(_ url: URL) -> NSImage { icon(url, orElse: unknownDrive) }
     /// For a drive that was gone before its icon was needed. The type "volume" would give a folder.
     private static var unknownDrive: NSImage { NSImage(contentsOfFile: "/System/Library/Extensions/IOStorageFamily.kext/Contents/Resources/External.icns") ?? NSWorkspace.shared.icon(for: .volume) }
     static func item(_ url: URL) -> NSImage { icon(url, orElse: NSWorkspace.shared.icon(for: url.hasDirectoryPath ? .folder : UTType(filenameExtension: url.pathExtension) ?? .data)) }
