@@ -71,6 +71,7 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 - No network code. The app needs no internet access.
 - Don't log file names or paths in release builds. Mark them `.private` in `Logger`.
 - "Copy report" (for bug reports) replaces the home folder with `~` and shows the text before copying.
+- **Sound:** Wholdit learns which program uses the speakers, never what is playing. From the system log it reads only two kinds of lines: who asked for a short sound, and which app showed a notification. Not the text of notifications. Nothing is saved.
 
 ## Where each rule lives
 

@@ -43,10 +43,22 @@ public struct ProcessResolver: Sendable {
         // Chrome runs from a hidden copy of itself. Then the path has no app in it, but macOS still knows which app it is.
         let bundle = AppPath.outermostApp(in: path) ?? apps.app(for: pid)?.bundlePath.map(ProcessGuard.standardized).flatMap { AppPath.outermostApp(in: $0) }
         if ProcessGuard.isSystemPath(path) {
+            if base.hasPrefix(ProcessNames.webHelper), let (app, owner) = webOwner(of: pid) { return result(AppPath.appName(app), .app, bundle: app, quit: owner) }
             return result(ProcessNames.system(base) ?? bundle.map(AppPath.appName) ?? base, .system, bundle: bundle, quit: nil)
         }
         if let bundle { return result(AppPath.appName(bundle), .app, bundle: bundle, quit: owner(of: snapshot, bundle: bundle)) }
         return result(base, .unknown, host: host(of: snapshot), quit: id)
+    }
+
+    /// Safari and every app with web pages in it let a macOS helper play and draw. macOS names that helper after its app,
+    /// as in "Safari Graphics and Media". It only counts when exactly one running app fits.
+    private func webOwner(of pid: pid_t) -> (bundle: String, main: ProcessIdentity)? {
+        guard let helper = apps.app(for: pid)?.name else { return nil }
+        let fitting = apps.all().filter { $0.key != pid && !$0.value.name.isEmpty && helper.hasPrefix($0.value.name + " ") }
+        let longest = fitting.values.map(\.name.count).max(), best = fitting.filter { $0.value.name.count == longest }
+        guard best.count == 1, let (owner, app) = best.first, let path = app.bundlePath.map(ProcessGuard.standardized), let bundle = AppPath.outermostApp(in: path),
+              let main = processes.snapshot(of: owner)?.identity else { return nil }
+        return (bundle, main)
     }
 
     /// The processes that started this one, nearest first.

@@ -6,6 +6,7 @@ struct PanelView: View {
     let ports: PortModel
     let files: FileModel
     let sleep: SleepModel
+    let sounds: SoundModel
     let panel: PanelState
     let preferences: Preferences
     /// For things picked with the button instead of dropped.
@@ -87,7 +88,7 @@ struct PanelView: View {
         switch model.state {
         case .idle:
             if !files.state.isIdle { FileCard(files: files) { model.drop([$0]) } } else if !sleep.state.isIdle { SleepCard(sleep: sleep) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
-                RestingCard(model: model, ports: ports, sleep: sleep, preferences: preferences, isOver: panel.isOver, rowsShown: panel.rowsShown(portsOpen: preferences.showsPorts), onChoose: onChoose) {
+                RestingCard(model: model, ports: ports, sleep: sleep, sounds: sounds, preferences: preferences, isOver: panel.isOver, rowsShown: panel.rowsShown(portsOpen: preferences.showsPorts), onChoose: onChoose) {
                     preferences.refreshLoginItem()
                     panel.showsSettings = true
                 }

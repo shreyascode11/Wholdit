@@ -81,6 +81,11 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 │ │ Music               [Quit…]  │ │
 │ │ For 8 minutes, using sound   │ │
 │ └──────────────────────────────┘ │
+│  Who made that sound?            │
+│ ┌──────────────────────────────┐ │
+│ │ Mail             [Settings…] │ │
+│ │ Notification, 2 minutes ago  │ │
+│ └──────────────────────────────┘ │
 │ ┌──────────────────────────────┐ │
 │ │ Ports                      › │ │
 │ │ For developers. 4 in use     │ │

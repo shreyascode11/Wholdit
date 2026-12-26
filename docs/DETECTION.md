@@ -180,3 +180,24 @@ Use `IOPMCopyAssertionsByProcess`, which gives the same information as `pmset -g
 - `pmset -g` with `sleep 0` means that the Mac is set to never sleep by itself. Say that instead of "nothing".
 - No answer from macOS is "I couldn't check", never "nothing".
 - After quitting, wait a second and look again. Say "can sleep again" only when the list is empty and the setting allows it.
+
+## Case 5: sound
+
+Two sources, because neither knows everything:
+
+| Source | Knows | Doesn't know |
+|---|---|---|
+| Core Audio's list of programs (`kAudioHardwarePropertyProcessObjectList`, `kAudioProcessPropertyIsRunningOutput`) | Who uses the speakers now, by PID | Who asked for a beep or notification sound. Those all come from `systemsoundserverd` |
+| The system log, read with `/usr/bin/log show --last 10m` | Who asked `systemsoundserverd`, and which app a notification belongs to | Anything that plays its own sound |
+
+- **Listening:** each output device tells when anyone starts to use it. Then look at the list at once and again after 0.05, 0.15 and 0.4 seconds, and once a second while something plays. A program's own "is playing" news never comes for one that has just opened.
+- **The log is only read while the window is open.** It takes about 0.7 seconds.
+- **Notifications:** the app is in the `usernoted` line "Presenting <NotificationRecord app:…", a few hundredths of a second before the sound. It counts only when it says `"sound"`, isn't shown "as none", came at most 0.5 seconds earlier, and no second app fits.
+- **Names in the log are cut off after 16 letters.** If the PID is gone or belongs to a newer program, a shorter name is used as it is, and a 16-letter name isn't used at all.
+- **`corespeechd` is left out.** It listens for "Siri" while anything plays and counts as playing itself.
+- "Using the speakers", never "playing": a program can keep them on in silence.
+- The wording of log lines is private to macOS and may change. Then the sound is still listed, with "macOS doesn't say whose".
+
+## Web pages inside apps
+
+Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

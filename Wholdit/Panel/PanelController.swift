@@ -22,19 +22,21 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private let ports: PortModel
     private let files: FileModel
     private let sleep: SleepModel
+    private let sounds: SoundModel
     private var freshness: Task<Void, Never>?
     private let host: FirstClickHost
     private var heightBeforeDrag: CGFloat = 0
 
-    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, preferences: Preferences) {
+    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, preferences: Preferences) {
         self.model = model
         self.ports = ports
         self.files = files
         self.sleep = sleep
+        self.sounds = sounds
         self.preferences = preferences
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: preferences.width, height: 200),
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
-        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, panel: state, preferences: preferences, scrolls: true))
+        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, panel: state, preferences: preferences, scrolls: true))
         host.sizingOptions = [] // the window decides, see `fit`
         super.init()
         state.startHeight = preferences.startHeight
@@ -101,6 +103,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if free - room != state.spare { state.spare = free - room }
     }
 
+    func windowWillClose(_ notification: Notification) { sounds.isShown = false }
     func windowWillStartLiveResize(_ notification: Notification) { heightBeforeDrag = panel.frame.height }
     func windowDidResize(_ notification: Notification) {
         guard panel.inLiveResize else { return }
@@ -153,6 +156,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
             while (try? await Task.sleep(for: .seconds(10))) != nil {
                 guard let self, self.panel.isVisible else { return }
                 if self.sleep.state.isIdle { self.sleep.refresh() }
+                self.sounds.updateAges()
             }
         }
     }
@@ -160,6 +164,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     /// Under the menu bar icon, or near the top right when the icon is hidden.
     func open(under icon: NSRect?, takesFocus: Bool = true) {
         let show = { [panel] in takesFocus ? panel.makeKeyAndOrderFront(nil) : panel.orderFrontRegardless() }
+        sounds.isShown = true
+        sounds.refresh()
         guard !panel.isVisible else { sleep.refresh(); return show() }
         keepFresh()
         if model.state.isDone { model.reset() } // old news by now

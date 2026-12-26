@@ -1,4 +1,5 @@
 import Foundation
+import IOKit.pwr_mgt
 import os
 import Testing
 @testable import WholditKit
@@ -37,6 +38,14 @@ final class FakePower: PowerReading {
         #expect(Set(claims.filter { $0.pid == 10683 }.map(\.what)) == [.mac, .screen])
         #expect(claims.first { $0.pid == 10684 }?.usesSound == true, "sound belongs to the app that plays it, not to coreaudiod")
         #expect(claims.filter(\.usesSound).count == 1); #expect(claims.allSatisfy { $0.since != nil })
+    }
+    /// macOS keeps the Mac awake for two seconds while any app opens. That isn't the app's doing.
+    @Test func anAppThatIsOpeningIsNotKeepingTheMacAwake() {
+        func claims(_ name: String) -> [SleepClaim] {
+            SystemPower.claims(in: [432: [[kIOPMAssertionLevelKey: 255, kIOPMAssertionTypeKey: "PreventUserIdleSystemSleep", "Process Name": "runningboardd", "AssertionOnBehalfOfPID": 38463, kIOPMAssertionNameKey: name]]])
+        }
+        #expect(claims("app<application.com.example.editor.75175942.75414329(501)>432-684-257240:FBApplicationProcess").isEmpty)
+        #expect(claims("app<application.com.example.editor.75175942.75414329(501)>432-684-257240:Finishing a download").map(\.pid) == [38463])
     }
     @Test func readsTheSleepSetting() throws {
         let real = String(decoding: try fixture("pmset.txt"), as: UTF8.self)

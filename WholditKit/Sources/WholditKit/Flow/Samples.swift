@@ -103,6 +103,22 @@ extension PortModel {
     }
 }
 
+extension SoundModel {
+    public static func samples() -> [(name: String, model: SoundModel)] {
+        func maker(_ name: String?, _ kind: SoundMaker.Kind, _ path: String?, age: TimeInterval, playing: Bool = false, quit: Bool = true, app: String? = nil) -> SoundMaker {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path ?? "/x", userID: 501)
+            return SoundMaker(id: UUID(), blocker: name.map { Blocker(id: UUID(), displayName: $0, kind: .app, processes: [i], evidence: [], quitTarget: quit ? i : nil, host: nil, bundlePath: path) },
+                              kind: kind, isPlaying: playing, age: age, notificationApp: app)
+        }
+        let music = maker("Music", .player, "/System/Applications/Music.app", age: 0, playing: true), mail = maker("Mail", .notification, "/System/Applications/Mail.app", age: 130, app: "com.apple.mail")
+        let finder = maker("Finder", .short, "/System/Library/CoreServices/Finder.app", age: 20, quit: false), unknown = maker(nil, .short, nil, age: 12)
+        func report(_ m: [SoundMaker], all: Bool = true, ok: Bool = true) -> SoundReport { SoundReport(makers: m, coversEverything: all, isReliable: ok) }
+        let states: [(String, SoundReport?)] = [("sound-usual", report([music, mail])), ("sound-many", report([music, unknown, finder, mail])), ("sound-none", report([])), ("sound-new", report([], all: false)),
+                                                ("sound-failed", report([], ok: false)), ("sound-loading", nil)]
+        return states.map { name, report in let m = SoundModel(); m.report = report; return (name, m) }
+    }
+}
+
 extension SleepModel {
     public static func samples() -> [(name: String, model: SleepModel)] {
         func holder(_ name: String, _ kind: Blocker.Kind, _ path: String, age: TimeInterval, screen: Bool = false, sound: Bool = false, quit: Bool = true, host: String? = nil) -> SleepHolder {

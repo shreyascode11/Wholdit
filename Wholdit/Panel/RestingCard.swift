@@ -5,6 +5,7 @@ struct RestingCard: View {
     let model: DriveModel
     let ports: PortModel
     let sleep: SleepModel
+    let sounds: SoundModel
     let preferences: Preferences
     let isOver: Bool
     let rowsShown: Double
@@ -18,6 +19,7 @@ struct RestingCard: View {
             if model.drives.isEmpty { GroupNote(Labels.noDrives) } else { GroupRows(items: model.drives, shown: rowsShown, row: row) }
         }
         SleepSection(sleep: sleep, rowsShown: rowsShown.isInfinite ? rowsShown : min(rowsShown, 2.5))
+        SoundSection(sounds: sounds, most: rowsShown.isInfinite ? 6 : 2)
         PortsSection(ports: ports, rowsShown: rowsShown, isOpen: preferences.showsPorts) { preferences.showsPorts.toggle() }
         HStack {
             Button(Labels.settings, action: onSettings).buttonStyle(QuietButtonStyle()).keyboardShortcut(",")

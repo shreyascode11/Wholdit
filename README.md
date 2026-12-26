@@ -26,6 +26,10 @@ Battery empty in the morning? Wholdit lists every app that is keeping your Mac a
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/awake-dark.png"><img src="docs/images/awake-light.png" width="340" alt="Wholdit says that Photo Booth has kept the Mac awake for 5 days, and offers to quit it."></picture>
 
+### A sound from nowhere
+
+*Ding.* What was that? Wholdit lists which app just made a sound, and takes you straight to its notification settings if it was a notification. It only asks macOS **who** used the speakers. It never listens.
+
 ### Files that won't delete, and ports in use
 
 <table>
@@ -52,6 +56,7 @@ An app that closes other apps has to earn your trust.
 - **It never deletes your files.** It removes what's in the way. The deleting is up to you.
 - **It leaves macOS alone.** Finder, system processes and other users' programs are off limits.
 - **It never goes online.** No accounts, no analytics.
+- **It never listens.** No microphone, and no sound is recorded.
 - **It doesn't guess.** If it can't find the answer, it tells you.
 
 Every one of these rules is written down and tied to code and tests in [docs/SAFETY.md](docs/SAFETY.md).

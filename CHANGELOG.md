@@ -3,6 +3,7 @@
 ## 0.5.0 (not released)
 
 **New**
+- "Who made that sound?" names the app behind a beep, a notification or anything else that used the speakers in the last 10 minutes. It never uses the microphone.
 - Drag any edge or corner to resize the window. Wholdit remembers the size, and Settings has a Reset button.
 - A new Plunk, with arms, shiny eyes and a magnifying glass. The app icon changed too.
 - Click eject anywhere, for example in Finder. If it fails, Wholdit opens and names what is holding the drive.
@@ -13,6 +14,8 @@
 - When a drive shares its disk with others, the card says which ones eject too.
 
 **Fixed**
+- Safari, and apps with web pages in them, are now named instead of "com.apple.WebKit.GPU".
+- An app that had just been opened could be listed as keeping the Mac awake.
 - After Wholdit freed a drive, macOS's own message could stay on "Trying to eject" forever. Now it changes to "was ejected", and OK closes it.
 - A disk image that won't delete because it's open as a disk: Wholdit now names the disk and ejects it. It used to say "wait a moment", which never helped.
 - A Terminal that is writing to a file no longer gets advice that only fits a Terminal inside a folder.

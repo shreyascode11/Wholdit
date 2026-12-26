@@ -208,6 +208,23 @@ Tried with disk images and programs made for the test:
 - macOS lists the requests to stay awake of all users without admin rights. On this Mac, one editor had kept it awake for 5 days without a break.
 - Sound shows up under `coreaudiod`, with the PID of the app it works for.
 
+## Who made that sound? (26 December 2026, macOS 27.2.1)
+
+The feasibility test for 1.2. Answer: **yes**, without any permission, from an app that was opened normally by an admin user.
+
+| Sound | What Core Audio says | What the log says | Result |
+|---|---|---|---|
+| `afplay`, `say`, 0.08 s to 4 s | The tool itself | Nothing | Named, with the app it was started from |
+| System beep | `systemsoundserverd` | `inClientPID 33135(osascript)` | Named after about 1.4 s |
+| Notification with a sound | `systemsoundserverd` | The PID of Notification Center, and 0.02 to 0.04 s before it `app:"com.apple.ScriptEditor2"` | Named. **Settings…** opens the right page |
+| A web page in an app | `com.apple.WebKit.GPU` | Nothing | Named after its app, once its helper name was used |
+| A file with only silence | The tool, as playing | Nothing | So we say "using the speakers" |
+
+- Listening to `IsRunningOutput` of one program works only with the wildcard scope, and never for a program that opened after we did. The device's own news comes on every start.
+- In 6 hours, WhatsApp logged 189 notifications with a sound "as none", which means that nothing appeared. It plays its sound itself. Counting those lines would have named the wrong app.
+- macOS keeps the Mac awake for 2 seconds while any app opens (`runningboardd`, `…:FBApplicationProcess`). Such an app was wrongly listed under "Keeping your Mac awake". Fixed.
+- Not tested: a user who isn't an admin (the log should then be closed to us), headphones, AirPlay, calls, and macOS 14 to 26.
+
 ## Hand tests still open
 
 Results go here.

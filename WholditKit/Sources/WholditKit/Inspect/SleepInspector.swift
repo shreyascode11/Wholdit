@@ -53,6 +53,8 @@ struct SystemPower: PowerReading {
                 }
                 let process = item["Process Name"] as? String
                 if process == "powerd" { return nil } // it keeps the Mac on while the screen is on, always
+                // Every app that opens gets this for its first two seconds.
+                if process == "runningboardd", (item[kIOPMAssertionNameKey] as? String)?.hasSuffix(":FBApplicationProcess") == true { return nil }
                 let behalf = (item["AssertionOnBehalfOfPID"] as? NSNumber)?.int32Value
                 return SleepClaim(pid: behalf ?? owner, what: what, usesSound: process == "coreaudiod" && behalf != nil, since: item["AssertStartWhen"] as? Date)
             }

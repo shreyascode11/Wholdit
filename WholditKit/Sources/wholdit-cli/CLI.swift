@@ -19,7 +19,13 @@ import WholditKit
             let report = await SleepInspector().look()
             for h in report.mine + report.system { print("\(Labels.sleepHeadline(h)). \(Labels.sleepRowDetail(h))\(h.blocker.quitTarget == nil ? "" : "  [\(Labels.sleepQuit(h))]")") }
             if let remark = Labels.sleepRemark(report) { print(remark) }
-        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports\n       wholdit-cli awake")
+        case ("sounds", nil, 1):
+            let sounds = SoundModel()
+            sounds.refresh()
+            for _ in 0..<100 where sounds.report == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            for m in sounds.report?.makers ?? [] { print("\(Labels.soundName(m)): \(Labels.soundDetail(m))") }
+            if sounds.report?.makers.isEmpty != false { print(sounds.report.flatMap(Labels.soundRemark) ?? Labels.soundFailed) }
+        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports\n       wholdit-cli awake\n       wholdit-cli sounds")
         }
     }
 

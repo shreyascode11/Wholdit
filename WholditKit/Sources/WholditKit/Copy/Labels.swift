@@ -95,6 +95,34 @@ public enum Labels {
     public static let sourceCode = "Source code on GitHub"
     public static let sourceURL = URL(string: "https://github.com/shreyascode11/Wholdit")!
 
+    // MARK: Sound
+
+    public static let whoMadeSound = "Who made that sound?"
+    public static let soundFailed = "I couldn't check this."
+    public static func soundRemark(_ r: SoundReport) -> String? {
+        if !r.isReliable { return soundFailed }
+        if !r.makers.isEmpty { return nil }
+        return r.coversEverything ? "No sound in the last 10 minutes." : "No sound since Wholdit opened."
+    }
+    public static func soundName(_ m: SoundMaker) -> String {
+        if let b = m.blocker { return Sentences.clean(b.displayName) }
+        return switch m.kind { case .notification: "A notification"; case .short: "A short sound"; case .player: "Something that has closed" }
+    }
+    /// "Using the speakers", because a program can keep them on while it's silent.
+    public static func soundDetail(_ m: SoundMaker) -> String {
+        if m.isPlaying { return "Using the speakers now" }
+        let ago = m.age < 60 ? "just now" : "\(Sentences.duration(m.age)) ago"
+        return switch (m.kind, m.blocker == nil) {
+        case (.player, _): "Used the speakers \(ago)"
+        case (.notification, false): "Notification, \(ago)"
+        case (.short, false): "Short sound, \(ago)"
+        case (_, true): "\(ago.prefix(1).uppercased() + ago.dropFirst()). macOS doesn't say whose"
+        }
+    }
+    public static let showIt = "Show"
+    public static let notificationSettings = "Settings…"
+    public static func soundButtonSpoken(_ m: SoundMaker) -> String { m.notificationApp == nil ? "Show \(Sentences.clean(m.blocker?.host?.name ?? soundName(m)))" : "Notification settings for \(soundName(m))" }
+
     // MARK: Sleep
 
     public static let keepsAwake = "Keeping your Mac awake"
