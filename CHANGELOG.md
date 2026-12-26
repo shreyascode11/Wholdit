@@ -16,6 +16,7 @@
 - See what keeps your Mac awake, for how long, and quit it.
 - A calmer start screen. Ports are folded into one line until you open them.
 - A tour for new people: a stack of cards that are stuck together. Pull Plunk's handle to take the first one off, and pull an app off a drive by hand. Every step has a button too. See it again with Settings, **Show the Tour**.
+- A website, in `site/`.
 - The last card of the tour offers a practice file, and to open Wholdit when you log in.
 - When macOS's own security check holds a drive, Wholdit says so in plain words.
 - When a drive shares its disk with others, the card says which ones eject too.

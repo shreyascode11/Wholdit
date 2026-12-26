@@ -67,6 +67,7 @@ wholdit/
 │   ├── Character/                  Plunk, its poses, and the drawing of the app icon
 │   ├── Preferences.swift           Open at login, sound, tour seen
 │   └── Resources/                  AppIcon.icns, made by scripts/make-icon.sh
+├── site/                           The website: one page, no build step, loads nothing from elsewhere
 └── docs/
 ```
 

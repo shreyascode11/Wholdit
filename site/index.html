@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Wholdit: see what's holding your drive, file or port</title>
+<meta name="description" content="A free, open-source menu bar app for Mac. It names the app that is holding your drive, your file or your port, and gets it unstuck.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0F766E">
+<meta property="og:title" content="Wholdit">
+<meta property="og:description" content="Your Mac says it's “in use”. Wholdit tells you by what.">
+<link rel="icon" href="images/icon-64.png">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<link rel="preload" href="fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<!-- Plunk, drawn like in the app (Wholdit/Character/PlunkShapes.swift). -->
+<svg width="0" height="0" aria-hidden="true" class="defs">
+  <defs>
+    <linearGradient id="wood" gradientUnits="userSpaceOnUse" x1="39" y1="0" x2="61" y2="0"><stop offset=".45" stop-color="#E0B27A"/><stop offset=".6" stop-color="#BD8F58"/></linearGradient>
+    <radialGradient id="cup" gradientUnits="userSpaceOnUse" cx="34" cy="67" r="74"><stop offset="0" stop-color="#FDA4B4"/><stop offset=".5" stop-color="#FB7185"/><stop offset="1" stop-color="#E8536C"/></radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+    <linearGradient id="lip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+    <symbol id="plunk-stick" viewBox="-16 -8 132 126" overflow="visible">
+      <rect x="43.5" y="6" width="13" height="56" rx="4" fill="url(#wood)"/><rect x="39" y="0" width="22" height="15" rx="7" fill="url(#wood)"/>
+      <rect x="43" y="3.5" width="7" height="3" rx="1.5" fill="#fff" opacity=".35"/>
+    </symbol>
+    <symbol id="plunk-cup" viewBox="-16 -8 132 126" overflow="visible">
+      <rect x="38" y="45" width="24" height="9" rx="4.5" fill="#E8536C"/><rect x="34" y="51" width="32" height="10" rx="4.5" fill="#E8536C"/>
+      <path d="M7 106C15 94 5 55 50 55S85 94 93 106Z" fill="url(#cup)"/>
+      <ellipse cx="50" cy="65.5" rx="23" ry="7" fill="url(#shine)"/>
+      <path d="M21.2 78A32 32 0 0 1 33 64.9" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/>
+      <rect x="4" y="100" width="92" height="15" rx="7.5" fill="#E8536C"/><rect x="11" y="102" width="78" height="3" rx="1.5" fill="url(#lip)"/>
+      <g fill="#FFC2CC" opacity=".75"><ellipse cx="24" cy="90" rx="5.5" ry="3"/><ellipse cx="76" cy="90" rx="5.5" ry="3"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <nav class="wrap" aria-label="Main">
+    <a class="name" href="#top" id="top"><img src="images/icon-180.png" alt="" width="40" height="40">Wholdit</a>
+    <ul>
+      <li><a href="#stuck">What it finds</a></li>
+      <li><a href="#careful">How it's careful</a></li>
+      <li><a href="https://github.com/shreyascode11/Wholdit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+<section class="card hero">
+  <div class="wrap hero-grid">
+    <div class="pitch">
+      <h1>“In use.” <span>By what?</span></h1>
+      <p>Your Mac won't say which app is holding your drive, your file or your port. Wholdit names it, and gets it unstuck.</p>
+      <p class="actions"><a class="button" href="#get">Get Wholdit</a></p>
+      <p class="small">Free and open source, for macOS 14 or later.</p>
+    </div>
+
+    <div class="demo" data-step="stuck">
+      <div class="stage">
+        <div class="window answer">
+          <picture class="shot is-shown" data-shot="found"><source media="(prefers-color-scheme: dark)" srcset="images/drive-dark.webp"><img src="images/drive-light.webp" width="340" height="274" alt="Wholdit says: Preview is holding SANDISK 64. It has Notes.pdf open."></picture>
+          <picture class="shot" data-shot="asked"><source media="(prefers-color-scheme: dark)" srcset="images/drive-asked-dark.webp"><img src="images/drive-asked-light.webp" width="340" height="274" alt="Asked Preview to quit. I'll eject the drive as soon as it closes."></picture>
+          <picture class="shot" data-shot="done"><source media="(prefers-color-scheme: dark)" srcset="images/drive-done-dark.webp"><img src="images/drive-done-light.webp" width="340" height="274" alt="Safe to unplug. SANDISK 64 is out."></picture>
+          <button class="hotspot quit" type="button" hidden>Quit Preview and Eject</button>
+          <button class="hotspot finish" type="button" hidden>Done</button>
+        </div>
+        <div class="lifted">
+          <div class="alert">
+            <svg class="disk" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="10" y="4" width="44" height="56" rx="7" fill="#F2B02C"/><path d="M10 48h44v5a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7z" fill="#C9CDD2"/><circle cx="47" cy="54" r="1.8" fill="#fff"/><path d="M32 36V18m0 0-4 5m4-5 4 5" fill="none" stroke="#8A5A08" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p>The disk “SANDISK 64” wasn't ejected because one or more programs may be using it.</p>
+            <span class="ok" aria-hidden="true">OK</span>
+          </div>
+          <div class="plunk" aria-hidden="true">
+            <svg viewBox="-16 -8 132 126">
+              <use class="stick" href="#plunk-stick" x="-16" y="-8" width="132" height="126"/>
+              <g class="cup">
+                <use href="#plunk-cup" x="-16" y="-8" width="132" height="126"/>
+                <g class="rest" fill="none" stroke="#E8536C" stroke-width="6" stroke-linecap="round"><path d="M15 88Q-2 98.500-1 99"/><path d="M85 88Q102 98.500 101 99"/></g>
+                <g class="rest" fill="#FB7185" stroke="#E8536C" stroke-width="1.500"><circle cx="-1" cy="99" r="6.300"/><circle cx="101" cy="99" r="6.300"/></g>
+                <g class="calm"><g fill="#3B0A17"><ellipse cx="35" cy="80" rx="5.500" ry="6.500"/><ellipse cx="65" cy="80" rx="5.500" ry="6.500"/></g><g fill="#fff"><circle cx="33.700" cy="77.700" r="2.250"/><circle cx="63.700" cy="77.700" r="2.250"/></g><path d="M44.500 88Q50 94 55.500 88" fill="none" stroke="#3B0A17" stroke-width="3" stroke-linecap="round"/></g>
+                <g class="strain" fill="none" stroke="#3B0A17" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M30.500 75.500 39.500 80 30.500 84.500"/><path d="M69.500 75.500 60.500 80 69.500 84.500"/><path d="M45 91Q50 88 55 91"/></g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <p class="caption" aria-live="polite">That's all macOS tells you. Wholdit says: Preview is holding SANDISK 64. It has Notes.pdf open.</p>
+      <p class="demo-actions"><button class="quiet pull" type="button" hidden>Pull It Off</button><button class="quiet again" type="button" hidden>Put It Back</button></p>
+    </div>
+  </div>
+</section>
+
+<section class="card mint" id="stuck">
+  <div class="wrap">
+    <h2>What's stuck?</h2>
+    <div class="cases">
+      <article class="case" id="case-drive" data-tab="My drive won't eject">
+        <h3>My drive won't eject</h3>
+        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/drive-dark.webp"><img src="images/drive-light.webp" width="340" height="274" alt="Wholdit says: Preview is holding SANDISK 64. It has Notes.pdf open. The button says Quit Preview and Eject."></picture></div>
+        <p>Wholdit names the app, and the file that's open in it. Then it asks that app to quit, and ejects the drive.</p>
+        <p>You can also eject in Finder as always. If macOS refuses, Wholdit opens by itself with the answer.</p>
+      </article>
+      <article class="case" id="case-file" data-tab="My file won't delete">
+        <h3>My file won't delete</h3>
+        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/file-dark.webp"><img loading="lazy" src="images/file-light.webp" width="340" height="274" alt="Wholdit says: Notes.pdf is locked. A locked file can't be deleted. The button says Unlock."></picture></div>
+        <p>It may be open in an app, locked, or protected by macOS. Wholdit finds out which it is, and offers to quit the app or unlock the file.</p>
+        <p>The deleting is up to you.</p>
+      </article>
+      <article class="case" id="case-windows" data-tab="My drive won't open on Windows">
+        <h3>My drive won't open on Windows</h3>
+        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/windows-dark.webp"><img loading="lazy" src="images/windows-light.webp" width="340" height="445" alt="Wholdit says: Windows can't open SANDISK 64. That can be changed without losing your files, in three steps: copy, erase in Disk Utility, copy back."></picture></div>
+        <p>The cure is another format, but changing it erases the drive. So Wholdit copies your files to your Mac first and compares every byte.</p>
+        <p>Then it shows you how to erase the drive in Disk Utility, and copies everything back.</p>
+      </article>
+      <article class="case" id="case-sleep" data-tab="My Mac won't sleep">
+        <h3>My Mac won't sleep</h3>
+        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/sleep-dark.webp"><img loading="lazy" src="images/sleep-light.webp" width="340" height="342" alt="Wholdit says: Photo Booth is keeping your Mac awake. It has kept it awake for 5 days, and the screen on too. The button says Quit Photo Booth."></picture></div>
+        <p>Wholdit lists the apps that keep your Mac awake, and for how long. Quit the one that has no reason to.</p>
+      </article>
+      <article class="case" id="case-sound" data-tab="Something is making noise">
+        <h3>Something is making noise</h3>
+        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/sound-dark.webp"><img loading="lazy" src="images/sound-light.webp" width="340" height="294" alt="Wholdit names the browser tab that is playing: lofi hip hop radio. The buttons say Show Tab and Pause."></picture></div>
+        <p>Wholdit names the app, and in Brave, Chrome and Edge even the tab. Pause it, mute it, or close it.</p>
+        <p>Finding the tab needs the Accessibility permission. Wholdit asks for it only when you use this.</p>
+      </article>
+      <article class="case" id="case-front" data-tab="An app stole my cursor">
+        <h3>An app stole my cursor</h3>
+        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/front-dark.webp"><img loading="lazy" src="images/front-light.webp" width="340" height="306" alt="Wholdit says: App Store jumped to the front while you were typing, 3 times in the last hour. The buttons say Show App Store and Quit App Store."></picture></div>
+        <p>You were typing, and a window came forward by itself. Wholdit says which app it was, and how often it did that.</p>
+        <p>It only knows when you last pressed a key, never which one.</p>
+      </article>
+      <article class="case" id="case-port" data-tab="Port 3000 is taken">
+        <h3>Port 3000 is taken</h3>
+        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/port-dark.webp"><img loading="lazy" src="images/port-light.webp" width="340" height="274" alt="Wholdit says: Node is using port 3000, from the project jewellery-app, running for 2 hours. The button says Free Port 3000."></picture></div>
+        <p>For developers: Wholdit names the program, the project it was started from, and how long it has been running. Then it frees the port.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="card night" id="careful">
+  <div class="wrap">
+    <h2>It asks nicely first</h2>
+    <p class="lead">An app that closes other apps has to earn your trust. This is what happens after you press Quit.</p>
+    <ol class="seconds">
+      <li class="s0"><b>Right away</b><p>Wholdit checks that it's still the same app, then asks it to quit the normal way. You can still save your work.</p></li>
+      <li class="s3"><b>After 3 seconds</b><p>Still open? It may be asking you to save. Wholdit tells you, and keeps waiting.</p></li>
+      <li class="s10"><b>After 10 seconds</b><p>Now there's a Force Quit… button. Only you can press it, and it asks once more.</p></li>
+    </ol>
+    <p class="never">Wholdit never deletes your files, never erases a drive, never goes online and never force quits by itself. If it can't find the answer, it says so.</p>
+    <p class="proof">The rules for closing apps are <a href="https://github.com/shreyascode11/Wholdit/blob/main/docs/SAFETY.md">written down, with the tests that prove them</a>.</p>
+  </div>
+</section>
+
+<section class="card paper" id="get">
+  <div class="wrap get-grid">
+    <!-- When there is a release, this becomes a download button. -->
+    <div>
+      <h2>Get Wholdit</h2>
+      <p class="lead">There's no download yet. The app works, and you can build it yourself in a few minutes.</p>
+      <p>You need macOS 14 or later, <a href="https://apps.apple.com/app/xcode/id497799835">Xcode</a> and <a href="https://brew.sh">Homebrew</a>. Paste this into Terminal:</p>
+      <div class="code"><pre tabindex="0" aria-label="Commands for Terminal"><code>brew install xcodegen
+git clone https://github.com/shreyascode11/Wholdit.git
+cd Wholdit
+open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="button" hidden>Copy</button></div>
+      <p>Then look for the plunger in your menu bar. A short tour shows you around.</p>
+    </div>
+    <div class="questions">
+      <h2>Questions</h2>
+      <details><summary>Will I lose unsaved work?</summary><p>Not from a normal quit: the app asks you to save, as if you had quit it yourself, and Wholdit waits. A force quit can lose work. That's why it comes last, and says so.</p></details>
+      <details><summary>What permissions does it need?</summary><p>None to start. macOS may ask once before Wholdit looks at a drive or folder that you gave it. Accessibility is optional, and only for finding a browser tab.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. There's no account and nothing to buy. The code is open, under the MIT license.</p></details>
+      <details><summary>Why isn't it on the App Store?</summary><p>Apps from there may not look at other apps or quit them, and that's what Wholdit is for.</p></details>
+      <details><summary>Why a plunger?</summary><p>That's Plunk. A plunger has one job: getting things unstuck.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="card foot">
+  <div class="wrap">
+    <p>Made by <a href="https://github.com/shreyascode11">Shreyas</a>.</p>
+    <ul>
+      <li><a href="https://github.com/shreyascode11/Wholdit">Source code</a></li>
+      <li><a href="https://github.com/shreyascode11/Wholdit/issues/new/choose">Report a problem</a></li>
+      <li><a href="https://github.com/shreyascode11/Wholdit/blob/main/LICENSE">MIT license</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

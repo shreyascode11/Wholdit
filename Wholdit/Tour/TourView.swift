@@ -36,7 +36,7 @@ import WholditKit
         pull = .pulling
         Task {
             try? await Task.sleep(for: .seconds(1.6))
-            if pull == .pulling, hand == nil { pull = .free }
+            if step == .pull, pull == .pulling, hand == nil { pull = .free } // or someone went back
         }
     }
 

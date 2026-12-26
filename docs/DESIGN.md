@@ -228,3 +228,14 @@ Name the thing, say what it is doing, then offer the fix.
 - Text contrast is at least 4.5:1. Check both colour modes.
 - Never use colour alone to show state.
 - Every drop has a click alternative ("Choose…").
+
+## The website
+
+One page in `site/`, in plain HTML, CSS and JavaScript. Open `site/index.html` through any small web server, for example `python3 -m http.server -d site`.
+
+- **The idea:** the message from macOS is stuck to the page. Pull it off with the plunger, and the answer from Wholdit is under it. The page is a stack of cards in the colours of the tour.
+- **Only real pictures of the app.** They come from `--snapshots`, in light and dark, and are turned into WebP.
+- It keeps the promise of the app: no cookies, no tracking, no request to another server. Its Content Security Policy enforces that.
+- Headlines are in Baloo 2 (Open Font License, in `site/fonts`), text is in the system font.
+- It works with the keyboard, with a screen reader, without JavaScript, and with Reduce Motion.
+- It says only what is true today. When the first download is there, change the section "Get Wholdit".

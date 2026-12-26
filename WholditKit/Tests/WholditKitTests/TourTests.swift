@@ -22,5 +22,5 @@ import Testing
     @Test func withoutAnIconItSaysHowToOpenWholdit() {
         #expect(Labels.tourHiddenText.contains("open Wholdit again")); #expect(!Labels.tourHiddenTitle.contains("up here"))
     }
-    @Test func theDriveInTheTourIsCalledAnExample() { #expect(Labels.tourPulledText.contains("example")) }
+    @Test func theDriveInTheTourIsCalledAnExample() { #expect(TourStep.pull.text.contains("example")); #expect(Labels.tourPulledText.contains("example")) }
 }

@@ -145,8 +145,7 @@ You need macOS 14 or later, [Xcode](https://apps.apple.com/app/xcode/id497799835
 ```bash
 git clone https://github.com/shreyascode11/Wholdit.git
 cd Wholdit
-scripts/build-app.sh
-open build/Build/Products/Debug/Wholdit.app
+open "$(scripts/build-app.sh | tail -1)"
 ```
 
 Look for the plunger in your menu bar, and click it. On its first start, Wholdit offers a practice file, so you can try it when nothing is stuck.

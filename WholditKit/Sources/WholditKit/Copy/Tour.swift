@@ -17,7 +17,7 @@ public enum TourStep: Int, CaseIterable, Sendable {
     public var text: String {
         switch self {
         case .hello: "Your Mac says something is “in use”, but not by what. I do. Pull my handle, and I'll show you."
-        case .pull: "macOS would only say that it's “in use”. I name the app. Grab me and pull it off!"
+        case .pull: "Here's an example. macOS only says “in use”. I name the app. Grab me and pull it off!"
         case .ways: "Use whichever is closest."
         case .more: "Pick one to see what I do about it."
         case .ready: "Click me in the menu bar when something is stuck. Can't see me? Just open Wholdit again."
