@@ -16,8 +16,11 @@ if [ "$1" != "--check" ]; then
   [ -n "$IDENTITY" ] || fail "No Developer ID certificate on this Mac. It comes with the Apple Developer Program: see docs/RELEASE.md. To only build and check, use --check."
 fi
 
-echo "Building…"
 rm -rf "$OUT" && mkdir -p "$OUT"
+echo "Testing the release version…"
+scripts/test.sh -c release -Xswiftc -enable-testing > "$OUT/tests.txt" 2>&1 || { grep -E 'error:|✘' "$OUT/tests.txt" | head -20; fail "The tests don't pass. All of it is in $OUT/tests.txt"; }
+
+echo "Building…"
 xcodegen generate --quiet
 xcodebuild -quiet -project Wholdit.xcodeproj -scheme Wholdit -configuration Release -destination 'generic/platform=macOS' \
   -derivedDataPath build/release-work build

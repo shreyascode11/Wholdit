@@ -254,4 +254,9 @@ final class FakeQuitter: ProcessQuitting {
         #expect(url.path == "/Volumes/\(name)")
         #expect(await FileInspector().inspect(image).findings.isEmpty)
     }
+    /// A hidden disk stays alone too, but not because it belongs to the Mac.
+    @Test func saysTheRealReasonForLeavingADriveAlone() {
+        #expect(Sentences.notEjectable(drive("Data", isInternal: true)) == "Data is part of this Mac, so it can't be ejected.")
+        #expect(Sentences.notEjectable(drive("Hidden", isVisible: false)) == "Hidden is a hidden disk, so I leave it alone.")
+    }
 }

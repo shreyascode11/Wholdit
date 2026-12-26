@@ -1,3 +1,4 @@
+#if DEBUG // the samples aren't in release builds
 import Foundation
 import Testing
 @testable import WholditKit
@@ -29,3 +30,4 @@ import Testing
         }
     }
 }
+#endif

@@ -51,7 +51,7 @@ import Observation
     @discardableResult public func drop(_ urls: [URL], asksFirst: Bool = false) -> Bool {
         let all = disks.mounted()
         guard let url = urls.first, let volume = all.first(where: { $0.url.standardizedFileURL.path == url.standardizedFileURL.path }) else { return false }
-        guard VolumeRules.mayEject(volume, among: all) else { become(.failed(Sentences.notEjectable(volume.name))); return true }
+        guard VolumeRules.mayEject(volume, among: all) else { become(.failed(Sentences.notEjectable(volume))); return true }
         let others = others(than: volume, among: all)
         if others.isEmpty, !asksFirst { eject(volume) } else { become(.confirming(volume, others: others)) }
         return true
@@ -164,7 +164,7 @@ import Observation
                 guard isCurrent(turn) else { return }
                 state = isOut(volume) ? .done(names) : .failed(released.contains(volume.id) ? Sentences.othersStillIn(volume.name) : Sentences.vanished(volume.name))
                 refresh()
-            case .refused: state = .failed(Sentences.notEjectable(volume.name))
+            case .refused: state = .failed(Sentences.notEjectable(volume))
             case .noAnswer: state = .failed(Sentences.noAnswer(volume.name))
             case .failed(let why): state = .failed(Sentences.ejectFailed(volume.name, why))
             }

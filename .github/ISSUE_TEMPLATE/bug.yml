@@ -9,7 +9,7 @@ body:
     id: case
     attributes:
       label: What was stuck?
-      options: [A drive, A file or folder, A port, Something else]
+      options: [A drive, A file or folder, The Trash, A port, A Mac that won't sleep, A sound or a browser tab, An app that jumped to the front, A drive that works only on Mac or only on Windows, Something else]
     validations: { required: true }
   - type: textarea
     id: expected

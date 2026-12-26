@@ -3,11 +3,13 @@
 ## 0.5.0 (not released)
 
 **New**
+- A new look. Every answer shows the stuck thing, the icon of what is holding it, and Plunk pulling it off. On macOS 26 and later, the window is real Liquid Glass.
+- Drives that work on both Mac and Windows. Wholdit says where a drive works, copies your files to your Mac, checks every byte, guides you through erasing the drive in Disk Utility, and copies everything back. It never erases a drive itself.
 - "What jumped to the front?" names the app that came forward by itself, for example while you were typing. No permission needed. Wholdit learns only when you last clicked or pressed a key, never what.
 - "Check the Trash" names the app that keeps the Trash from emptying, even an app that you trashed while it was running. No permission needed. It says "Bin" where Finder does.
 - Right-click any file, folder or drive in Finder and choose "Check with Wholdit".
 - "Who made that sound?" names the app behind a beep, a notification or anything else that used the speakers in the last 10 minutes. It never uses the microphone.
-- In Brave and Chrome it also names the tab that is playing. Pause it, close it, or quit the whole browser. Needs the Accessibility permission, which Wholdit asks for only when you use this.
+- In Brave, Chrome, Edge and Chromium it also names the tab that is playing, in full screen and on other desktops too. Pause it, mute it, show it, close it, or quit the whole browser. Needs the Accessibility permission, which Wholdit asks for only when you use this.
 - Drag any edge or corner to resize the window. Wholdit remembers the size, and Settings has a Reset button.
 - A new Plunk, with arms, shiny eyes and a magnifying glass. The app icon changed too.
 - Click eject anywhere, for example in Finder. If it fails, Wholdit opens and names what is holding the drive.
@@ -19,12 +21,16 @@
 
 **Improved**
 - Wholdit steps behind when it brings another app forward, so it no longer covers a "Do you want to save?" question. It comes back with the result.
+- The buttons at the top match, and lists, settings and text line up on every card.
+- If the Accessibility switch belongs to an older build, Wholdit explains how to renew it.
 - "Stop waiting" when an eject takes long.
 - Command-W closes the window, and Command-Q works on every card.
 - Clearer edges in dark mode, and a warning sign on "Force quit".
 - Podman and Rancher Desktop are explained like Docker and never quit.
 
 **Fixed**
+- The window shrank for a moment after every "Check Again".
+- A hidden disk was called "part of this Mac".
 - A failing drive could make Wholdit wait forever.
 - Some helpers of an app had no "Quit" button.
 - An old result could come back when the window was opened again.
