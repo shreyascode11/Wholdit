@@ -35,6 +35,8 @@ import Observation
     /// How tall the part under Plunk wants to be, and who has to know.
     @ObservationIgnored private(set) var contentHeight: CGFloat = 0
     @ObservationIgnored var onLayout: (() -> Void)?
+    /// There is a result to see, in case the window had stepped aside.
+    @ObservationIgnored var onResult: (() -> Void)?
     private var screenHeight: CGFloat = 1000
 
     func greet() { greets = true; opened += 1 }

@@ -24,8 +24,8 @@ public struct ProcessGuard: Sendable {
         "finder", "dock", "windowserver", "loginwindow", "systemuiserver", "controlcenter", "mds", "mds_stores",
         "backupd", "coreaudiod", "launchd", "diskarbitrationd",
     ]
-    static let engineNames: Set<String> = ["docker", "dockerd", "docker desktop", "orbstack", "orbstack helper", "colima", "limactl"]
-    static let engineApps: Set<String> = ["docker.app", "orbstack.app"]
+    static let engineNames: Set<String> = ["docker", "dockerd", "docker desktop", "orbstack", "orbstack helper", "colima", "limactl", "podman", "gvproxy", "vfkit", "krunkit"]
+    static let engineApps: Set<String> = ["docker.app", "orbstack.app", "podman desktop.app", "rancher desktop.app"]
     static let protectedFolders = ["/system/", "/usr/libexec/", "/usr/sbin/", "/sbin/"]
     static let userAppFolders = [
         "/system/applications/",

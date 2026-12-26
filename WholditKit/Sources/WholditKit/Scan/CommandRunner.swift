@@ -16,11 +16,14 @@ public protocol CommandRunning: Sendable {
 
 /// Runs a tool directly, never through a shell. A timeout keeps the output so far; cancelling throws.
 public struct CommandRunner: CommandRunning {
-    public init() {}
+    /// Only tests replace this.
+    private let signal: @Sendable (pid_t, Int32) -> Void
+    public init() { self.init(signal: { _ = kill($0, $1) }) }
+    init(signal: @escaping @Sendable (pid_t, Int32) -> Void) { self.signal = signal }
 
     public func run(_ executable: URL, _ arguments: [String], timeout: Duration) async throws -> CommandOutput {
         guard executable.isFileURL, executable.path.hasPrefix("/") else { throw CommandError.notAnAbsolutePath }
-        let child = Child()
+        let child = Child(signal: signal)
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { child.start(executable, arguments, timeout, $0) }
         } onCancel: {
@@ -40,6 +43,8 @@ private final class Child: @unchecked Sendable {
     private var openPipes = 2
     private var exited = false
     private var stopped: Stop?
+    private let signal: @Sendable (pid_t, Int32) -> Void
+    init(signal: @escaping @Sendable (pid_t, Int32) -> Void) { self.signal = signal }
 
     func start(_ executable: URL, _ arguments: [String], _ timeout: Duration, _ continuation: CheckedContinuation<CommandOutput, any Error>) {
         queue.async { [self] in
@@ -88,9 +93,11 @@ private final class Child: @unchecked Sendable {
         guard stopped == nil, !exited else { return }
         stopped = reason
         guard process.isRunning else { return }
-        process.terminate()
+        signal(process.processIdentifier, SIGTERM)
         queue.asyncAfter(deadline: .now() + 0.3) { [self] in
-            if !exited, process.isRunning { kill(process.processIdentifier, SIGKILL) }
+            if !exited, process.isRunning { signal(process.processIdentifier, SIGKILL) }
+            // A tool that waits for a broken drive doesn't even react to that. It ends when macOS lets go of it, without us.
+            queue.asyncAfter(deadline: .now() + 0.7) { [self] in finish() }
         }
     }
 
@@ -101,7 +108,8 @@ private final class Child: @unchecked Sendable {
         self.continuation = nil
         for case let pipe as Pipe in [process.standardOutput, process.standardError] { pipe.fileHandleForReading.readabilityHandler = nil }
         if stopped == .cancelled { return continuation.resume(throwing: CancellationError()) }
-        let status = process.terminationStatus
+        guard exited else { return continuation.resume(returning: CommandOutput(outcome: .timedOut, stdout: output[0], stderr: output[1])) }
+        let status = process.terminationStatus // raises an exception while the tool still runs
         let outcome: CommandOutput.Outcome = stopped == .timedOut ? .timedOut : process.terminationReason == .exit ? .exited(status) : .signalled(status)
         continuation.resume(returning: CommandOutput(outcome: outcome, stdout: output[0], stderr: output[1]))
     }

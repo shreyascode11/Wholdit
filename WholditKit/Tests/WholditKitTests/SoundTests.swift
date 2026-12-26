@@ -135,6 +135,19 @@ final class SlowSoundLog: SoundLogReading {
         #expect(Labels.soundRemark(look([], nil, since: nil)) == Labels.soundFailed); #expect(Labels.soundRemark(look([heard(10, 9, 8)])) == nil)
     }
 
+    /// A log that didn't answer once says nothing about what it said before.
+    @Test @MainActor func aSilentLogDoesNotEraseWhatIsKnown() async throws {
+        final class Flaky: SoundLogReading {
+            let count = OSAllocatedUnfairLock(initialState: 0)
+            func sounds() async -> [LoggedSound]? { count.withLock { $0 += 1; return $0 } == 1 ? [LoggedSound(date: SoundTests.now, pid: 10, name: "Player")] : nil }
+        }
+        let log = Flaky()
+        let m = SoundModel(inspector: SoundInspector(hearing: FakeHearing([], since: ago(9999)), log: log, resolver: Self.resolver, findApp: { _ in nil }, ownPID: 999, now: { Self.now }), browser: FakeTabs([]), quitter: FakeQuitter(), pause: .zero, tick: .milliseconds(1))
+        m.refresh(); for _ in 0..<400 where m.report == nil { try await Task.sleep(for: .milliseconds(5)) }
+        m.refresh(); for _ in 0..<400 where log.count.withLock({ $0 }) < 2 { try await Task.sleep(for: .milliseconds(5)) }
+        try await Task.sleep(for: .milliseconds(50)); #expect(m.report?.makers.count == 1)
+    }
+
     /// One beep brings several bits of news. Starting over each time would delay the answer, for as long as anything plays.
     @Test @MainActor func steadyNewsDoesNotDelayTheAnswer() async throws {
         let hearing = FakeHearing([], since: ago(9999)), log = SlowSoundLog()

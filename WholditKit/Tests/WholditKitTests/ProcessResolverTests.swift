@@ -49,6 +49,14 @@ import Testing
         let p = try #require(resolver([snap("\(chrome)/Contents/Helpers/crashpad", pid: 30)]).resolve(30))
         #expect(p.displayName == "Google Chrome"); #expect(p.quitTarget == nil)
     }
+    /// macOS itself starts some helpers of an app, so the app isn't their parent.
+    @Test func helperStartedByMacOSBelongsToTheOnlyRunningCopy() throws {
+        let xpc = snap("\(chrome)/Contents/XPCServices/Reader.xpc/Contents/MacOS/Reader", pid: 31), main = snap("\(chrome)/Contents/MacOS/Google Chrome", pid: 10), second = snap("\(chrome)/Contents/MacOS/Google Chrome", pid: 12)
+        #expect(resolver([xpc, main], [10: app("Google Chrome", chrome)]).resolve(31)?.quitTarget?.pid == 10)
+        #expect(resolver([xpc, main, second], [10: app("Google Chrome", chrome), 12: app("Google Chrome", chrome)]).resolve(31)?.quitTarget == nil, "two copies run, and we can't tell whose it is")
+        #expect(resolver([xpc, main], [10: app("Google Chrome", "/Users/x/Google Chrome.app")]).resolve(31)?.quitTarget == nil, "another copy on the disk")
+        #expect(resolver([xpc, snap("\(chrome)/Contents/MacOS/Google Chrome", pid: 10, uid: 502)], [10: app("Google Chrome", chrome)]).resolve(31)?.quitTarget == nil, "another user's")
+    }
     @Test func systemNamesOnlyForRealSystemPaths() throws {
         let r = resolver([snap("/System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds", pid: 40, uid: 0), snap("/Users/user/bin/mds", pid: 41)])
         #expect(r.resolve(40)?.displayName == "Spotlight"); #expect(r.resolve(40)?.kind == .system)

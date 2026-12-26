@@ -48,7 +48,7 @@ struct PanelView: View {
                 }
             }
             .animation(Theme.quick, value: panel.isOver)
-            .onChange(of: mood) { _, new in panel.cardChanged(); if new == .popped { preferences.pop() } }
+            .onChange(of: mood) { _, new in panel.cardChanged(); panel.onResult?(); if new == .popped { preferences.pop() } }
             .onChange(of: Labels.announcement(model.state)) { _, text in
                 if let text { AccessibilityNotification.Announcement(text).post() }
             }
@@ -99,7 +99,9 @@ struct PanelView: View {
         case .confirming(let volume, let others):
             Message(title: "\(Labels.ejectName(volume.name))?", text: Labels.confirm(volume, others))
             Actions { Button(Labels.cancel) { model.reset() }.keyboardShortcut(.cancelAction) } main: { Button(Labels.ejectAll) { model.eject(volume) } }
-        case .inspecting(let volume): Message(title: Labels.ejecting(volume), text: Labels.looking, isBusy: true)
+        case .inspecting(let volume):
+            Message(title: Labels.ejecting(volume), text: Labels.looking, isBusy: true)
+            StopWhenSlow { model.reset() }
         case .blocked(let problem): BlockedCard(model: model, problem: problem)
         case .waiting(_, let blocker, let stage):
             WaitingCard(blocker: blocker, stage: stage, text: Labels.waiting(blocker, stage),
@@ -129,6 +131,17 @@ struct Message: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// A way out for the rare time when macOS needs very long. It stays hidden at first, because most ejects take half a second.
+struct StopWhenSlow: View {
+    let onStop: () -> Void
+    @ViewState private var isSlow = false
+
+    var body: some View {
+        Group { if isSlow { Button(Labels.stopWaiting, action: onStop).buttonStyle(PanelButtonStyle(fills: true)).keyboardShortcut(.cancelAction) } }
+            .task { try? await Task.sleep(for: .seconds(3)); if !Task.isCancelled { isSlow = true } }
     }
 }
 

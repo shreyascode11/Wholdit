@@ -66,12 +66,13 @@ public struct ProcessResolver: Sendable {
         processes.snapshot(of: pid).map { chain(from: $0).dropFirst().map(\.identity.pid) } ?? []
     }
 
-    /// The app's main process: this one, or a parent from the same bundle.
+    /// The app's main process: this one, or a parent from the same bundle. macOS itself starts some helpers,
+    /// so without such a parent it's the running app from that bundle, but only when there is exactly one.
     private func owner(of start: ProcessSnapshot, bundle: String) -> ProcessIdentity? {
-        chain(from: start).first { step in
-            guard let path = apps.app(for: step.identity.pid)?.bundlePath else { return false }
-            return ProcessGuard.standardized(path) == bundle
-        }?.identity
+        func isMain(_ app: AppInfo?) -> Bool { app?.bundlePath.map(ProcessGuard.standardized) == bundle }
+        if let parent = chain(from: start).first(where: { isMain(apps.app(for: $0.identity.pid)) }) { return parent.identity }
+        let running = apps.all().filter { isMain($0.value) }.map(\.key)
+        return running.count == 1 ? processes.snapshot(of: running[0])?.identity : nil
     }
 
     private func host(of start: ProcessSnapshot) -> HostApp? {

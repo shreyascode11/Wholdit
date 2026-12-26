@@ -14,7 +14,19 @@
 - When macOS's own security check holds a drive, Wholdit says so in plain words.
 - When a drive shares its disk with others, the card says which ones eject too.
 
+**Improved**
+- Wholdit steps behind when it brings another app forward, so it no longer covers a "Do you want to save?" question. It comes back with the result.
+- "Stop waiting" when an eject takes long.
+- Command-W closes the window, and Command-Q works on every card.
+- Clearer edges in dark mode, and a warning sign on "Force quit".
+- Podman and Rancher Desktop are explained like Docker and never quit.
+
 **Fixed**
+- A failing drive could make Wholdit wait forever.
+- Some helpers of an app had no "Quit" button.
+- An old result could come back when the window was opened again.
+- The window opened at every login when the menu bar icon was hidden.
+- A file dragged over the icon and dropped elsewhere left the window open.
 - Safari, and apps with web pages in them, are now named instead of "com.apple.WebKit.GPU".
 - An app that had just been opened could be listed as keeping the Mac awake.
 - After Wholdit freed a drive, macOS's own message could stay on "Trying to eject" forever. Now it changes to "was ejected", and OK closes it.

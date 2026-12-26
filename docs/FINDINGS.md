@@ -246,6 +246,23 @@ Tried with separate copies of both browsers and our own test pages. Answer: **ye
 - Changing another browser's tabs with AppleScript was dropped. It needs a second permission, and it reached the wrong copy of the browser.
 - Not tested: Edge, Safari, Firefox, a page that asks "Leave site?", and tabs in the Brave sidebar.
 
+## An outside review, checked (26 December 2026)
+
+Each claim was compared with the code, and measured where possible.
+
+| Claim | Result |
+|---|---|
+| A tool stuck inside macOS makes `CommandRunner` wait forever | **True.** Now it gives up 1 second after the timeout |
+| No way out of a slow eject | **True.** "Stop waiting" appears after 3 seconds |
+| Finder's ejects are ignored for an hour after a cancelled eject | False. The mark always ends with the eject, after 30 seconds at most |
+| An old file card comes back after a disk image was ejected | **True.** Fixed, for all finished results |
+| Listening for sounds costs too much | False. 0.04 s of processor time in 30 s with sound playing and the window closed. Checking once a second is needed, because macOS doesn't tell when one program stops while another goes on |
+| Without the log, beeps are missed and Wholdit doesn't say so | False. They are heard through `systemsoundserverd` and listed as "A short sound". But a log that failed once did erase older names. Fixed |
+| Podman and Rancher Desktop could be quit | **True.** Now explained like Docker. Not tried with the real apps |
+| Helpers that macOS starts have nothing to quit | **True.** Now it's their app, when exactly one copy is running |
+| Unlocking thousands of files blocks the app | False. 4,003 files take 0.07 s |
+| The window opens at every login when the icon is hidden | **True.** Fixed, but not tried with a real login |
+
 ## Hand tests still open
 
 Results go here.

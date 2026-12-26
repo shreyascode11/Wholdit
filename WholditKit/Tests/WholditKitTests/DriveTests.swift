@@ -50,6 +50,13 @@ final class FakeQuitter: ProcessQuitting {
     }
     let row = OpenFileProcess(pid: 50, command: "VLC", user: "user", files: [OpenFile(descriptor: .open("3"), access: "r", name: "/Volumes/USB/lecture.mp4")])
 
+    /// A drive that is failing can keep macOS busy for half a minute.
+    @Test func aSlowEjectCanBeLeftAloneAndIsForgotten() async throws {
+        let d = FakeDisks([drive("USB")], [.failed("slow"), .ejected], delay: .milliseconds(80)); let m = model(d)
+        m.eject(drive("USB")); try await Task.sleep(for: .milliseconds(20)); #expect(m.state.isBusy)
+        m.reset(); try await Task.sleep(for: .milliseconds(150)); #expect(m.state.isIdle, "the old answer comes too late")
+        m.eject(drive("USB")); try await settle(m) { $0.isDone }
+    }
     @Test func freeDriveEjectsInOneStep() async throws {
         let d = FakeDisks([drive("USB")], [.ejected]); let m = model(d)
         m.eject(drive("USB")); try await settle(m) { $0.isDone }

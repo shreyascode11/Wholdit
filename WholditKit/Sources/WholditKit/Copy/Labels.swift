@@ -14,6 +14,7 @@ public enum Labels {
     public static let details = "Details"
     public static let shown = "Shown", hidden = "Hidden"
     public static let quitWholdit = "Quit Wholdit"
+    public static let closeWindow = "Close"
     public static let openPanel = "Wholdit. Drop something that is stuck here."
     public static let stopWaiting = "Stop waiting"
     public static let keepWaiting = "Keep waiting"
@@ -347,7 +348,13 @@ public enum Labels {
         if case .brewService(let name) = advice { "brew services stop \(name)" } else { nil }
     }
     static func containerApp(_ h: PortHolder) -> String {
-        h.blocker.bundlePath.map { AppPath.appName($0) } ?? "Colima"
+        if let app = h.blocker.bundlePath { return AppPath.appName(app) }
+        let path = h.blocker.processes.first?.executablePath.lowercased() ?? ""
+        return switch AppPath.baseName(path) {
+        case "colima": "Colima"
+        case "limactl", "ssh": "Colima or Lima" // of ssh, only their own tunnels get here
+        default: path.contains("podman") ? "Podman" : "the app that runs it"
+        }
     }
     public static func waiting(_ h: PortHolder, _ stage: WaitStage) -> String {
         if stage == .asked { return "I'll check the port as soon as it closes." }

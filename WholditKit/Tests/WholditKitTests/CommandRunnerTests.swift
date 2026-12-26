@@ -32,6 +32,17 @@ import Testing
         let pid = try #require(pid_t(String(decoding: r.stdout, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)))
         #expect(!exists(pid))
     }
+    /// A failing drive or a server that is gone can hold a tool inside macOS, where not even SIGKILL reaches it.
+    /// Here our signals are simply not sent, which looks the same from outside.
+    @Test func aToolThatCannotBeEndedIsNotWaitedFor() async throws {
+        let stubborn = CommandRunner(signal: { _, _ in }), start = ContinuousClock.now
+        let r = try await stubborn.run(URL(fileURLWithPath: "/bin/sh"), ["-c", "echo early; exec sleep 6"], timeout: .milliseconds(500))
+        #expect(r.outcome == .timedOut); #expect(r.stdout == Data("early\n".utf8)); #expect(ContinuousClock.now - start < .seconds(4))
+        let task = Task { try await stubborn.run(URL(fileURLWithPath: "/bin/sleep"), ["6"], timeout: .seconds(60)) }
+        try await Task.sleep(for: .milliseconds(200)); task.cancel()
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(ContinuousClock.now - start < .seconds(5.5))
+    }
     @Test func cancellingEndsTheChild() async throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("wholdit-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: file) }

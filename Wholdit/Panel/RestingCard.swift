@@ -24,7 +24,7 @@ struct RestingCard: View {
         HStack {
             Button(Labels.settings, action: onSettings).buttonStyle(QuietButtonStyle()).keyboardShortcut(",")
             Spacer()
-            Button(Labels.quitWholdit) { NSApp.terminate(nil) }.buttonStyle(QuietButtonStyle()).keyboardShortcut("q")
+            Button(Labels.quitWholdit) { NSApp.terminate(nil) }.buttonStyle(QuietButtonStyle())
         }
     }
 

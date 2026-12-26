@@ -123,7 +123,15 @@ struct WaitingCard: View {
         }
         if asksAboutForce {
             // Waiting is the main button and what Return does. Force quit is never the default.
-            Actions { Button(Labels.forceConfirm(blocker)) { onForce() }.disabled(!canConfirm) } main: { Button(Labels.keepWaiting) { asksAboutForce = false } }
+            Actions {
+                Button { onForce() } label: {
+                    HStack(spacing: Theme.tight + 2) {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning).accessibilityHidden(true)
+                        Text(Labels.forceConfirm(blocker))
+                    }
+                }
+                .disabled(!canConfirm)
+            } main: { Button(Labels.keepWaiting) { asksAboutForce = false } }
         } else {
             Actions {
                 Button(Labels.stopWaiting) { onStop() }

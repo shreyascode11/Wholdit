@@ -168,7 +168,7 @@ Name the thing, say what it is doing, then offer the fix.
 
 ## Accessibility
 
-- Everything works with the keyboard. Escape closes the panel.
+- Everything works with the keyboard. Escape and Command-W close the panel.
 - VoiceOver reads the headline first, then the button. Plunk is decorative and hidden from it.
 - Text contrast is at least 4.5:1. Check both colour modes.
 - Never use colour alone to show state.

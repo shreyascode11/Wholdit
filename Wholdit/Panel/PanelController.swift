@@ -7,6 +7,17 @@ import WholditKit
 private final class FloatingPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override func cancelOperation(_ sender: Any?) { close() }
+    /// When the last click or key press in this window was, on the clock that counts since the Mac started.
+    private(set) var lastUse: TimeInterval = 0
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown || event.type == .keyDown { lastUse = ProcessInfo.processInfo.systemUptime }
+        super.sendEvent(event)
+    }
+    /// Nothing was clicked or typed anywhere else since.
+    var wasUsedLast: Bool {
+        let quiet = [CGEventType.leftMouseDown, .keyDown].map { CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) }.min() ?? 0
+        return ProcessInfo.processInfo.systemUptime - quiet < lastUse + 0.1
+    }
 }
 
 /// The window can appear without focus, and its buttons should still work with one click.
@@ -43,6 +54,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         state.cardHeight = preferences.cardHeight
         // Not right away: this arrives in the middle of a layout.
         state.onLayout = { [weak self] in Task { self?.fit() } }
+        state.onResult = { [weak self] in self?.comeBack() }
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(otherAppCameForward), name: NSWorkspace.didActivateApplicationNotification, object: nil)
         panel.delegate = self
         panel.title = "Wholdit"
         panel.titleVisibility = .hidden
@@ -128,7 +141,32 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         fit()
     }
 
-    var isOpen: Bool { panel.isVisible }
+    /// Open, and not behind another app's window.
+    var isInFront: Bool { panel.isVisible && panel.level == .floating }
+    /// After "Show Word" or "Open System Settings", the window would lie on top of what it just showed.
+    /// When the user switches apps, it stays, because they may be getting something to drop on it.
+    @objc private func otherAppCameForward() {
+        guard panel.isVisible, panel.level == .floating else { return }
+        Task { [panel] in
+            try? await Task.sleep(for: .milliseconds(700)) // macOS counts a click up to half a second late
+            if panel.wasUsedLast { panel.level = .normal }
+        }
+    }
+    /// Without taking the focus.
+    private func comeBack() {
+        guard panel.isVisible, panel.level != .floating else { return }
+        panel.level = .floating
+        panel.orderFrontRegardless()
+    }
+    /// For a window that opened because something was dragged over the icon. If it's let go elsewhere, nobody needs the window.
+    func closeUnlessSomethingIsDropped() {
+        Task { [weak self] in
+            while NSEvent.pressedMouseButtons & 1 != 0 { try? await Task.sleep(for: .milliseconds(100)) }
+            try? await Task.sleep(for: .milliseconds(500))
+            guard let self, self.panel.isVisible, self.host.rootView.showsDropArea, !self.panel.frame.contains(NSEvent.mouseLocation) else { return }
+            self.close()
+        }
+    }
     func close() { panel.close() }
     /// A drop always wins over whatever was being looked at.
     func drop(_ urls: [URL]) {
@@ -162,14 +200,24 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         }
     }
 
+    /// What was finished when the window closed is old news when it opens again.
+    private func forgetOldResults() {
+        if model.state.isDone { model.reset(); files.reset() } // the file was a disk image, and its disk is out now
+        switch files.state { case .free, .clear: files.reset(); default: break }
+        if case .released = sleep.state { sleep.reset() }
+        if case .stopped = sounds.state { sounds.reset() }
+        if case .free = ports.state { ports.reset() }
+    }
+
     /// Under the menu bar icon, or near the top right when the icon is hidden.
     func open(under icon: NSRect?, takesFocus: Bool = true) {
         let show = { [panel] in takesFocus ? panel.makeKeyAndOrderFront(nil) : panel.orderFrontRegardless() }
+        panel.level = .floating
         sounds.isShown = true
         sounds.refresh()
         guard !panel.isVisible else { sleep.refresh(); return show() }
         keepFresh()
-        if model.state.isDone { model.reset() } // old news by now
+        forgetOldResults()
         model.refresh()
         ports.refresh()
         sleep.refresh()

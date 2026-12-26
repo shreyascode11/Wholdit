@@ -83,7 +83,7 @@ public enum SoundState: Sendable {
             self?.hasNews = false
             let logged = await inspector.log.sounds()
             guard let self else { return }
-            self.logged = logged
+            if let logged { self.logged = logged } // no answer this time says nothing about before
             await updateTabs()
             isLooking = false
             if hasNews, isShown { look(after: self.pause) }

@@ -29,9 +29,9 @@ import WholditKit
         let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, preferences: preferences)
         self.panel = panel
         icon = StatusItemController(
-            onClick: { [weak self] in panel.isOpen ? panel.close() : self?.openPanel() },
+            onClick: { [weak self] in panel.isInFront ? panel.close() : self?.openPanel() },
             // Opens on hover, so there is a big target when the icon is hard to hit.
-            onHover: { [weak self] isOver in if isOver { self?.openPanel() } },
+            onHover: { [weak self] isOver in if isOver, !panel.isInFront { self?.openPanel(); panel.closeUnlessSomethingIsDropped() } },
             onDrop: { [weak self] urls in self?.openPanel(); panel.drop(urls) })
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(drivesChanged), name: name, object: nil)
@@ -40,14 +40,21 @@ import WholditKit
         model.onNoticed = { [weak self] in self?.panel?.showNotice(under: self?.icon?.frameOnScreen) }
         watcher = EjectWatcher { [model] news in Task { @MainActor in model.noticed(news) } }
         sounds.start()
-        // The icon needs a moment to appear. If it stays hidden, the window is the only way in.
-        Task { try? await Task.sleep(for: .seconds(1)); if !preferences.hasSeenWelcome || icon?.frameOnScreen == nil { openPanel() } }
+        // The icon needs a moment to appear. If it stays hidden, the window is the only way in. But nobody asked for a window at login.
+        let isLogin = Self.wasOpenedAtLogin
+        Task { try? await Task.sleep(for: .seconds(1)); if !preferences.hasSeenWelcome || !isLogin && icon?.frameOnScreen == nil { openPanel() } }
+    }
+
+    /// macOS says so in the event that opens the app. Only valid while launching.
+    private static var wasOpenedAtLogin: Bool {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        return event?.eventID == kAEOpenApplication && event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
     }
 
     /// Opening the app again always shows the window, even when the icon is hidden behind the notch.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { openPanel(); return false }
 
-    /// Never visible, but without it Command-V does nothing in the port field.
+    /// Never visible, but without it Command-V does nothing in the port field, and Command-W and Command-Q do nothing on most cards.
     private func editMenu() -> NSMenu {
         let edit = NSMenu(title: Labels.edit)
         edit.addItem(withTitle: Labels.cut, action: #selector(NSText.cut(_:)), keyEquivalent: "x")
@@ -57,6 +64,11 @@ import WholditKit
         let main = NSMenu(), item = NSMenuItem()
         item.submenu = edit
         main.addItem(item)
+        let window = NSMenu(), windowItem = NSMenuItem()
+        window.addItem(withTitle: Labels.closeWindow, action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        window.addItem(withTitle: Labels.quitWholdit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        windowItem.submenu = window
+        main.addItem(windowItem)
         return main
     }
 

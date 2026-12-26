@@ -27,7 +27,7 @@ struct PortCard: View {
 private struct HeldPortCard: View {
     let ports: PortModel
     let report: PortReport
-    @ViewState private var hasCopied = false
+    @ViewState private var copied: UUID?
 
     /// With a single holder, its fix is the main button. Otherwise "Check again" is.
     private var onlyOne: PortHolder? { report.holders.count == 1 && hasFix(report.holders[0]) ? report.holders[0] : nil }
@@ -85,13 +85,13 @@ private struct HeldPortCard: View {
         case .quit: Button(Labels.free(holder, port: report.port, isOnlyOne: onlyOne != nil)) { ports.quit(holder) }
         case .airPlay: Button(Labels.openSettings) { NSWorkspace.shared.open(Labels.airPlaySettings) }
         case .brewService:
-            Button(hasCopied ? Labels.copied : Labels.copyCommand) {
+            Button(copied == holder.id ? Labels.copied : Labels.copyCommand) {
                 guard let command = Labels.command(holder.advice) else { return }
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(command, forType: .string)
-                hasCopied = true
+                copied = holder.id
                 AccessibilityNotification.Announcement(Labels.copied).post()
-                Task { try? await Task.sleep(for: .seconds(2)); hasCopied = false }
+                Task { try? await Task.sleep(for: .seconds(2)); if copied == holder.id { copied = nil } }
             }
         case .container, .otherUser, .system, .closeYourself: EmptyView()
         }

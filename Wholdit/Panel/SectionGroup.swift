@@ -21,6 +21,7 @@ struct GroupSurface<Content: View>: View {
             .padding(.horizontal, Theme.gap).padding(.vertical, Theme.tight)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.group, in: .rect(cornerRadius: Theme.groupCorner))
+            .overlay { RoundedRectangle(cornerRadius: Theme.groupCorner).strokeBorder(Theme.line).allowsHitTesting(false).accessibilityHidden(true) }
     }
 }
 

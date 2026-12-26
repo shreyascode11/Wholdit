@@ -101,6 +101,11 @@ final class StepProbe: PortProbing, @unchecked Sendable {
             let r = await inspector(scan: scan(row(60, "*:8080")), probe: FakeProbe(state: .taken), processes: [process], arguments: [60: arguments]).check(8080)
             #expect(r.holders.map(\.advice) == [.container]); #expect(r.holders[0].blocker.quitTarget == nil)
         }
+        for (path, app) in [("/opt/homebrew/Cellar/podman/5.6.0/libexec/podman/gvproxy", "Podman"), ("/Applications/Podman Desktop.app/Contents/MacOS/Podman Desktop", "Podman Desktop"), ("/usr/local/bin/colima", "Colima"),
+                            ("/opt/homebrew/bin/limactl", "Colima or Lima"), ("/opt/other/vfkit", "the app that runs it"), ("/Applications/Rancher Desktop.app/Contents/Resources/x", "Rancher Desktop")] {
+            let r = await inspector(scan: scan(row(60, "*:8080")), probe: FakeProbe(state: .taken), processes: [snap(path, pid: 60)]).check(8080)
+            #expect(r.holders.map(\.advice) == [.container], "\(path)"); #expect(r.holders[0].blocker.quitTarget == nil); #expect(Sentences.describe(r.holders[0], port: 8080).hasSuffix("Stop it in \(app)."), "\(path)")
+        }
         // An ordinary ssh tunnel is the user's own business.
         let own = await inspector(scan: scan(row(60, "*:8080")), probe: FakeProbe(state: .taken), processes: [snap("/usr/bin/ssh", pid: 60)], arguments: [60: ["ssh", "-L", "8080:x:80", "host"]]).check(8080)
         #expect(own.holders.map(\.advice) == [.quit])

@@ -35,7 +35,7 @@ Never quit or signal:
 - Any process belonging to another user or root
 - Any executable under `/System`, `/usr/libexec`, `/usr/sbin` or `/sbin`, **except** user apps in `/System/Applications` (Preview, TextEdit, Music) and `/System/Volumes/Preboot/Cryptexes/App/System/Applications` (Safari)
 - By name, whatever the path: `Finder`, `Dock`, `WindowServer`, `loginwindow`, `SystemUIServer`, `ControlCenter`, `mds`, `mds_stores`, `backupd`, `coreaudiod`, `launchd`, `diskarbitrationd`
-- Docker, OrbStack and Colima engine processes
+- Docker, OrbStack, Colima, Lima, Podman and Rancher Desktop engine processes
 
 User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected by path, but shells follow the "Show Terminal" rule.
 

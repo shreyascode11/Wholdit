@@ -129,6 +129,7 @@ Use `@MainActor @Observable` models with an enum for state: one each for drives,
 - Use `NSStatusItem`, because SwiftUI's `MenuBarExtra` gives no reliable control over drops on its icon.
 - For the drop target, try a transparent `NSView` subview on the button that registers for `.fileURL` and passes clicks through. Setting the button window's delegate has been reported not to work. M0 decides.
 - Use one non-activating `NSPanel`, so the user's app keeps focus. It opens under the icon, or near the top right when the icon is hidden. It has a close button and stays open until closed, because dragging something onto it starts with a click elsewhere.
+- The panel floats, but steps behind when its own buttons bring another app forward, such as "Show Word". It comes back with the result, or with a click on the icon. macOS counts clicks up to half a second late, so it waits before deciding.
 - `PanelController.fit()` sets the size of the window. The content only reports how tall it wants to be, and `Preferences` keeps the size that the user dragged.
 - `LSUIElement = YES`: no Dock icon.
 - The menu bar icon can be hidden behind the notch or crowded out. Opening the app again from Finder must show the panel as a normal window that also accepts drops.
