@@ -9,6 +9,11 @@ private final class FloatingPanel: NSPanel {
     override func cancelOperation(_ sender: Any?) { close() }
 }
 
+/// The window can appear without focus, and its buttons should still work with one click.
+private final class FirstClickHost: NSHostingView<PanelView> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 @MainActor final class PanelController {
     private let panel: FloatingPanel
     private let state = PanelState()
@@ -40,7 +45,7 @@ private final class FloatingPanel: NSPanel {
         let material = NSVisualEffectView()
         material.material = .popover
         material.state = .active
-        let host = NSHostingView(rootView: PanelView(model: model, ports: ports, files: files, panel: state, preferences: preferences))
+        let host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, panel: state, preferences: preferences))
         host.rootView.onChoose = { [weak self] in self?.drop($0) }
         for view in [material, host] {
             view.translatesAutoresizingMaskIntoConstraints = false
@@ -70,9 +75,17 @@ private final class FloatingPanel: NSPanel {
         }
     }
 
+    /// For news nobody asked for: the window appears, but typing keeps going where it went before.
+    func showNotice(under icon: NSRect?) {
+        state.showsSettings = false
+        open(under: icon, takesFocus: false)
+    }
+
     /// Under the menu bar icon, or near the top right when the icon is hidden.
-    func open(under icon: NSRect?) {
-        guard !panel.isVisible else { return panel.makeKeyAndOrderFront(nil) }
+    func open(under icon: NSRect?, takesFocus: Bool = true) {
+        let show = { [panel] in takesFocus ? panel.makeKeyAndOrderFront(nil) : panel.orderFrontRegardless() }
+        guard !panel.isVisible else { return show() }
+        if model.state.isDone { model.reset() } // old news by now
         model.refresh()
         ports.refresh()
         let screen = (icon.flatMap { i in NSScreen.screens.first { $0.frame.intersects(i) } } ?? NSScreen.main)?.visibleFrame ?? .zero
@@ -82,7 +95,7 @@ private final class FloatingPanel: NSPanel {
         let x = icon.map { $0.midX - size.width / 2 } ?? screen.maxX - size.width - Theme.padding
         panel.setFrameTopLeftPoint(NSPoint(x: min(max(x, screen.minX + 8), screen.maxX - size.width - 8), y: (icon?.minY ?? screen.maxY) - 8))
         panel.alphaValue = 0
-        panel.makeKeyAndOrderFront(nil)
+        show()
         NSAnimationContext.runAnimationGroup { $0.duration = 0.2; panel.animator().alphaValue = 1 }
         panel.makeFirstResponder(nil) // or the port field would take whatever is being typed
     }

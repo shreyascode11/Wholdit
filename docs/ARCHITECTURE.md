@@ -104,6 +104,7 @@ public protocol CommandRunning: Sendable {
 public protocol OpenFileScanning: Sendable { /* file, folder, volume, port */ }
 public protocol ProcessInspecting: Sendable { /* identity, parent, cwd, name */ }
 public protocol VolumeUnmounting: Sendable { /* siblings, eject */ }
+public final class EjectWatcher { /* hears about ejects started by other programs */ }
 ```
 
 Tests use fakes for these. Integration tests use the real versions against things they create.

@@ -18,7 +18,8 @@ extension DriveModel {
         let states: [(String, DriveState)] = [
             ("idle", .idle), ("idle-empty", .idle), ("confirming", .confirming(usb, others: ["Backup", "Photos"])), ("inspecting", .inspecting(usb)),
             ("blocked", .blocked(problem([preview]))), ("blocked-many", .blocked(problem([preview, shell, spotlight, long], .partial("it took too long")))),
-            ("unknown", .blocked(problem([], .blockedButUnknown))), ("changed", .blocked(problem([preview], note: Sentences.changedWhileLooking))),
+            ("unknown", .blocked(problem([], .blockedButUnknown))), ("blocked-shared", .blocked(DriveProblem(volume: usb, stuckName: usb.name, blockers: [preview], completeness: .complete, others: ["Backup", "Photos"]))),
+            ("changed", .blocked(problem([preview], note: Sentences.changedWhileLooking))),
             ("waiting", .waiting(problem([preview]), for: preview, stage: .asked)), ("waiting-save", .waiting(problem([preview]), for: preview, stage: .mayBeSaving)),
             ("waiting-force", .waiting(problem([preview]), for: preview, stage: .canForce)), ("done", .done(["SANDISK 64"])), ("done-two", .done(["Photos", "Backup"])),
             ("failed", .failed(Sentences.vanished("SANDISK 64"))),

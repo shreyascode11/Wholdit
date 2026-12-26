@@ -10,6 +10,8 @@ public struct Volume: Sendable, Hashable, Identifiable {
     public let isInternal: Bool?
     public let isRoot: Bool
     public let isVisible: Bool
+    /// The same for everything that ejects together.
+    var diskKey: String { disk ?? id }
 }
 
 public enum VolumeRules {

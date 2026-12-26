@@ -13,6 +13,15 @@ import Observation
     private let builder: BlockerBuilder
     private let quitter: any ProcessQuitting
     private let retryPause: Duration
+    /// How long an eject gets before we look at how it went. macOS answers within half a second.
+    private let settle: Duration
+    /// Called when an eject that was started somewhere else has failed, and there is something to show.
+    @ObservationIgnored public var onNoticed: (@MainActor () -> Void)?
+    @ObservationIgnored private var attempts: EjectAttempts
+    /// Disks that Wholdit is ejecting itself, or was a moment ago.
+    @ObservationIgnored private var ours: [String: ContinuousClock.Instant] = [:]
+    /// Volumes that macOS let go of properly, as opposed to being pulled out.
+    @ObservationIgnored private var released: Set<Volume.ID> = []
     /// Every action gets a new number. A result with an old number is dropped.
     @ObservationIgnored private var turn = 0
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -20,12 +29,15 @@ import Observation
     public convenience init() {
         self.init(disks: VolumeActions(), scanner: LsofScanner(), resolver: ProcessResolver(), quitter: ProcessActions(), retryPause: .milliseconds(500))
     }
-    init(disks: any VolumeHandling, scanner: any OpenFileScanning, resolver: ProcessResolver, quitter: any ProcessQuitting, retryPause: Duration) {
+    init(disks: any VolumeHandling, scanner: any OpenFileScanning, resolver: ProcessResolver, quitter: any ProcessQuitting, retryPause: Duration,
+         settle: Duration = .seconds(1), quiet: Duration = .seconds(4)) {
         self.disks = disks; self.scanner = scanner; self.builder = BlockerBuilder(resolver: resolver); self.quitter = quitter; self.retryPause = retryPause
+        self.settle = settle; attempts = EjectAttempts(quiet: quiet)
     }
 
     public func refresh() {
         let all = disks.mounted()
+        released.subtract(all.map(\.id))
         drives = all.filter { VolumeRules.mayEject($0, among: all) }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         companions = Dictionary(uniqueKeysWithValues: drives.map { ($0.id, others(than: $0, among: all)) })
     }
@@ -83,6 +95,47 @@ import Observation
 
     public func reset() { become(.idle); refresh() }
 
+    // MARK: Ejects started somewhere else
+
+    public func noticed(_ news: EjectNews) {
+        switch news {
+        case .asked(let path):
+            released.remove(path)
+            let all = disks.mounted()
+            guard let volume = all.first(where: { $0.id == path }), VolumeRules.mayEject(volume, among: all) else { return }
+            attempts.add(volume)
+            if let until = ours[volume.diskKey], until > .now { return attempts.setTold(volume) }
+            guard attempts.startLooking(volume) else { return }
+            Task { [weak self, settle] in
+                try? await Task.sleep(for: settle)
+                await self?.look(at: volume)
+            }
+        case .released(let path):
+            released.insert(path)
+            if let problem = state.problem, isOut(problem.volume) { become(.done([problem.volume.name] + problem.others)); refresh() }
+        }
+    }
+
+    /// Only looks. The eject belongs to whoever asked for it.
+    private func look(at volume: Volume) async {
+        defer { attempts.stopLooking(volume) }
+        guard mayInterrupt, isStillIn(volume) else { return }
+        let problem = await diagnose(volume, refusedBy: nil, stuck: nil, note: nil)
+        guard mayInterrupt, isStillIn(volume), !attempts.wasTold(volume) else { return }
+        // With nobody to name, wait for a second try. It proves that the first one failed and isn't just slow.
+        guard !problem.blockers.isEmpty || attempts.wasRepeated(volume) else { return }
+        attempts.setTold(volume)
+        become(.blocked(problem))
+        onNoticed?()
+    }
+
+    private var mayInterrupt: Bool { !state.isBusy && state.waitStage == nil }
+    private func isStillIn(_ volume: Volume) -> Bool { disks.mounted().contains { $0.id == volume.id && $0.disk == volume.disk } }
+    /// macOS let go of this volume, and nothing else on its disk is in use.
+    private func isOut(_ volume: Volume) -> Bool {
+        released.contains(volume.id) && !disks.mounted().contains { $0.diskKey == volume.diskKey }
+    }
+
     // MARK: Steps
 
     private func tryEject(_ volume: Volume, attempts: Int, _ turn: Int) async {
@@ -90,7 +143,9 @@ import Observation
         let names = [volume.name] + others(than: volume, among: all)
         for attempt in 1...attempts {
             guard isCurrent(turn) else { return }
+            ours[volume.diskKey] = .now + .seconds(3600)
             let result = await disks.eject(volume)
+            ours[volume.diskKey] = .now + .milliseconds(500) // the news about it can arrive a little later
             guard isCurrent(turn) else { return }
             switch result {
             case .ejected: state = .done(names); return refresh()
@@ -98,7 +153,12 @@ import Observation
                 // Right after an app quits, macOS can need a moment.
                 if attempt < attempts { try? await Task.sleep(for: retryPause); continue }
                 await findBlockers(volume, refusedBy: pid, stuck: stuck, note: nil, turn)
-            case .vanished: state = .failed(Sentences.vanished(volume.name)); refresh()
+            case .vanished:
+                // Finder keeps trying too, and may have been faster. The news about that can take a moment.
+                for _ in 0..<20 where !isOut(volume) { try? await Task.sleep(for: .milliseconds(50)) }
+                guard isCurrent(turn) else { return }
+                state = isOut(volume) ? .done(names) : .failed(released.contains(volume.id) ? Sentences.othersStillIn(volume.name) : Sentences.vanished(volume.name))
+                refresh()
             case .refused: state = .failed(Sentences.notEjectable(volume.name))
             case .noAnswer: state = .failed(Sentences.noAnswer(volume.name))
             case .failed(let why): state = .failed(Sentences.ejectFailed(volume.name, why))
@@ -108,16 +168,24 @@ import Observation
     }
 
     private func findBlockers(_ volume: Volume, refusedBy pid: pid_t?, stuck: URL?, note: String?, _ turn: Int) async {
-        let affected = VolumeRules.sharing(volume, among: disks.mounted())
+        let problem = await diagnose(volume, refusedBy: pid, stuck: stuck, note: note)
+        if isCurrent(turn) { state = .blocked(problem) }
+    }
+
+    private func diagnose(_ volume: Volume, refusedBy pid: pid_t?, stuck: URL?, note: String?) async -> DriveProblem {
+        let all = disks.mounted(), affected = VolumeRules.sharing(volume, among: all)
         let scan = await scanner.volumes(affected.map(\.url))
-        guard isCurrent(turn) else { return }
         var rows = scan.processes
         // The refusal names one process, and it can be one that lsof isn't allowed to see.
         if let pid, pid > 0, !rows.contains(where: { $0.pid == pid }) { rows.append(OpenFileProcess(pid: pid, command: "", user: "", files: [])) }
         let blockers = builder.blockers(from: rows)
         let completeness: Completeness = blockers.isEmpty ? .blockedButUnknown : scan.status.completeness
-        let stuckName = affected.first { $0.url.path == stuck?.path }?.name ?? volume.name
-        state = .blocked(DriveProblem(volume: volume, stuckName: stuckName, blockers: blockers, completeness: completeness, note: note))
+        // macOS says which volume is stuck. Without that, it's the one with the open files.
+        let files = rows.flatMap(\.files).map(\.name)
+        let stuckVolume = affected.first { $0.url.path == stuck?.path }
+            ?? affected.first { v in stuck == nil && files.contains { $0 == v.id || $0.hasPrefix(v.id + "/") } }
+        return DriveProblem(volume: volume, stuckName: stuckVolume?.name ?? volume.name, blockers: blockers, completeness: completeness, note: note,
+                            others: others(than: volume, among: all))
     }
 
     private func explain(_ error: any Error, _ problem: DriveProblem, _ turn: Int) async {

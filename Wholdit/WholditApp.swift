@@ -8,6 +8,7 @@ import WholditKit
     private let preferences = Preferences()
     private var panel: PanelController?
     private var icon: StatusItemController?
+    private var watcher: EjectWatcher?
 
     static func main() {
         let app = NSApplication.shared
@@ -33,6 +34,9 @@ import WholditKit
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(drivesChanged), name: name, object: nil)
         }
+        // Clicking eject in Finder should tell you who is holding the drive, too.
+        model.onNoticed = { [weak self] in self?.panel?.showNotice(under: self?.icon?.frameOnScreen) }
+        watcher = EjectWatcher { [model] news in Task { @MainActor in model.noticed(news) } }
         // The icon needs a moment to appear. If it stays hidden, the window is the only way in.
         Task { try? await Task.sleep(for: .seconds(1)); if !preferences.hasSeenWelcome || icon?.frameOnScreen == nil { openPanel() } }
     }

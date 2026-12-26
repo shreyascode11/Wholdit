@@ -15,6 +15,8 @@ struct BlockedCard: View {
         if problem.blockers.count > 4 { ScrollView { list }.frame(height: 300) } else if !problem.blockers.isEmpty { list }
         if let remark = Sentences.completeness(problem) { Text(remark).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
 
+        if !problem.others.isEmpty { Text(Labels.alsoEjects(problem.others)).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
+
         Actions {
             Button(Labels.back) { model.reset() }
             if onlyOne != nil { Button(Labels.tryAgain) { model.retry() } }

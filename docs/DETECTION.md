@@ -69,6 +69,17 @@ If it fails, the error's `userInfo` can contain `NSFileManagerUnmountDissentingP
 
 After the user's fix, wait up to 3 seconds for the process to exit, then eject again. Show "Safe to unplug" only when the completion handler reports no error.
 
+### Ejects started somewhere else
+
+`EjectWatcher` asks Disk Arbitration to be told about every unmount (`DARegisterDiskUnmountApprovalCallback`) and always answers "no objection". This covers Finder, `diskutil`, `hdiutil` and `umount`.
+
+- The callback comes **before** the eject and never says how it went. Wait one second. If the volume is still mounted, scan it.
+- Finder asks again every 2.2 seconds while its message is open. Requests less than 4 seconds apart are one attempt, and the user hears about it once.
+- If nobody can be named, stay silent until the same volume is asked for a second time. That proves that the first request failed and isn't just slow.
+- Ignore requests that Wholdit made itself, and don't interrupt a quit that is in progress.
+- Only look. Never eject, because the user asked another program to do that.
+- When the volume path becomes empty while the hardware is still there, macOS let go of it properly. When no other volume on that disk is mounted, "Safe to unplug" is true. If the hardware is gone too, it may have been pulled out, so don't say it.
+
 ### Known holders
 
 | Holder | What to say | Fix |

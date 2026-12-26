@@ -64,6 +64,7 @@ public enum Sentences {
     public static let couldNotAsk = "I couldn't ask it to quit. Try closing it yourself."
     public static func notEjectable(_ name: String) -> String { "\(clean(name)) is part of this Mac, so it can't be ejected." }
     public static func vanished(_ name: String) -> String { "\(clean(name)) was disconnected before macOS finished with it. Check your files the next time you plug it in." }
+    public static func othersStillIn(_ name: String) -> String { "\(clean(name)) is out, but something else on the same disk is still connected. Don't unplug it yet." }
     public static func noAnswer(_ name: String) -> String { "macOS is still trying to eject \(clean(name)). Don't unplug it yet." }
     public static func ejectFailed(_ name: String, _ why: String) -> String { "\(clean(name)) couldn't be ejected. macOS says: \(clean(why))" }
 

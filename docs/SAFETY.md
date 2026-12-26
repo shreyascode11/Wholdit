@@ -45,6 +45,7 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 
 - Never force an eject in v1. Don't offer it as a fallback.
 - Never say "Safe to unplug" on a timeout, a guess, or because the volume disappeared from a list.
+- If another program ejected it, say "Safe to unplug" only when macOS reported the release while the hardware was still there, and nothing else on that disk is mounted.
 - If the drive vanished because someone pulled it out, say so plainly.
 - Name every volume on the disk that will eject.
 

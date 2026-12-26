@@ -8,6 +8,8 @@ public struct DriveProblem: Sendable {
     public let completeness: Completeness
     /// Something to say first, such as why the last step didn't work.
     public var note: String?
+    /// The other drives on the same disk. They eject along with this one.
+    public var others: [String] = []
 }
 
 public enum DriveState: Sendable {

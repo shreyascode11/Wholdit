@@ -186,4 +186,38 @@ final class FakeQuitter: ProcessQuitting {
             throw error
         }
     }
+
+    /// The whole way: another program asks macOS to eject, macOS refuses, and we name who is holding it.
+    @MainActor @Test func ejectStartedByAnotherProgramIsNoticed() async throws {
+        let name = "WH-\(UUID().uuidString.prefix(6))-N"
+        let image = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).dmg")
+        defer { try? FileManager.default.removeItem(at: image) }
+        _ = try await sh("/usr/bin/hdiutil", ["create", "-size", "20m", "-fs", "APFS", "-volname", name, "-type", "UDIF", image.path])
+        let attached = try await sh("/usr/bin/hdiutil", ["attach", "-noautoopen", image.path])
+        let disk = try #require(attached.split(whereSeparator: \.isWhitespace).first.map(String.init))
+        try #require(disk.hasPrefix("/dev/disk"))
+        do {
+            let model = DriveModel(), path = "/Volumes/\(name)"
+            // Other tests eject their own disks at the same time.
+            let watcher = EjectWatcher { news in if news.path == path { Task { @MainActor in model.noticed(news) } } }
+            defer { withExtendedLifetime(watcher) {} }
+            let file = "\(path)/lecture.txt"; try "x".write(toFile: file, atomically: true, encoding: .utf8)
+            let holder = Process(); holder.executableURL = URL(fileURLWithPath: "/usr/bin/tail"); holder.arguments = ["-f", file]; holder.standardOutput = FileHandle.nullDevice
+            try holder.run(); defer { if holder.isRunning { holder.terminate() } }
+            try await Task.sleep(for: .milliseconds(500))
+
+            #expect(try await CommandRunner().run(URL(fileURLWithPath: "/usr/sbin/diskutil"), ["eject", disk], timeout: .seconds(30)).outcome != .exited(0))
+            for _ in 0..<100 where model.state.problem == nil { try await Task.sleep(for: .milliseconds(100)) }
+            #expect(model.state.problem?.blockers.flatMap(\.processes).map(\.pid) == [holder.processIdentifier])
+
+            holder.terminate(); try await Task.sleep(for: .milliseconds(300))
+            _ = try await sh("/usr/sbin/diskutil", ["eject", disk])
+            for _ in 0..<50 where !model.state.isDone { try await Task.sleep(for: .milliseconds(100)) }
+            guard case .done(let names) = model.state else { Issue.record("\(model.state)"); return }
+            #expect(names == [name])
+        } catch {
+            _ = try? await sh("/usr/bin/hdiutil", ["detach", disk])
+            throw error
+        }
+    }
 }

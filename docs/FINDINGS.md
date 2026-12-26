@@ -158,6 +158,17 @@ What the code does now:
 - Checked inside the real window: the demo from welcome to pop with only the Return key, Escape (also from the port field), and that the top edge stays put when the content changes.
 - Not tested: VoiceOver itself, Reduce Motion switched on in System Settings, and open at login. Turning that on would have changed this Mac's settings.
 
+## Ejects started somewhere else (26 December 2026, macOS 27.2.1)
+
+The first hand test ended in Finder's own message: "one or more programs may be using it", without a name. So Wholdit now listens for ejects from anywhere.
+
+- Disk Arbitration's unmount approval callback fired for `diskutil eject`, `diskutil unmount`, `hdiutil detach` and `umount`, both when they failed and when they worked. Finder's requests are in the system log in the same form.
+- Finder retried every 2.2 s for about 30 s while its message was open.
+- After a clean release the volume path became empty 0.12 s before the hardware disappeared, so the two can be told apart.
+- Checked in the running app with a disk image: the window opened from closed with the right name, stayed as it was during retries, showed "Safe to unplug" after the release, and the front app kept its focus.
+- Fixed on the way: if Finder's retry was faster than Wholdit's, Wholdit said that the drive "was disconnected before macOS finished with it".
+- Not tested: a drive that is really pulled out, and Finder's own message next to our window.
+
 ## Hand tests still open
 
 Results go here.
