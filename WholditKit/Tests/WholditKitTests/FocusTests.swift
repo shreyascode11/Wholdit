@@ -141,6 +141,7 @@ final class FakeInput: InputReading {
     /// The real clock of this Mac. Only that it answers.
     @Test func macOSTellsWhenWithoutAPermission() {
         let i = SystemInput().now()
-        #expect(i.any >= 0); #expect(i.any <= i.click + 1); #expect(i.any <= i.key + 1)
+        // Not that "any" is the latest: on a Mac without a keyboard and mouse, macOS counts special events only as those.
+        for ago in [i.click, i.key, i.modifier, i.any] { #expect(ago >= 0); #expect(ago.isFinite) }
     }
 }
