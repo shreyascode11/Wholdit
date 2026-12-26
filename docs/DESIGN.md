@@ -93,6 +93,8 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 └──────────────────────────────────┘
 ```
 
+**What jumped to the front?** comes after the drives, but only when something did. An empty section would suggest that Wholdit sees everything.
+
 Rows sit in groups with 10 pt corners. Ports are folded, because most people never need them, and stay open once someone opens them.
 
 **Quit…**, **Stop…** (for small tools) and **Free…** open a card and close nothing. Things that Wholdit can't quit say **Details** instead.

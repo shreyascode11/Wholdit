@@ -20,7 +20,7 @@ wholdit/
 │   ├── Sources/WholditKit/
 │   │   ├── Model/                  Target, Blocker, Reason, Remedy, Diagnosis
 │   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner, TreeWalk
-│   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, BrowserTabs, and the watchers for ejects and sound
+│   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, BrowserTabs, and the watchers for ejects, sound and the front app
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
 │   │   ├── Flow/                   DriveModel, PortModel and FileModel: the states of each screen
 │   │   ├── Act/                    ProcessActions, VolumeActions, FileActions

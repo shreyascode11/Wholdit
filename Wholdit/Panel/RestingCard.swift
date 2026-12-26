@@ -6,6 +6,7 @@ struct RestingCard: View {
     let ports: PortModel
     let sleep: SleepModel
     let sounds: SoundModel
+    let focus: FocusModel
     let preferences: Preferences
     let isOver: Bool
     let rowsShown: Double
@@ -19,6 +20,7 @@ struct RestingCard: View {
         SectionGroup(title: Labels.drives) {
             if model.drives.isEmpty { GroupNote(Labels.noDrives) } else { GroupRows(items: model.drives, shown: rowsShown, row: row) }
         }
+        if !focus.jumps.isEmpty { FocusSection(focus: focus, rowsShown: rowsShown.isInfinite ? rowsShown : 1.5) }
         SleepSection(sleep: sleep, rowsShown: rowsShown.isInfinite ? rowsShown : min(rowsShown, 2.5))
         SoundSection(sounds: sounds, most: rowsShown.isInfinite ? 6 : 2)
         PortsSection(ports: ports, rowsShown: rowsShown, isOpen: preferences.showsPorts) { preferences.showsPorts.toggle() }

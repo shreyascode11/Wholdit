@@ -210,6 +210,23 @@ For Brave, Chrome, Edge and Chromium. All tabs of a browser play through one hel
 - What can't be seen: tabs in windows on another desktop, tabs that don't fit in the tab strip, and calls and floating videos, where the browser shows another word instead. Then say so.
 - Safari and Firefox are named as apps, without tabs.
 
+## Case 6: coming to the front
+
+`NSWorkspace.didActivateApplicationNotification` tells which app came forward, but not why. The why is worked out from how long ago the last input was (`CGEventSource.secondsSinceLastEventType`, no permission needed), in `FocusRules`:
+
+| What happened before | Verdict |
+|---|---|
+| A click or a special key in the last 3 seconds, or Command or Shift in the last 1.5 | The user did it |
+| Another desktop came up, and the trackpad or pointer moved in the last 3 seconds | The user swiped |
+| The app is younger than 30 seconds, and there was input since just before it started | The user opened it |
+| No key press in the last 3 seconds either | **By itself** |
+| A key press in the last 1.5 seconds, and at least 3 more after it came | **While typing.** Return can open an app too, but then people wait for it |
+| Anything else | Not sure, so nothing is listed |
+
+- **macOS counts input in batches**, up to half a second late and dated up to half a second early. So look 0.6 seconds later, and again after 1 more second for the typing.
+- Not listed: the lock screen and what follows it, the next app after one closed, an app that returns within a minute because the other one stepped back, and Wholdit.
+- **What can't be seen:** a small floating panel can take the keyboard without coming forward, and macOS says nothing about that. Nor does it say who asked an app to come forward. So never say "nothing did it", and never "it did this on purpose".
+
 ## Web pages inside apps
 
 Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

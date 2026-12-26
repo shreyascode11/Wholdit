@@ -7,6 +7,7 @@ import WholditKit
     private let files = FileModel()
     private let sleep = SleepModel()
     private let sounds = SoundModel()
+    private let focus = FocusModel()
     private let preferences = Preferences()
     private var panel: PanelController?
     private var icon: StatusItemController?
@@ -26,7 +27,7 @@ import WholditKit
         if let folder = Snapshots.folder("--icon") { AppIconView.write(to: folder); return NSApp.terminate(nil) }
         #endif
         NSApp.mainMenu = editMenu()
-        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, preferences: preferences)
+        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences)
         self.panel = panel
         icon = StatusItemController(
             onClick: { [weak self] in panel.isInFront ? panel.close() : self?.openPanel() },
@@ -40,6 +41,7 @@ import WholditKit
         model.onNoticed = { [weak self] in self?.panel?.showNotice(under: self?.icon?.frameOnScreen) }
         watcher = EjectWatcher { [model] news in Task { @MainActor in model.noticed(news) } }
         sounds.start()
+        focus.start()
         NSApp.servicesProvider = self
         // The icon needs a moment to appear. If it stays hidden, the window is the only way in. But nobody asked for a window at login.
         let isLogin = Self.wasOpenedAtLogin

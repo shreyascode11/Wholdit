@@ -59,10 +59,11 @@ import Observation
     func fit(screenHeight: CGFloat) { self.screenHeight = screenHeight }
     /// How many rows a long list shows before it scrolls, so that the last buttons stay on small displays.
     /// The half row hints that there is more. Everything but the drives and ports needs up to 694 points, and 834 with the ports unfolded.
+    /// Apps that jumped to the front add up to 124.
     /// In a window with a height of its own, lists are whole and the window scrolls.
-    func rowsShown(portsOpen: Bool) -> Double {
+    func rowsShown(portsOpen: Bool, jumps: Int = 0) -> Double {
         if startHeight != nil { return .infinity }
-        let rows = (screenHeight - (portsOpen ? 834 : 694)) / Theme.row / (portsOpen ? 2 : 1)
+        let rows = (screenHeight - (portsOpen ? 834 : 694) - (jumps == 0 ? 0 : 44 + Theme.row * CGFloat(min(jumps, 2)))) / Theme.row / (portsOpen ? 2 : 1)
         return min(4.5, max(1.5, (rows - 0.5).rounded(.down) + 0.5))
     }
 }

@@ -32,6 +32,10 @@ Battery empty in the morning? Wholdit lists every app that is keeping your Mac a
 
 Is it one of your forty browser tabs? In Brave and Chrome, Wholdit names the tab. **Pause** it, **close** it, or quit the browser. This part needs the Accessibility permission, and Wholdit asks for it only when you press **Stop…**. Everything else works without it.
 
+### Something stole your cursor
+
+You're typing, and suddenly the words go nowhere. Another app came to the front. Wholdit names it, tells you how often it did that in the last hour, and lets you quit it. It needs no permission: macOS tells it **when** you last pressed a key, never **which** one.
+
 ### Files that won't delete, and ports in use
 
 <table>
@@ -59,6 +63,7 @@ An app that closes other apps has to earn your trust.
 - **It leaves macOS alone.** Finder, system processes and other users' programs are off limits.
 - **It never goes online.** No accounts, no analytics.
 - **It never listens.** No microphone, and no sound is recorded.
+- **It never sees what you type.** Only how long ago you last pressed a key or clicked, to tell your own doing from an app's.
 - **It never looks into your web pages.** With your permission it reads the names of tabs, and only in a browser that is making a sound. Nothing is saved.
 - **It doesn't guess.** If it can't find the answer, it tells you.
 

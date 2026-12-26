@@ -157,4 +157,21 @@ extension SleepModel {
         return states.map { name, state, report in let m = SleepModel(); m.state = state; m.report = report; return (name, m) }
     }
 }
+
+extension FocusModel {
+    public static func samples() -> [(name: String, model: FocusModel)] {
+        func jump(_ name: String, _ kind: Blocker.Kind, _ path: String, count: Int = 1, age: TimeInterval, typing: Bool = false, quit: Bool = true) -> FocusJump {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path, userID: 501)
+            return FocusJump(blocker: Blocker(id: UUID(), displayName: name, kind: kind, processes: [i], evidence: [], quitTarget: quit ? i : nil, host: nil, bundlePath: AppPath.outermostApp(in: path)), count: count, age: age, whileTyping: typing)
+        }
+        let once = jump("FaceTime", .app, "/System/Applications/FaceTime.app/x", age: 130), often = jump("App Store", .app, "/System/Applications/App Store.app/x", count: 3, age: 20, typing: true)
+        let message = jump("A macOS message", .system, "/System/Library/CoreServices/CoreServicesUIAgent.app/x", age: 700, quit: false), typing = jump("Photos", .app, "/System/Applications/Photos.app/x", age: 5, typing: true)
+        let states: [(String, FocusState, [FocusJump])] = [
+            ("focus-list", .idle, [typing]), ("focus-many", .idle, [often, once, message]), ("focus-once", .shown(once, note: nil), [once]), ("focus-often", .shown(often, note: nil), [often]),
+            ("focus-system", .shown(message, note: nil), [message]), ("focus-refused", .shown(often, note: Sentences.couldNotAsk), [often]), ("focus-waiting", .waiting(often, stage: .mayBeSaving), [often]),
+            ("focus-force", .waiting(often, stage: .canForce), [often]), ("focus-closed", .closed("App Store"), []),
+        ]
+        return states.map { name, state, jumps in let m = FocusModel(); m.state = state; m.jumps = jumps; return (name, m) }
+    }
+}
 #endif

@@ -7,6 +7,7 @@ struct PanelView: View {
     let files: FileModel
     let sleep: SleepModel
     let sounds: SoundModel
+    let focus: FocusModel
     let panel: PanelState
     let preferences: Preferences
     /// For things picked with the button instead of dropped.
@@ -20,12 +21,13 @@ struct PanelView: View {
     private var mood: Mood {
         if panel.isOver { return .eager }
         if panel.showsSettings || showsWelcome { return .idle }
-        return !model.state.isIdle ? model.state.mood : !files.state.isIdle ? files.state.mood : !sleep.state.isIdle ? sleep.state.mood : !sounds.state.isIdle ? sounds.state.mood : ports.mood
+        return !model.state.isIdle ? model.state.mood : !files.state.isIdle ? files.state.mood : !sleep.state.isIdle ? sleep.state.mood : !sounds.state.isIdle ? sounds.state.mood : !focus.state.isIdle ? focus.state.mood : ports.mood
     }
-    private var showsWelcome: Bool { !preferences.hasSeenWelcome && model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle }
+    private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle }
+    private var showsWelcome: Bool { !preferences.hasSeenWelcome && nothingIsOpen }
 
     /// The start screen has a drop area that lights up. Everywhere else the whole window does.
-    var showsDropArea: Bool { !panel.showsSettings && !showsWelcome && model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle }
+    var showsDropArea: Bool { !panel.showsSettings && !showsWelcome && nothingIsOpen }
 
     var body: some View {
         VStack(spacing: Theme.gap) {
@@ -61,6 +63,9 @@ struct PanelView: View {
             .onChange(of: Labels.announcement(sounds.state)) { _, text in
                 if let text { AccessibilityNotification.Announcement(text).post() }
             }
+            .onChange(of: Labels.announcement(focus.state)) { _, text in
+                if let text { AccessibilityNotification.Announcement(text).post() }
+            }
             .onChange(of: Labels.announcement(ports.state) ?? ports.typedError) { _, text in
                 if let text { AccessibilityNotification.Announcement(text).post() }
             }
@@ -90,8 +95,8 @@ struct PanelView: View {
     @ViewBuilder private var stateCard: some View {
         switch model.state {
         case .idle:
-            if !files.state.isIdle { FileCard(files: files) { model.drop([$0]) } } else if !sleep.state.isIdle { SleepCard(sleep: sleep) } else if !sounds.state.isIdle { SoundCard(sounds: sounds) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
-                RestingCard(model: model, ports: ports, sleep: sleep, sounds: sounds, preferences: preferences, isOver: panel.isOver, rowsShown: panel.rowsShown(portsOpen: preferences.showsPorts), onChoose: onChoose, onTrash: { files.checkTrash() }) {
+            if !files.state.isIdle { FileCard(files: files) { model.drop([$0]) } } else if !sleep.state.isIdle { SleepCard(sleep: sleep) } else if !sounds.state.isIdle { SoundCard(sounds: sounds) } else if !focus.state.isIdle { FocusCard(focus: focus) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
+                RestingCard(model: model, ports: ports, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences, isOver: panel.isOver, rowsShown: panel.rowsShown(portsOpen: preferences.showsPorts, jumps: focus.jumps.count), onChoose: onChoose, onTrash: { files.checkTrash() }) {
                     preferences.refreshLoginItem()
                     panel.showsSettings = true
                 }

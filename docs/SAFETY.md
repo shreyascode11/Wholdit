@@ -74,6 +74,7 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 - "Copy report" (for bug reports) replaces the home folder with `~` and shows the text before copying.
 - **Sound:** Wholdit learns which program uses the speakers, never what is playing. From the system log it reads only two kinds of lines: who asked for a short sound, and which app showed a notification. Not the text of notifications. Nothing is saved.
 - **Browser tabs:** only with the Accessibility permission, only while the window is open, and only in a browser that uses the speakers at that moment. Wholdit reads the names of its tabs and the buttons on them. It never goes into a web page, and tab names are never logged or saved.
+- **Coming to the front:** Wholdit asks macOS how many seconds ago the last click and key press were, and how many key presses there were in total. It can't learn which keys. The list of apps lives in memory for an hour and is gone when Wholdit quits
 
 - **The Trash:** to find what is open in it, Wholdit goes through the list of all files that the user's apps have open. It keeps only those in the Trash. The rest is never shown or saved.
 
@@ -93,7 +94,7 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Rule | Code | Test |
 |---|---|---|
 | Ask, wait ten seconds, confirm, then force | `ProcessActions.forceQuit` | `forceNeedsAPoliteAttemptTenSecondsAndAConfirmation`, `aReusedPIDDoesNotInheritThePoliteAttempt` |
-| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel`, `SoundModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting`, `quittingAsksFirstAndForcesOnlyWhenTold` |
+| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel`, `SoundModel`, `FocusModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting`, `quittingAsksFirstAndForcesOnlyWhenTold` |
 | Identity is read again right before a signal | `ProcessActions.check` | `anyChangeInIdentityBlocksTheSignal`, `identityChangeStartsOver` |
 | Protected processes, other users, PID 0 and 1, Wholdit itself | `ProcessGuard`, called by `ProcessActions` | `protectedIsRefusedByActionsThemselves`, `specialPIDsAreRefused`, `otherUsersAreRefused`, `symlinkToAProtectedPlaceIsRefused` |
 | Containers and shells are explained, never quit | `ProcessActions.check`, `PortInspector` | `containersAreExplainedAndNeverQuit`, `theColimaTunnelIsRefusedByTheActionsToo`, `shellsAndAppHelpersAreNotSignalled` |
@@ -110,6 +111,7 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | The play key never leaves another player running | `SoundModel.canPause`, `pauseOrMute` | `pauseIsOnlyForTheOnlySound`, `aPlayerThatWasStartedByMistakeIsStoppedAgain`, `anotherTabThatWokeUpIsStoppedAgain` |
 | "Paused", "Muted" and "Tab closed" only after checking | `BrowserTabs`, `SoundModel.stop` | `nothingIsClaimedThatDidNotHappen` |
 | No look at tabs without permission | `SoundModel.updateTabs`, `open` | `theListNamesTheTab`, `permissionIsAskedOnTheCardAndNoticed` |
+| No app is blamed for what the user did | `FocusRules.verdict`, `FocusModel.judge` | `aClickOrAShortcutBeforeItMeansTheUserDidIt`, `inputThatIsCountedLateStillCounts`, `anAppThatIsStillOpeningWasProbablyOpenedByTheUser`, `theNextAppAfterOneClosedIsNoThief` |
 | No shell strings, file names are hostile | `CommandRunner`, `Sentences.clean` | `argumentsAreNotInterpreted`, `hostilePathStaysOneArgumentAfterTheSeparator`, `hostileNamesCantAddLines`, `strangeNames` |
 | A scan that failed is never "nothing found" | `LsofScanner`, `PortProbe` | `exitOneWithErrorIsNotNothing`, `silentToolsNeverMakeABusyPortFree`, `aPartialCheckIsNeverCalledFree` |
 | No network code | `scripts/release.sh` refuses a build that links a networking framework | The script. `PortProbe` opens a socket only to ask macOS whether a port is free, and never connects |

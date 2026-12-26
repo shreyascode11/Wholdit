@@ -34,20 +34,22 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private let files: FileModel
     private let sleep: SleepModel
     private let sounds: SoundModel
+    private let focus: FocusModel
     private var freshness: Task<Void, Never>?
     private let host: FirstClickHost
     private var heightBeforeDrag: CGFloat = 0
 
-    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, preferences: Preferences) {
+    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences) {
         self.model = model
         self.ports = ports
         self.files = files
         self.sleep = sleep
         self.sounds = sounds
+        self.focus = focus
         self.preferences = preferences
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: preferences.width, height: 200),
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
-        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, panel: state, preferences: preferences, scrolls: true))
+        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, scrolls: true))
         host.sizingOptions = [] // the window decides, see `fit`
         super.init()
         state.startHeight = preferences.startHeight
@@ -176,6 +178,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if !files.state.isIdle { files.reset() }
         if !sleep.state.isIdle { sleep.reset() }
         if !sounds.state.isIdle { sounds.reset() }
+        if !focus.state.isIdle { focus.reset() }
         if !model.drop(urls, asksFirst: asksFirst) {
             if !model.state.isIdle { model.reset() }
             files.check(urls)
@@ -196,6 +199,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
                 guard let self, self.panel.isVisible else { return }
                 if self.sleep.state.isIdle { self.sleep.refresh() }
                 self.sounds.updateAges()
+                self.focus.updateAges()
             }
         }
     }
@@ -206,6 +210,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         switch files.state { case .free, .clear: files.reset(); default: break }
         if case .released = sleep.state { sleep.reset() }
         if case .stopped = sounds.state { sounds.reset() }
+        if focus.state.isClosed { focus.reset() }
         if case .free = ports.state { ports.reset() }
     }
 
@@ -215,6 +220,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         panel.level = .floating
         sounds.isShown = true
         sounds.refresh()
+        focus.updateAges()
         guard !panel.isVisible else { sleep.refresh(); return show() }
         keepFresh()
         forgetOldResults()

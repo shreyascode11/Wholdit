@@ -3,6 +3,7 @@
 ## 0.5.0 (not released)
 
 **New**
+- "What jumped to the front?" names the app that came forward by itself, for example while you were typing. No permission needed. Wholdit learns only when you last clicked or pressed a key, never what.
 - "Check the Trash" names the app that keeps the Trash from emptying, even an app that you trashed while it was running. No permission needed. It says "Bin" where Finder does.
 - Right-click any file, folder or drive in Finder and choose "Check with Wholdit".
 - "Who made that sound?" names the app behind a beep, a notification or anything else that used the speakers in the last 10 minutes. It never uses the microphone.

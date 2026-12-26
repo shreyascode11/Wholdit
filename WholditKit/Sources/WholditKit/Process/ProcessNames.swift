@@ -55,6 +55,8 @@ enum ProcessNames {
         case "softwareupdated": "Software Update"
         case "sharingd": "AirDrop"
         case "controlcenter": "Control Center"
+        case "usernotificationcenter", "coreservicesuiagent": "A macOS message"
+        case "securityagent": "A macOS password window"
         case "quicklookuiservice", "quicklookd", "quicklooksatellite": "Quick Look"
         default: nil
         }
