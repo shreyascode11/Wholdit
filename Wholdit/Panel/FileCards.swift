@@ -4,6 +4,7 @@ import WholditKit
 /// Everything the panel shows about one file or folder.
 struct FileCard: View {
     let files: FileModel
+    let onEject: (URL) -> Void
 
     var body: some View {
         switch files.state {
@@ -11,7 +12,7 @@ struct FileCard: View {
         case .inspecting(let url, let checked):
             Message(title: Labels.checkingFile(url), text: Labels.fileProgress(checked), isBusy: true)
             Button(Labels.cancel) { files.reset() }.buttonStyle(PanelButtonStyle(fills: true)).keyboardShortcut(.cancelAction)
-        case .found(let problem): FoundFileCard(files: files, problem: problem)
+        case .found(let problem): FoundFileCard(files: files, problem: problem, onEject: onEject)
         case .confirmingUnlock(let problem, let items):
             Message(title: Labels.unlockQuestion(items.count), text: Labels.unlockScope(problem.url))
             Actions { Button(Labels.cancel) { files.cancelUnlock() }.keyboardShortcut(.cancelAction) } main: { Button(Labels.unlockAll(items.count)) { files.confirmUnlock() } }
@@ -31,6 +32,7 @@ struct FileCard: View {
 private struct FoundFileCard: View {
     let files: FileModel
     let problem: FileProblem
+    let onEject: (URL) -> Void
 
     private var processes: [ProcessIdentity] { problem.findings.compactMap(\.blocker).flatMap(\.processes) }
     private var mainFix: Finding? { problem.mainFix.map { problem.findings[$0] } }
@@ -73,7 +75,7 @@ private struct FoundFileCard: View {
         switch reason {
         case .locked, .lockedByOther, .folderLocked: "lock.fill"
         case .noPermission, .noPermissionInside, .ownedByOther, .accessRule: "hand.raised.fill"
-        case .readOnlyVolume: "externaldrive.fill"
+        case .readOnlyVolume, .openAsDisk: "externaldrive.fill"
         case .protectedBySystem: "gearshape.fill"
         case .missing, .notAllowed, .heldBy: "questionmark.circle.fill"
         }
@@ -84,6 +86,7 @@ private struct FoundFileCard: View {
         case .unlock(let items): Button(Labels.unlock(finding, items.count)) { files.unlock(items) }
         case .quit(let blocker): Button(Labels.quit(blocker, isOnlyOne: false)) { files.quit(blocker) }
         case .reveal(let host): Button(Labels.show(finding.blocker?.host?.name ?? "")) { files.show(host) }
+        case .eject(let disk): Button(Labels.ejectName(disk.lastPathComponent)) { onEject(disk) }
         case .explainOnly: EmptyView()
         }
     }

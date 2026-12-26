@@ -14,6 +14,7 @@ public enum Sentences {
     public static func describe(_ finding: Finding) -> String {
         switch finding.reason {
         case .heldBy(let blocker): held(blocker)
+        case .openAsDisk(let name): "It's open as the disk “\(clean(name))”. Eject that disk first."
         case .missing: "There's nothing at that location."
         case .locked(let kind?, 0): "This \(name(kind)) is locked."
         case .locked(let kind?, let n): "This \(name(kind)) and \(things(n)) inside it are locked."
@@ -42,6 +43,7 @@ public enum Sentences {
         case .workingFolder(let path): return "\(name) is working inside \(fileName(path))\(more)."
         case .runningFrom(let path): return "\(name) is running from here (\(fileName(path)))\(more)."
         case .isRunning: return "\(name) is running."
+        case .openFile(let path) where b.kind == .shell && b.host != nil: return "Something in a \(clean(b.host?.name ?? "")) window has \(fileName(path)) open\(more)."
         case .openFile(let path): return "\(name) has \(fileName(path)) open\(more)."
         }
     }

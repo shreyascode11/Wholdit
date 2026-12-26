@@ -56,6 +56,7 @@ extension FileModel {
             ("file-confirm", .confirmingUnlock(problem(project, []), ids(13))),
             ("file-no-permission", .found(problem(notes, [plain(.noPermission(folder: "shared")), plain(.accessRule(.file)), held]))),
             ("file-system", .found(problem(url("Safari.app"), [plain(.protectedBySystem)]))), ("file-read-only", .found(problem(notes, [plain(.readOnlyVolume)]))),
+            ("file-disk-image", .found(problem(url("Installer.dmg"), [Finding(reason: .openAsDisk("Installer"), remedy: .eject(url("Installer")))]))),
             ("file-missing", .found(problem(notes, [plain(.missing)]))), ("file-unknown", .found(problem(notes, [plain(.notAllowed)]))),
             ("file-partial", .found(problem(project, [], .partial("it took too long")))), ("file-first-of-many", .found(problem(notes, [locked], note: Sentences.oneAtATime))),
             ("file-waiting", .waiting(problem(notes, [held]), for: preview, stage: .asked)), ("file-clear", .clear(notes)), ("file-free", .free(long)),

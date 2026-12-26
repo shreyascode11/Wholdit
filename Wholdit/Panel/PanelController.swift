@@ -22,6 +22,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private let ports: PortModel
     private let files: FileModel
     private let sleep: SleepModel
+    private var freshness: Task<Void, Never>?
 
     init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, preferences: Preferences) {
         self.model = model
@@ -84,10 +85,22 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         open(under: icon, takesFocus: false)
     }
 
+    /// The window can stay open for hours, and songs end. Nothing runs while it is closed.
+    private func keepFresh() {
+        freshness?.cancel()
+        freshness = Task { [weak self] in
+            while (try? await Task.sleep(for: .seconds(10))) != nil {
+                guard let self, self.panel.isVisible else { return }
+                if self.sleep.state.isIdle { self.sleep.refresh() }
+            }
+        }
+    }
+
     /// Under the menu bar icon, or near the top right when the icon is hidden.
     func open(under icon: NSRect?, takesFocus: Bool = true) {
         let show = { [panel] in takesFocus ? panel.makeKeyAndOrderFront(nil) : panel.orderFrontRegardless() }
-        guard !panel.isVisible else { return show() }
+        guard !panel.isVisible else { sleep.refresh(); return show() }
+        keepFresh()
         if model.state.isDone { model.reset() } // old news by now
         model.refresh()
         ports.refresh()

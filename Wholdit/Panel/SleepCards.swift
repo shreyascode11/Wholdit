@@ -19,6 +19,7 @@ struct SleepSection: View {
                     }
                 }
                 if let remark = Labels.sleepRemark(report) { GroupNote(remark) }
+                if !report.isReliable { Button(Labels.checkAgain) { sleep.refresh() }.buttonStyle(PanelButtonStyle()).padding(.bottom, Theme.tight * 2) }
             } else {
                 GroupNote(Labels.lookingForSleep)
             }

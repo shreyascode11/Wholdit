@@ -85,7 +85,7 @@ final class FakePower: PowerReading {
         let m = try await open(FakePower([[claim(38463), claim(10683, days: 1)], [claim(10683, days: 1)]]))
         m.quit(); try await settle(m) { $0.isReleased }
         guard case .released(_, let left) = m.state else { return }
-        #expect(Labels.sleepReleased(left) == "caffeinate is still keeping it awake.")
+        #expect(Labels.sleepReleased(left) == "caffeinate is still keeping your Mac awake.")
     }
     @Test func comingBackIsNotSuccess() async throws {
         let m = try await open(FakePower([[claim(38463)], [claim(38463, days: 0)]]))

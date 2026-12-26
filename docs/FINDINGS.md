@@ -172,7 +172,7 @@ The first hand test ended in Finder's own message: "one or more programs may be 
 ## Milestone 6 (26 December 2026)
 
 - A normal Release build only ran on Apple Silicon, and it carried `get-task-allow`, which notarization rejects. Both are fixed in `project.yml`, and `scripts/release.sh` checks them.
-- The README's GIF is the real app: a disk image called USB STICK, a video held open by QuickTime Player, and an eject from another program. The frames come from Wholdit's own window at true speed. The dot that shows the click was added afterwards. The two still pictures show sample data.
+- The README's GIF is the real app: a disk image called USB STICK, a video held open by QuickTime Player, and an eject from another program. The frames come from Wholdit's own window at true speed. The dot that shows the click was added afterwards. The still pictures show sample data.
 - With one app running twice, Wholdit asks only the copy that has the item open, because it follows the parents of that process.
 - Not tested: running on a real Intel Mac, signing and notarizing.
 
@@ -185,6 +185,9 @@ Tried with disk images and programs made for the test:
 | An app opened from a disk image | Named, and the disk was free as soon as it quit |
 | Server, archive tool or copy with a file or folder on the drive | Named |
 | Terminal inside a folder on the drive | Named with the app that hosts it, no quit button |
+| A `.dmg` that is still open as a disk | Held by `diskimages-helper`, and our advice to wait was wrong. Fixed |
+| A Terminal command writing to a file | Named, but the advice `cd ~` was wrong. Fixed |
+| Dev server in a project folder, a video in QuickTime Player, a locked file, a locked folder, another user's file, Safari, AirPlay on port 5000 | All explained correctly |
 | Quick Look of a text file | Didn't hold the drive |
 | A damaged app opened from a disk image | macOS refused to open it, and `syspolicyd` (root) kept the disk for at least a minute. lsof can't see that. The refusal's PID is the only clue |
 

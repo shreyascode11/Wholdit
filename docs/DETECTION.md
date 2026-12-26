@@ -98,6 +98,8 @@ Only claim what we know. An open file does not prove that a video is *playing*, 
 
 A file can have several problems. Run every check and list all the results.
 
+**A disk image that is open as a disk** can't be deleted until the disk is ejected. `hdiutil info -plist` says which disk belongs to the file. Name it and offer to eject it. Don't blame `diskimages-helper` and don't say "wait", because waiting never helps.
+
 **macOS decides, our checks explain.** `faccessat(path, _DELETE_OK, AT_SYMLINK_NOFOLLOW)` answers "may I delete this?" without changing anything. Give a permission or access rule as the reason only when that says no. When it says no and no check explains it, say "I can't tell why". The one exception is macOS's own protection: for `Safari.app` the answer is wrongly yes, so the protection flags count by themselves.
 
 | Check | How | Fix |

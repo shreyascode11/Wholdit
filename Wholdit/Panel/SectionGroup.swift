@@ -52,14 +52,18 @@ struct GroupRow<Leading: View, Trailing: View>: View {
     }
 }
 
-/// Up to a few rows, then a scrolling list. The half row at the bottom hints that there is more.
+/// Up to a few rows, then a scrolling list. The half row at the bottom and a line below say that there is more.
 struct GroupRows<Item: Identifiable, Row: View>: View {
     let items: [Item]
     let shown: Double
     @ViewBuilder let row: (Item) -> Row
 
     var body: some View {
-        if Double(items.count) > shown { ScrollView { rows }.frame(height: Theme.row * shown) } else { rows }
+        // One more row costs less than scrolling for it.
+        if Double(items.count) > shown.rounded(.up) {
+            ScrollView { rows }.frame(height: Theme.row * shown)
+            Text(Labels.scrollHint(items.count)).font(Theme.detail).foregroundStyle(Theme.quiet).padding(.vertical, Theme.tight)
+        } else { rows }
     }
     private var rows: some View {
         VStack(spacing: 0) {

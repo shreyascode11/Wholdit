@@ -33,6 +33,9 @@ import WholditKit
         func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, panel: panel, preferences: p).padding(.top, 28)) }
         all.append(("welcome", plain(PanelState(), preferences(seen: false))))
         all.append(("settings", plain(inSettings, seen)))
+        let asks = preferences(seen: false)
+        asks.loginItem = .needsApproval
+        all.append(("welcome-approval", plain(PanelState(), asks)))
         let waiting = preferences(seen: true)
         waiting.loginItem = .needsApproval
         all.append(("settings-approval", plain(inSettings, waiting)))
@@ -42,11 +45,11 @@ import WholditKit
         all.append(("menu-bar", AnyView(icons.padding(20))))
         let small = PanelState(), many = SleepModel.samples().first { $0.name == "sleep-many" }!.model, lots = PortModel.samples().first { $0.name == "ports-long" }!.model
         small.fit(screenHeight: 800) // a 13-inch MacBook Air with larger text
-        all.append(("small-screen", AnyView(PanelView(model: drives[0].model, ports: lots, files: noFile, sleep: many, panel: small, preferences: unfolded))))
+        all.append(("small-screen", AnyView(PanelView(model: drives[0].model, ports: lots, files: noFile, sleep: many, panel: small, preferences: unfolded).padding(.top, 28))))
         let over = PanelState()
         over.isOver = true
         for sample in drives {
-            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, ports: ports[0].model, files: noFile, sleep: awake, panel: over, preferences: seen)))) }
+            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, ports: ports[0].model, files: noFile, sleep: awake, panel: over, preferences: seen).padding(.top, 28)))) }
             if case .waiting(_, let blocker, .canForce) = sample.model.state {
                 let card = VStack(alignment: .leading, spacing: Theme.gap) { WaitingCard(blocker: blocker, stage: .canForce, text: "", asksAboutForce: true, onShow: { _ in }, onStop: {}, onForce: {}) }
                 all.append(("force-question", AnyView(card.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))

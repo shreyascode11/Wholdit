@@ -121,6 +121,12 @@ func flags(_ f: URL) -> UInt32 { var s = stat(); return lstat(f.path, &s) == 0 ?
         guard case .unlock(let items) = d.findings[0].remedy else { return }
         #expect(try await FileActions().unlock(items, userConfirmed: false).unlocked == 1); #expect(flags(f) == 0)
     }
+    @Test func aTerminalWritingToAFileGetsFittingAdvice() {
+        func shell(_ e: Evidence) -> Finding { Finding(reason: .heldBy(Blocker(id: UUID(), displayName: "zsh", kind: .shell, processes: [], evidence: [e], quitTarget: nil, host: HostApp(name: "Terminal", identity: identity("/t")), bundlePath: nil)), remedy: .explainOnly) }
+        #expect(Labels.explain(shell(.workingFolder("/a/b"))).contains("cd ~"))
+        #expect(Labels.explain(shell(.openFile("/a/b.log"))) == "Something in a Terminal window has `b.log` open. Wait until it's done, or close that window.")
+    }
+
     @Test func aRunningAppIsFoundByItsBundle() async throws {
         let box = try Sandbox(); let app = try box.folder("Demo.app")
         // Like Chrome, which runs from a copy of itself in a hidden folder.

@@ -40,12 +40,16 @@ struct RestingCard: View {
     /// The whole window takes drops. This shows that it does, and offers a click instead.
     private var dropArea: some View {
         VStack(spacing: Theme.tight * 2) {
-            Text(isOver ? Labels.dropNow : Labels.dropHint).foregroundStyle(Theme.quiet)
+            Text(isOver ? Labels.dropNow : Labels.dropHint).foregroundStyle(isOver ? Color.primary : Theme.quiet)
             Button(Labels.chooseFile, action: choose).buttonStyle(PanelButtonStyle())
         }
         .padding(.vertical, Theme.gap)
         .frame(maxWidth: .infinity)
-        .overlay { RoundedRectangle(cornerRadius: Theme.groupCorner).strokeBorder(Theme.outline, style: StrokeStyle(lineWidth: 1, dash: [4, 4])).accessibilityHidden(true) }
+        .background(isOver ? Theme.accent.opacity(0.12) : .clear, in: .rect(cornerRadius: Theme.groupCorner))
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.groupCorner)
+                .strokeBorder(isOver ? Theme.accent : Theme.outline, style: StrokeStyle(lineWidth: isOver ? 2 : 1, dash: [4, 4])).accessibilityHidden(true)
+        }
     }
 
     private func row(_ drive: Volume) -> some View {

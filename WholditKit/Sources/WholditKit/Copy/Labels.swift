@@ -3,7 +3,7 @@ import Foundation
 /// Headlines, buttons and hints.
 public enum Labels {
     public static let whatsStuck = "What's stuck?"
-    public static let dropHint = "Drop a drive, file or app here"
+    public static let dropHint = "Drop a drive, file or folder here"
     public static let drives = "Drives"
     public static let noDrives = "No drives connected."
     public static let eject = "Eject"
@@ -27,6 +27,7 @@ public enum Labels {
     }
     public static let ejectAll = "Eject all of them"
     public static func ejecting(_ v: Volume) -> String { "Ejecting \(Sentences.clean(v.name))…" }
+    public static func scrollHint(_ count: Int) -> String { "Scroll to see all \(count)." }
     public static let looking = "If something is holding it, I'll find out what."
 
     public static func headline(_ p: DriveProblem) -> String {
@@ -43,9 +44,14 @@ public enum Labels {
         case .system where b.displayName == ProcessNames.securityCheck:
             "macOS is still checking an app from this drive for safety. Wait a moment, then try again. If it doesn't finish, restarting your Mac releases the drive."
         case .system: "\(Sentences.clean(b.displayName)) is still busy with this drive. Wait a moment, then try again."
-        case .shell: Sentences.held(b) + " Close it, or type `cd ~` there."
+        case .shell: Sentences.held(b) + shellAdvice(b)
         default: Sentences.held(b) + (b.quitTarget == nil ? " Close it yourself, then try again." : "")
         }
+    }
+    /// `cd ~` only helps a window that is inside the folder.
+    private static func shellAdvice(_ b: Blocker) -> String {
+        let isInside = b.evidence.contains { if case .workingFolder = $0 { true } else { false } }
+        return isInside ? " Close it, or type `cd ~` there." : " Wait until it's done, or close that window."
     }
     /// The drive only ejects by itself when this was the last thing holding it.
     public static func quit(_ b: Blocker, isOnlyOne: Bool) -> String {
@@ -70,7 +76,7 @@ public enum Labels {
     public static let welcomeText = "Drop something stuck in here, and I'll tell you what's holding it."
     public static let tryPractice = "Try it with a practice file"
     public static let skip = "Skip"
-    public static let welcomeLogin = "Then it can also help when Finder can't eject a drive."
+    public static let welcomeLogin = "So it can tell you who is holding a drive when Finder can't eject it."
     public static let practiceName = "Practice file.txt"
     public static let practiceDone = "That's all there is to it. Now try something that's really stuck."
     public static let practiceFailed = "I couldn't make a practice file. Try it with a file of your own."
@@ -99,7 +105,7 @@ public enum Labels {
     public static func sleepRowDetail(_ h: SleepHolder) -> String {
         [ago(h).map { "For \($0)" }, h.usesSound ? "using sound" : nil, h.keepsScreenOn ? "screen too" : nil].compactMap { $0 }.joined(separator: ", ")
     }
-    public static func sleepRowButton(_ h: SleepHolder) -> String { h.blocker.quitTarget == nil ? details : "Stop…" }
+    public static func sleepRowButton(_ h: SleepHolder) -> String { h.blocker.quitTarget == nil ? details : h.blocker.kind == .app ? "Quit…" : "Stop…" }
     public static func sleepRowSpoken(_ h: SleepHolder) -> String { "\(Sentences.clean(h.blocker.displayName)). \(sleepRowDetail(h)). \(sleepRowButton(h))" }
     /// Under the list, or in place of it.
     public static func sleepRemark(_ r: SleepReport) -> String? {
@@ -110,7 +116,7 @@ public enum Labels {
     }
     public static func sleepHeadline(_ h: SleepHolder) -> String { "\(Sentences.clean(h.blocker.displayName)) is keeping your Mac awake" }
     public static func sleepExplain(_ h: SleepHolder) -> String {
-        let since = ago(h).map { "\($0.prefix(1).uppercased() + $0.dropFirst()) ago, it asked macOS to stay awake" + (h.keepsScreenOn ? ", with the screen on." : ".") }
+        let since = ago(h).map { "It has kept your Mac awake for \($0)" + (h.keepsScreenOn ? ", and the screen on too." : ".") }
         let why = if h.usesSound { "It's using sound, so this should end when the sound does." }
             else if h.blocker.displayName == "caffeinate" { "It's a small tool that keeps a Mac awake on purpose" + (h.blocker.host.map { ", started from \(Sentences.clean($0.name))." } ?? ".") }
             else { "That's normal while it plays, downloads or shares something. If it isn't doing that, you can quit it." }
@@ -120,10 +126,10 @@ public enum Labels {
     public static func waitingForSleep(_ b: Blocker, _ stage: WaitStage) -> String {
         stage == .asked ? "Then I'll check if your Mac can sleep." : b.kind == .app ? waiting(b, stage) : "\(Sentences.clean(b.displayName)) hasn't closed yet."
     }
-    public static func sleepReleasedHeadline(_ name: String) -> String { "\(Sentences.clean(name)) let go" }
+    public static func sleepReleasedHeadline(_ name: String) -> String { "\(Sentences.clean(name)) has closed" }
     /// Only promises sleep when nothing at all is left.
     public static func sleepReleased(_ left: SleepReport) -> String {
-        if !left.mine.isEmpty { return "\(list(left.mine.map(\.blocker.displayName))) \(left.mine.count == 1 ? "is" : "are") still keeping it awake." }
+        if !left.mine.isEmpty { return "\(list(left.mine.map(\.blocker.displayName))) \(left.mine.count == 1 ? "is" : "are") still keeping your Mac awake." }
         return left.canSleep ? canSleepNow : sleepRemark(left) ?? sleepFailed
     }
     public static func announcement(_ s: SleepState) -> String? {
@@ -138,7 +144,7 @@ public enum Labels {
 
     // MARK: Files
 
-    public static let chooseFile = "Choose a file…"
+    public static let chooseFile = "Choose…"
     public static let choose = "Choose"
     public static let chooseHint = "Choose the file, folder or app that won't delete."
     public static let nothingFound = "I found nothing blocking it"
@@ -170,7 +176,7 @@ public enum Labels {
         guard let b = f.blocker else { return Sentences.describe(f) }
         return switch b.kind {
         case .system: "\(Sentences.clean(b.displayName)) is busy with this. Wait a moment, then check again."
-        case .shell: Sentences.held(b) + " Close it, or type `cd ~` there."
+        case .shell: Sentences.held(b) + shellAdvice(b)
         default: Sentences.held(b) + (b.quitTarget == nil ? " Close it yourself, then check again." : "")
         }
     }

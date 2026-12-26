@@ -18,6 +18,9 @@ struct PanelView: View {
     }
     private var showsWelcome: Bool { !preferences.hasSeenWelcome && model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle }
 
+    /// The start screen has a drop area that lights up. Everywhere else the whole window does.
+    private var showsDropArea: Bool { !panel.showsSettings && !showsWelcome && model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
             PlunkView(mood: mood)
@@ -29,7 +32,7 @@ struct PanelView: View {
             .padding(.top, -Theme.gap * 2) // the window already leaves room for its close button
             .frame(width: Theme.width, alignment: .leading)
             .overlay {
-                if panel.isOver {
+                if panel.isOver, !showsDropArea {
                     RoundedRectangle(cornerRadius: Theme.panelCorner - 4).strokeBorder(Theme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4])).padding(Theme.tight)
                         .ignoresSafeArea() // around the whole window, not through Plunk
                 }
@@ -66,7 +69,7 @@ struct PanelView: View {
     @ViewBuilder private var stateCard: some View {
         switch model.state {
         case .idle:
-            if !files.state.isIdle { FileCard(files: files) } else if !sleep.state.isIdle { SleepCard(sleep: sleep) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
+            if !files.state.isIdle { FileCard(files: files) { model.drop([$0]) } } else if !sleep.state.isIdle { SleepCard(sleep: sleep) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
                 RestingCard(model: model, ports: ports, sleep: sleep, preferences: preferences, isOver: panel.isOver, rowsShown: panel.rowsShown(portsOpen: preferences.showsPorts), onChoose: onChoose) {
                     preferences.refreshLoginItem()
                     panel.showsSettings = true
@@ -82,7 +85,7 @@ struct PanelView: View {
                         onShow: { model.show($0) }, onStop: { model.stopWaiting() }, onForce: { model.forceQuit(blocker, userConfirmed: true) }).id(blocker.id)
         case .done(let names):
             Message(title: Labels.safe, text: Labels.out(names))
-            Actions { EmptyView() } main: { Button(Labels.done) { model.reset() } }
+            Actions { EmptyView() } main: { Button(Labels.done) { model.reset(); files.checkAgain() } }
         case .failed(let why):
             Message(title: Labels.couldNot, text: why)
             Actions { EmptyView() } main: { Button(Labels.back) { model.reset() } }

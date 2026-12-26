@@ -220,4 +220,19 @@ final class FakeQuitter: ProcessQuitting {
             throw error
         }
     }
+
+    /// Deleting a downloaded installer while its disk is still open.
+    @Test func anImageThatIsOpenAsADiskSaysWhichDisk() async throws {
+        let box = try Sandbox(), name = "WH-\(UUID().uuidString.prefix(6))-I", image = box.url.appendingPathComponent("an installer नोट.dmg")
+        _ = try await sh("/usr/bin/hdiutil", ["create", "-size", "10m", "-fs", "APFS", "-volname", name, "-type", "UDIF", image.path])
+        #expect(await FileInspector().inspect(image).findings.isEmpty)
+        let disk = try #require(try await sh("/usr/bin/hdiutil", ["attach", "-noautoopen", image.path]).split(whereSeparator: \.isWhitespace).first.map(String.init))
+        try #require(disk.hasPrefix("/dev/disk"))
+        let findings = await FileInspector().inspect(image).findings
+        _ = try await sh("/usr/sbin/diskutil", ["eject", disk])
+        #expect(findings.map(Sentences.describe) == ["It's open as the disk “\(name)”. Eject that disk first."])
+        guard case .eject(let url)? = findings.first?.remedy else { Issue.record("\(findings)"); return }
+        #expect(url.path == "/Volumes/\(name)")
+        #expect(await FileInspector().inspect(image).findings.isEmpty)
+    }
 }

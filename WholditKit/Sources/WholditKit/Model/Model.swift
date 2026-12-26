@@ -56,6 +56,8 @@ public enum Reason: Sendable {
     case readOnlyVolume
     case protectedBySystem
     case missing
+    /// A disk image that is open as a disk with this name.
+    case openAsDisk(String)
 }
 
 /// Force quit is deliberately not here. Only `ProcessActions` can allow it, after a polite attempt.
@@ -63,6 +65,8 @@ public enum Remedy: Sendable {
     case reveal(ProcessIdentity)
     case quit(Blocker)
     case unlock([FileID])
+    /// Goes through the drive screens, which have their own rules.
+    case eject(URL)
     case explainOnly
 }
 

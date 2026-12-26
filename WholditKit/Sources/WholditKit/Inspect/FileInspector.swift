@@ -6,10 +6,11 @@ public struct FileInspector: Sendable {
     private let builder: BlockerBuilder
     private let apps: any AppControlling
     private let tree: TreeWalk
+    private let images: any DiskImageReading
 
     public init() { self.init(scanner: LsofScanner(), resolver: ProcessResolver(), apps: RunningApps()) }
-    init(scanner: any OpenFileScanning, resolver: ProcessResolver, apps: any AppControlling, tree: TreeWalk = TreeWalk()) {
-        self.scanner = scanner; self.builder = BlockerBuilder(resolver: resolver); self.apps = apps; self.tree = tree
+    init(scanner: any OpenFileScanning, resolver: ProcessResolver, apps: any AppControlling, tree: TreeWalk = TreeWalk(), images: any DiskImageReading = DiskImages()) {
+        self.scanner = scanner; self.builder = BlockerBuilder(resolver: resolver); self.apps = apps; self.tree = tree; self.images = images
     }
 
     /// `progress` gets the number of items checked so far, for big folders.
@@ -38,8 +39,11 @@ public struct FileInspector: Sendable {
         var findings = Self.lockFindings(facts, report) + facts.otherFindings
         if report.refused > 0 { findings.append(Finding(reason: .noPermissionInside(count: report.refused), remedy: .explainOnly)) }
         let holders = builder.blockers(from: rows, app: facts.kind == .app ? url.path : nil)
+        let disks = await images.mountPoints(of: url)
+        // They all eject together, so one button is enough.
+        if let disk = disks.first { findings.append(Finding(reason: .openAsDisk(disk.lastPathComponent), remedy: .eject(disk))) }
         // Parts of macOS, such as Notification Center, read texts from every app. That never stops an app from being deleted.
-        findings += holders.filter { facts.kind != .app || $0.kind != .system }.map(Self.finding)
+        findings += holders.filter { facts.kind != .app && disks.isEmpty || $0.kind != .system }.map(Self.finding)
         return only(findings, Self.completeness(scan.status, report))
     }
 

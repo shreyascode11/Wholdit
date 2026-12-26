@@ -24,6 +24,8 @@ Click **Eject** in Wholdit, or just eject in Finder like you always do. If macOS
 
 Battery empty in the morning? Wholdit lists every app that is keeping your Mac awake and for how long, and lets you quit it.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/awake-dark.png"><img src="docs/images/awake-light.png" width="340" alt="Wholdit says that Photo Booth has kept the Mac awake for 5 days, and offers to quit it."></picture>
+
 ### Files that won't delete, and ports in use
 
 <table>

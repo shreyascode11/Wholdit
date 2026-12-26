@@ -33,11 +33,11 @@ struct PortsSection: View {
                     }
                     .frame(minHeight: Theme.row).contentShape(.rect)
                 }
-                .buttonStyle(QuietButtonStyle()).accessibilityLabel(Labels.ports).accessibilityValue(isOpen ? Labels.shown : Labels.hidden)
+                .buttonStyle(QuietButtonStyle()).accessibilityLabel(Labels.ports).accessibilityValue("\(Labels.portsSummary(ports.list)). \(isOpen ? Labels.shown : Labels.hidden)")
                 if isOpen {
                     Button { ports.refresh() } label: { Image(systemName: "arrow.clockwise") }
                         .buttonStyle(QuietButtonStyle()).help(Labels.refresh).accessibilityLabel(Labels.refresh)
-                    Button(action: onToggle) { Image(systemName: "chevron.down") }.buttonStyle(QuietButtonStyle()).accessibilityHidden(true)
+                    Button(action: onToggle) { Image(systemName: "chevron.down") }.buttonStyle(QuietButtonStyle()).focusable(false).accessibilityHidden(true)
                 }
             }
             if isOpen {

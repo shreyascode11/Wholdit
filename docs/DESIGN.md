@@ -56,8 +56,8 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 │            (Plunk)               │
 │       What's stuck?              │
 │ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │
-│   Drop a drive, file or app here │
-│        [ Choose a file… ]        │
+│  Drop a drive, file or folder here │
+│           [ Choose… ]            │
 │ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
 │  Drives                          │
 │ ┌──────────────────────────────┐ │
@@ -65,7 +65,7 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 │ └──────────────────────────────┘ │
 │  Keeping your Mac awake          │
 │ ┌──────────────────────────────┐ │
-│ │ Music               [Stop…]  │ │
+│ │ Music               [Quit…]  │ │
 │ │ For 8 minutes, using sound   │ │
 │ └──────────────────────────────┘ │
 │ ┌──────────────────────────────┐ │
@@ -77,7 +77,7 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 
 Rows sit in groups with 10 pt corners. Ports are folded, because most people never need them, and stay open once someone opens them.
 
-**Stop…** and **Free…** open a card and close nothing. Things that Wholdit can't quit say **Details** instead.
+**Quit…**, **Stop…** (for small tools) and **Free…** open a card and close nothing. Things that Wholdit can't quit say **Details** instead.
 
 ### Blocked
 
@@ -139,4 +139,4 @@ Name the thing, say what it is doing, then offer the fix.
 - VoiceOver reads the headline first, then the button. Plunk is decorative and hidden from it.
 - Text contrast is at least 4.5:1. Check both colour modes.
 - Never use colour alone to show state.
-- Every drop has a click alternative ("Choose a file…").
+- Every drop has a click alternative ("Choose…").

@@ -12,7 +12,7 @@ struct SettingsCard: View {
             if preferences.loginItem == .needsApproval {
                 note(Labels.loginNeedsApproval)
                 Button(Labels.openSettings) { preferences.openLoginSettings() }.buttonStyle(PanelButtonStyle())
-            } else if preferences.loginFailed { note(Labels.loginFailed) }
+            } else { note(preferences.loginFailed ? Labels.loginFailed : Labels.welcomeLogin) }
             row(Labels.popSound, isOn: $preferences.playsPop)
         }
         Divider()
@@ -44,11 +44,15 @@ struct WelcomeCard: View {
     var body: some View {
         Message(title: Labels.welcome, text: failed ? Labels.practiceFailed : Labels.welcomeText)
         GroupSurface {
-            GroupRow(name: Labels.openAtLogin, detail: preferences.loginFailed ? Labels.loginFailed : preferences.loginItem == .needsApproval ? Labels.loginNeedsApproval : Labels.welcomeLogin) { EmptyView() } trailing: {
+            GroupRow(name: Labels.openAtLogin, detail: preferences.loginItem == .needsApproval || preferences.loginFailed ? nil : Labels.welcomeLogin) { EmptyView() } trailing: {
                 Toggle(Labels.openAtLogin, isOn: Binding { preferences.loginItem != .off } set: { preferences.setOpensAtLogin($0) })
                     .labelsHidden().toggleStyle(.switch).tint(Theme.accent).accessibilityLabel(Labels.openAtLogin)
             }
             .padding(.vertical, Theme.tight)
+            if preferences.loginItem == .needsApproval {
+                GroupNote(Labels.loginNeedsApproval)
+                Button(Labels.openSettings) { preferences.openLoginSettings() }.buttonStyle(PanelButtonStyle()).padding(.bottom, Theme.tight * 2)
+            } else if preferences.loginFailed { GroupNote(Labels.loginFailed) }
         }
         Actions { Button(Labels.skip, action: onSkip).keyboardShortcut(.cancelAction) } main: { Button(Labels.tryPractice) { failed = !onPractice() }.disabled(failed) }
     }
