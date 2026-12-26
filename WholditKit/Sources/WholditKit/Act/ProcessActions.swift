@@ -12,8 +12,15 @@ public enum ProcessActionError: Error, Hashable, Sendable {
     case requestNotSent
 }
 
+protocol ProcessQuitting: Sendable {
+    func askToQuit(_ id: ProcessIdentity) async throws
+    func forceQuit(_ id: ProcessIdentity, userConfirmed: Bool) async throws
+    func waitForExit(_ id: ProcessIdentity, timeout: Duration) async -> Bool
+    func show(_ id: ProcessIdentity) async -> Bool
+}
+
 /// The only way Wholdit ends anything. Ask, wait, then force, and every step checks who it is talking to.
-public actor ProcessActions {
+public actor ProcessActions: ProcessQuitting {
     public static let waitBeforeForce: Duration = .seconds(10)
 
     private let processes: any ProcessInspecting
@@ -43,6 +50,11 @@ public actor ProcessActions {
         guard now() - asked >= Self.waitBeforeForce else { throw ProcessActionError.tooSoon }
         guard userConfirmed else { throw ProcessActionError.notConfirmed }
         guard isApp ? apps.forceTerminate(id.pid) : apps.signal(id.pid, SIGKILL) else { throw ProcessActionError.requestNotSent }
+    }
+
+    /// Brings an app to the front.
+    public func show(_ id: ProcessIdentity) -> Bool {
+        processes.snapshot(of: id.pid)?.identity == id && apps.activate(id.pid)
     }
 
     /// `true` only when that exact process is gone.

@@ -15,6 +15,7 @@ protocol AppControlling: Sendable {
     func terminate(_ pid: pid_t) -> Bool
     func forceTerminate(_ pid: pid_t) -> Bool
     func signal(_ pid: pid_t, _ number: Int32) -> Bool
+    func activate(_ pid: pid_t) -> Bool
 }
 
 struct RunningApps: AppControlling {
@@ -24,5 +25,6 @@ struct RunningApps: AppControlling {
     }
     func terminate(_ pid: pid_t) -> Bool { NSRunningApplication(processIdentifier: pid)?.terminate() ?? false }
     func forceTerminate(_ pid: pid_t) -> Bool { NSRunningApplication(processIdentifier: pid)?.forceTerminate() ?? false }
+    func activate(_ pid: pid_t) -> Bool { NSRunningApplication(processIdentifier: pid)?.activate() ?? false }
     func signal(_ pid: pid_t, _ number: Int32) -> Bool { pid > 1 && kill(pid, number) == 0 }
 }

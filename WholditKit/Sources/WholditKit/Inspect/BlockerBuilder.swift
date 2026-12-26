@@ -23,7 +23,7 @@ struct BlockerBuilder: Sendable {
             }
             return Blocker(id: UUID(), displayName: first.displayName.isEmpty ? group[0].1.command : first.displayName, kind: first.kind,
                            processes: group.map(\.0.identity), evidence: evidence,
-                           quitTarget: group.lazy.compactMap(\.0.quitTarget).first, host: first.host)
+                           quitTarget: group.lazy.compactMap(\.0.quitTarget).first, host: first.host, bundlePath: first.bundlePath)
         }
     }
 

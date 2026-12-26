@@ -34,6 +34,7 @@ final class FakeApps: AppControlling {
     func app(for pid: pid_t) -> AppInfo? { apps[pid] }
     func terminate(_ pid: pid_t) -> Bool { log.withLock { $0.append(.terminate(pid)) }; return true }
     func forceTerminate(_ pid: pid_t) -> Bool { log.withLock { $0.append(.forceTerminate(pid)) }; return true }
+    func activate(_ pid: pid_t) -> Bool { false }
     func signal(_ pid: pid_t, _ number: Int32) -> Bool { log.withLock { $0.append(.signal(pid, number)) }; return true }
 }
 

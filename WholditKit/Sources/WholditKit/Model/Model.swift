@@ -26,6 +26,8 @@ public struct Blocker: Sendable, Identifiable {
     public let quitTarget: ProcessIdentity?
     /// The app that a shell or tool runs in. For showing, never for quitting.
     public let host: HostApp?
+    /// For the icon.
+    public let bundlePath: String?
     /// The project folder of a developer tool, when macOS tells us.
     public var project: String?
 }

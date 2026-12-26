@@ -1,0 +1,190 @@
+import Foundation
+import os
+import Testing
+@testable import WholditKit
+
+func drive(_ name: String, disk: String? = "disk9", isInternal: Bool? = false, isRoot: Bool = false, isVisible: Bool = true) -> Volume {
+    Volume(url: URL(fileURLWithPath: isRoot ? "/" : "/Volumes/\(name)"), name: name, disk: disk, isInternal: isInternal, isRoot: isRoot, isVisible: isVisible)
+}
+
+final class FakeDisks: VolumeHandling {
+    struct State { var volumes: [Volume]; var replies: [EjectResult]; var asked: [String] = [] }
+    let state: OSAllocatedUnfairLock<State>
+    let delay: Duration
+    init(_ volumes: [Volume], _ replies: [EjectResult], delay: Duration = .zero) { state = .init(initialState: State(volumes: volumes, replies: replies)); self.delay = delay }
+    var asked: [String] { state.withLock { $0.asked } }
+    func mounted() -> [Volume] { state.withLock { $0.volumes } }
+    func eject(_ volume: Volume) async -> EjectResult {
+        let reply = state.withLock { s in s.asked.append(volume.name); return s.replies.count > 1 ? s.replies.removeFirst() : s.replies[0] }
+        try? await Task.sleep(for: delay)
+        return reply
+    }
+}
+
+final class FakeQuitter: ProcessQuitting {
+    let exitsAfter: Int
+    let error: ProcessActionError?
+    private let calls = OSAllocatedUnfairLock<[String]>(initialState: [])
+    private let waits = OSAllocatedUnfairLock(initialState: 0)
+    init(exitsAfterWaits: Int = 1, error: ProcessActionError? = nil) { exitsAfter = exitsAfterWaits; self.error = error }
+    var log: [String] { calls.withLock { $0 } }
+    func askToQuit(_ id: ProcessIdentity) async throws { calls.withLock { $0.append("ask \(id.pid)") }; if let error { throw error } }
+    func forceQuit(_ id: ProcessIdentity, userConfirmed: Bool) async throws { calls.withLock { $0.append("force \(id.pid) \(userConfirmed)") }; waits.withLock { $0 = 1000 } }
+    func waitForExit(_ id: ProcessIdentity, timeout: Duration) async -> Bool {
+        try? await Task.sleep(for: .milliseconds(5))
+        return waits.withLock { $0 += 1; return $0 >= exitsAfter }
+    }
+    func show(_ id: ProcessIdentity) async -> Bool { calls.withLock { $0.append("show \(id.pid)") }; return true }
+}
+
+@Suite(.timeLimit(.minutes(1))) @MainActor struct DriveTests {
+    let vlc = "/Applications/VLC.app"
+    func model(_ disks: FakeDisks, quitter: FakeQuitter = FakeQuitter(), rows: [OpenFileProcess] = [], status: ScanStatus = .finished, processes: [ProcessSnapshot]? = nil) -> DriveModel {
+        let resolver = ProcessResolver(processes: FakeProcesses(processes ?? [snap("\(vlc)/Contents/MacOS/VLC", pid: 50)]),
+                                       apps: FakeApps([50: AppInfo(name: "VLC", bundlePath: vlc, isRegular: true)]), guard: ProcessGuard(userID: 501, ownPID: 999))
+        return DriveModel(disks: disks, scanner: FakeScanner(result: ScanResult(processes: rows, status: status)), resolver: resolver, quitter: quitter, retryPause: .milliseconds(1))
+    }
+    func settle(_ m: DriveModel, until done: (DriveState) -> Bool) async throws {
+        for _ in 0..<600 { if done(m.state) { return }; try await Task.sleep(for: .milliseconds(5)) }
+        Issue.record("stuck in \(m.state)")
+    }
+    let row = OpenFileProcess(pid: 50, command: "VLC", user: "user", files: [OpenFile(descriptor: .open("3"), access: "r", name: "/Volumes/USB/lecture.mp4")])
+
+    @Test func freeDriveEjectsInOneStep() async throws {
+        let d = FakeDisks([drive("USB")], [.ejected]); let m = model(d)
+        m.eject(drive("USB")); try await settle(m) { $0.isDone }
+        #expect(d.asked == ["USB"])
+        guard case .done(let names) = m.state else { return }
+        #expect(names == ["USB"])
+    }
+    @Test func blockedDriveNamesTheAppAndMergesTheRefusingProcess() async throws {
+        let m = model(FakeDisks([drive("USB")], [.blocked(by: 60, volume: nil)]), rows: [row],
+                      processes: [snap("\(vlc)/Contents/MacOS/VLC", pid: 50), snap("/opt/bin/node", pid: 60)])
+        m.eject(drive("USB")); try await settle(m) { $0.problem != nil }
+        #expect(m.state.problem?.blockers.map(\.displayName) == ["VLC", "Node"])
+        #expect(m.state.problem?.completeness == .complete)
+    }
+    @Test func nobodyFoundIsUnknownNotFree() async throws {
+        for (status, want) in [(ScanStatus.finished, Completeness.blockedButUnknown), (.timedOut, .blockedButUnknown)] {
+            let m = model(FakeDisks([drive("USB")], [.blocked(by: nil, volume: nil)]), status: status)
+            m.eject(drive("USB")); try await settle(m) { $0.problem != nil }
+            #expect(m.state.problem?.blockers.isEmpty == true); #expect(m.state.problem?.completeness == want)
+        }
+    }
+    @Test func failuresNeverLookSafe() async throws {
+        for reply in [EjectResult.blocked(by: nil, volume: nil), .failed("x"), .refused, .noAnswer, .vanished] {
+            let m = model(FakeDisks([drive("USB")], [reply]))
+            m.eject(drive("USB")); try await settle(m) { !$0.isBusy }
+            #expect(!m.state.isDone, "\(reply)")
+        }
+    }
+    @Test func quitThenEject() async throws {
+        let d = FakeDisks([drive("USB")], [.blocked(by: 50, volume: nil), .blocked(by: 50, volume: nil), .ejected]); let q = FakeQuitter(); let m = model(d, quitter: q, rows: [row])
+        m.eject(drive("USB")); try await settle(m) { $0.problem != nil }
+        m.quit(try #require(m.state.problem?.blockers.first)); try await settle(m) { $0.isDone }
+        #expect(q.log == ["ask 50"]); #expect(d.asked.count == 3)
+    }
+    @Test func waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast() async throws {
+        let d = FakeDisks([drive("USB")], [.blocked(by: 50, volume: nil)]); let q = FakeQuitter(exitsAfterWaits: 1000); let m = model(d, quitter: q, rows: [row])
+        m.eject(drive("USB")); try await settle(m) { $0.problem != nil }
+        let b = try #require(m.state.problem?.blockers.first)
+        m.forceQuit(b, userConfirmed: true) // not allowed from here
+        #expect(q.log.isEmpty)
+        m.quit(b); try await settle(m) { $0.waitStage == .canForce }
+        #expect(d.asked.count == 1, "must not eject while the app is still open")
+        m.forceQuit(b, userConfirmed: false); #expect(!q.log.contains { $0.hasPrefix("force") })
+        m.forceQuit(b, userConfirmed: true); try await settle(m) { $0.problem != nil && $0.waitStage == nil }
+        #expect(q.log == ["ask 50", "force 50 true"])
+    }
+    @Test func stopWaitingGoesBackToTheList() async throws {
+        let m = model(FakeDisks([drive("USB")], [.blocked(by: 50, volume: nil)]), quitter: FakeQuitter(exitsAfterWaits: 1000), rows: [row])
+        m.eject(drive("USB")); try await settle(m) { $0.problem != nil }
+        m.quit(try #require(m.state.problem?.blockers.first)); try await settle(m) { $0.waitStage != nil }
+        m.stopWaiting(); #expect(m.state.waitStage == nil); #expect(m.state.problem != nil)
+        try await Task.sleep(for: .milliseconds(50)); #expect(m.state.waitStage == nil)
+    }
+    @Test func lateResultOfAnOldDropIsIgnored() async throws {
+        let d = FakeDisks([drive("A", disk: "disk1"), drive("B", disk: "disk2")], [.ejected, .failed("B failed")], delay: .milliseconds(60)); let m = model(d)
+        m.eject(drive("A", disk: "disk1")); try await Task.sleep(for: .milliseconds(20))
+        m.eject(drive("B", disk: "disk2")); try await settle(m) { !$0.isBusy }
+        try await Task.sleep(for: .milliseconds(100)); #expect(!m.state.isDone)
+    }
+    @Test func siblingsAreNamedBeforeAnythingEjects() async throws {
+        let a = drive("Photos"), b = drive("Backup"), hidden = drive("Hidden", isVisible: false), other = drive("Else", disk: "disk7")
+        let d = FakeDisks([a, b, hidden, other], [.ejected]); let m = model(d)
+        m.drop([a.url]); #expect(d.asked.isEmpty)
+        guard case .confirming(let v, let others) = m.state else { Issue.record("\(m.state)"); return }
+        #expect(v == a); #expect(others == ["Backup"])
+        m.eject(v); try await settle(m) { $0.isDone }
+        guard case .done(let names) = m.state else { return }
+        #expect(names == ["Photos", "Backup"])
+    }
+    @Test func startupAndInternalDisksAreNeverOffered() async throws {
+        let root = drive("Macintosh HD", disk: "disk0", isInternal: true, isRoot: true), data = drive("Data2", disk: "disk0", isInternal: nil), inside = drive("Inside", disk: "disk3", isInternal: true)
+        let image = drive("Installer", disk: "disk5", isInternal: nil), share = drive("Share", disk: nil, isInternal: nil)
+        let all = [root, data, inside, image, share]
+        #expect(all.filter { VolumeRules.mayEject($0, among: all) }.map(\.name) == ["Installer", "Share"])
+        let d = FakeDisks(all, [.ejected]); let m = model(d); m.refresh()
+        #expect(m.drives.map(\.name) == ["Installer", "Share"])
+        for v in [root, data, inside] { m.drop([v.url]); try await settle(m) { !$0.isBusy }; #expect(!m.state.isDone) }
+        #expect(d.asked.isEmpty)
+        #expect(await VolumeActions().eject(drive("Macintosh HD", isRoot: true)) == .refused) // the real one says no too
+    }
+    @Test func filesAreNotSupportedYetAndSaySo() async throws {
+        let d = FakeDisks([drive("USB")], [.ejected]); let m = model(d)
+        m.drop([URL(fileURLWithPath: "/Volumes/USB/a.txt")]); #expect(d.asked.isEmpty)
+        guard case .failed(let text) = m.state else { Issue.record("\(m.state)"); return }
+        #expect(text == Sentences.onlyDrivesYet)
+    }
+    @Test func identityChangeStartsOver() async throws {
+        let d = FakeDisks([drive("USB")], [.blocked(by: 50, volume: nil)]); let q = FakeQuitter(error: .changed); let m = model(d, quitter: q, rows: [row])
+        m.eject(drive("USB")); try await settle(m) { $0.problem != nil }
+        m.quit(try #require(m.state.problem?.blockers.first)); try await settle(m) { $0.problem?.note != nil }
+        #expect(m.state.problem?.note == Sentences.changedWhileLooking); #expect(d.asked.count == 1)
+    }
+}
+
+/// Uses a disk image it makes itself. Skip with WHOLDIT_SKIP_DISK=1 where images can't be attached.
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["WHOLDIT_SKIP_DISK"] == nil), .timeLimit(.minutes(1))) struct RealDiskTests {
+    func sh(_ tool: String, _ args: [String]) async throws -> String {
+        let r = try await CommandRunner().run(URL(fileURLWithPath: tool), args, timeout: .seconds(60))
+        try #require(r.outcome == .exited(0), "\(tool) \(args): \(String(decoding: r.stderr, as: UTF8.self))")
+        return String(decoding: r.stdout, as: UTF8.self)
+    }
+    @Test func heldSiblingBlocksIsNamedAndThenBothEject() async throws {
+        let tag = String(UUID().uuidString.prefix(6)), a = "WH-\(tag)-A", b = "WH-\(tag)-B"
+        let image = FileManager.default.temporaryDirectory.appendingPathComponent("wholdit-\(tag).dmg")
+        defer { try? FileManager.default.removeItem(at: image) }
+        _ = try await sh("/usr/bin/hdiutil", ["create", "-size", "40m", "-layout", "NONE", "-type", "UDIF", image.path])
+        let attached = try await sh("/usr/bin/hdiutil", ["attach", "-nomount", image.path])
+        let device = try #require(attached.split(whereSeparator: \.isWhitespace).first.map(String.init))
+        try #require(device.hasPrefix("/dev/disk"))
+        do {
+            try #require(try await sh("/usr/sbin/diskutil", ["info", device]).contains("Disk Image"))
+            _ = try await sh("/usr/sbin/diskutil", ["partitionDisk", device, "2", "GPT", "JHFS+", a, "50%", "JHFS+", b, "R"])
+            let disks = VolumeActions(), all = disks.mounted()
+            let va = try #require(all.first { $0.name == a }), vb = try #require(all.first { $0.name == b })
+            #expect(VolumeRules.sharing(va, among: all).map(\.name).sorted() == [a, b])
+            #expect(VolumeRules.mayEject(va, among: all))
+
+            let file = vb.url.appendingPathComponent("lecture नोट्स.txt"); try "x".write(to: file, atomically: true, encoding: .utf8)
+            let holder = Process(); holder.executableURL = URL(fileURLWithPath: "/usr/bin/tail"); holder.arguments = ["-f", file.path]; holder.standardOutput = FileHandle.nullDevice
+            try holder.run(); defer { if holder.isRunning { holder.terminate() } }
+            var rows: [OpenFileProcess] = []
+            for _ in 0..<50 where rows.isEmpty { try await Task.sleep(for: .milliseconds(100)); rows = await LsofScanner().volumes([va.url, vb.url]).processes.filter { $0.pid == holder.processIdentifier } }
+            #expect(rows.first?.files.map(\.name) == [file.path])
+            #expect(await disks.eject(va) == .blocked(by: holder.processIdentifier, volume: vb.url))
+            #expect(disks.mounted().filter { [a, b].contains($0.name) }.count == 2)
+
+            holder.terminate() // not waitUntilExit(): it can hang forever in async code
+            var result = await disks.eject(va)
+            for _ in 0..<20 where result != .ejected { try await Task.sleep(for: .milliseconds(250)); result = await disks.eject(va) }
+            #expect(result == .ejected)
+            #expect(disks.mounted().filter { [a, b].contains($0.name) }.isEmpty)
+            #expect(await disks.eject(va) == .vanished)
+        } catch {
+            _ = try? await sh("/usr/bin/hdiutil", ["detach", device])
+            throw error
+        }
+    }
+}

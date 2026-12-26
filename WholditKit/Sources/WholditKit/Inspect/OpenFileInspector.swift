@@ -57,7 +57,7 @@ public struct OpenFileInspector: Sendable {
         Diagnosis(target: target, findings: builder.blockers(from: scan.processes).map(Self.finding), completeness: Self.completeness(scan.status))
     }
 
-    private static func completeness(_ status: ScanStatus) -> Completeness {
+    static func completeness(_ status: ScanStatus) -> Completeness {
         switch status {
         case .finished: .complete
         case .timedOut: .partial("it took too long")
