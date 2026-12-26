@@ -11,9 +11,9 @@ import WholditKit
         return URL(fileURLWithPath: CommandLine.arguments[i + 1])
     }
 
-    private static let suite = "wholdit.snapshots.\(ProcessInfo.processInfo.processIdentifier)"
+    static let suite = "wholdit.snapshots.\(ProcessInfo.processInfo.processIdentifier)"
     /// Never touches the real settings.
-    private static func preferences(seen: Bool) -> Preferences {
+    static func preferences(seen: Bool) -> Preferences {
         let p = Preferences(store: UserDefaults(suiteName: suite)!)
         p.hasSeenWelcome = seen
         return p
@@ -79,34 +79,6 @@ import WholditKit
                 try? image.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("window-\(name)\(size).png"))
             }
             controller.close()
-        }
-    }
-
-    /// `--film <folder>` records the real window while a drive comes free, to look at the motion frame by frame.
-    static func film(to folder: URL) {
-        Task {
-            let samples = DriveModel.samples(), model = samples[0].model
-            @MainActor func state(_ name: String) -> DriveState { samples.first { $0.name == name }!.model.state }
-            let controller = PanelController(model: model, ports: PortModel.samples()[0].model, files: FileModel(), sleep: SleepModel.samples()[0].model, sounds: SoundModel.samples()[0].model, focus: FocusModel(), preferences: preferences(seen: true))
-            let window = controller.windowForSnapshots, start = ProcessInfo.processInfo.systemUptime
-            window.orderFrontRegardless()
-            var steps: [(Double, @MainActor () -> Void)] = [(0.8, { model.pretend(state("inspecting")) }), (2, { model.pretend(state("blocked")) }), (3.5, { model.pretend(state("waiting")) }), (5.8, { model.pretend(state("done")) }), (7.5, { model.pretend(.idle) })]
-            var log = "", n = 0
-            while true {
-                let now = ProcessInfo.processInfo.systemUptime - start
-                if now > 9 { break }
-                if let step = steps.first, now >= step.0 { step.1(); steps.removeFirst() }
-                if let view = window.contentView?.superview, let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
-                    view.cacheDisplay(in: view.bounds, to: image)
-                    try? image.representation(using: .jpeg, properties: [:])?.write(to: folder.appendingPathComponent(String(format: "%04d.jpg", n)))
-                    log += "\(n) \(String(format: "%.3f", now)) \(window.frame.height) \(window.frame.maxY)\n"
-                    n += 1
-                }
-                try? await Task.sleep(for: .milliseconds(12))
-            }
-            try? log.write(to: folder.appendingPathComponent("log.txt"), atomically: true, encoding: .utf8)
-            UserDefaults.standard.removePersistentDomain(forName: suite)
-            NSApp.terminate(nil)
         }
     }
 

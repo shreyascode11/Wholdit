@@ -81,10 +81,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         let drop = DropView(frame: .zero)
         drop.onHover = { [state] in state.isOver = $0 }
         drop.onDrop = { [weak self] in self?.drop($0) }
-        let material = NSVisualEffectView()
-        material.material = .popover
-        material.state = .active
-        material.maskImage = Self.rounded
+        let material = Self.material()
         panel.isOpaque = false
         panel.backgroundColor = .clear // or its own corners would show behind ours
         host.rootView.onChoose = { [weak self] in self?.drop($0) }
@@ -103,6 +100,19 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     var windowForSnapshots: NSWindow { panel }
     #endif
 
+    /// Glass where macOS has it, and the material of menus before that. With Reduce Transparency, macOS makes both solid.
+    private static func material() -> NSView {
+        if #available(macOS 26, *) {
+            let glass = NSGlassEffectView()
+            glass.cornerRadius = Theme.panelCorner
+            return glass
+        }
+        let view = NSVisualEffectView()
+        view.material = .popover
+        view.state = .active
+        view.maskImage = rounded
+        return view
+    }
     /// Stretches in the middle, so it fits every size of window.
     private static var rounded: NSImage {
         let r = Theme.panelCorner, image = NSImage(size: NSSize(width: r * 2 + 1, height: r * 2 + 1), flipped: false) { rect in
@@ -149,6 +159,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     /// Free height goes to a long list first, and what is left goes to the scene.
     private func shareRoom(of height: CGFloat) {
         let free = max(0, height - needed), room = min(free, max(0, (state.list?.full ?? 0) - PanelState.listHeight))
+        if state.needsScrolling != (height < needed) { state.needsScrolling = height < needed }
         guard room != state.listRoom || free - room != state.spare else { return }
         let isInstant = isDragged || !panel.isVisible || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         withAnimation(isInstant ? nil : .easeInOut(duration: Theme.resize)) { (state.listRoom, state.spare) = (room, free - room) }

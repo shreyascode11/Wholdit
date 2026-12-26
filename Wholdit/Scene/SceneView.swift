@@ -172,8 +172,7 @@ private extension SceneSpec.Stuck {
 /// Only shown after a fix that was checked.
 private struct Tick: View {
     var body: some View {
-        Circle().fill(Theme.accent).overlay { Image(systemName: "checkmark").font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.onAccent) }
-            .overlay { Circle().strokeBorder(Theme.window, lineWidth: 2).padding(-2) }
+        Circle().fill(Theme.accent).gloss(.circle, shine: 0.8, shadow: 0.2).overlay { Image(systemName: "checkmark").font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.onAccent) }
             .frame(width: 34, height: 34)
     }
 }

@@ -35,7 +35,7 @@ extension DriveModel {
 
 extension DriveModel {
     /// Jumps to a made-up state, to film the window. Nothing is ejected or quit.
-    public func pretend(_ state: DriveState) { self.state = state }
+    public func pretend(_ state: DriveState, drives: Int? = nil) { self.state = state; if let drives { self.drives = Array(self.drives.prefix(drives)) } }
 }
 
 extension FileModel {

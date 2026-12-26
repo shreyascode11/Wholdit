@@ -161,12 +161,15 @@ struct PlunkFigure: View {
             ForEach(PlunkGrid.collars, id: \.minY) { RoundedRectangle(cornerRadius: 4.5).fill(Theme.cupShade).frame($0) }
             PlunkGrid.dome.fill(RadialGradient(stops: [.init(color: Theme.cupLight, location: 0), .init(color: Theme.cup, location: 0.5), .init(color: Theme.cupShade, location: 1)],
                                                center: UnitPoint(x: 0.34, y: 0.58), startRadius: 0, endRadius: 74))
-            // A soft shine, so it looks like rubber.
+            // Light that shines through from below, and a bright edge, so it looks like glossy glass.
+            PlunkGrid.dome.fill(RadialGradient(colors: [Theme.cupLight.opacity(0.75), Theme.cupLight.opacity(0)], center: UnitPoint(x: 0.68, y: 0.92), startRadius: 0, endRadius: 34))
+            PlunkGrid.dome.stroke(LinearGradient(stops: [.init(color: .white.opacity(0.75), location: 0.45), .init(color: .white.opacity(0.1), location: 0.7), .init(color: .white.opacity(0.3), location: 1)], startPoint: .top, endPoint: .bottom), lineWidth: 2).clipShape(PlunkGrid.dome)
+            Ellipse().fill(LinearGradient(colors: [.white.opacity(0.62), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom)).frame(CGRect(x: 27, y: 58.5, width: 46, height: 14))
             Path { $0.addArc(center: CGPoint(x: 50, y: 92), radius: 32, startAngle: .degrees(206), endAngle: .degrees(238), clockwise: false) }
-                .stroke(.white.opacity(0.5), style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
+                .stroke(.white.opacity(0.65), style: StrokeStyle(lineWidth: 4, lineCap: .round))
             face
             RoundedRectangle(cornerRadius: 7.5).fill(Theme.cupShade).frame(PlunkGrid.lip)
-            Capsule().fill(.white.opacity(0.22)).frame(CGRect(x: 12, y: 102.5, width: 76, height: 2.5))
+            Capsule().fill(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.15)], startPoint: .leading, endPoint: .trailing)).frame(CGRect(x: 11, y: 102, width: 78, height: 3))
         }
         .frame(width: PlunkGrid.size.width, height: PlunkGrid.size.height, alignment: .topLeading)
     }

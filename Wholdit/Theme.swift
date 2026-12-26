@@ -8,6 +8,8 @@ typealias ViewState = SwiftUI.State
 /// The only place for colours, sizes and spacing. Values come from docs/DESIGN.md.
 enum Theme {
     static let accent = ContrastStyle(light: 0x0F766E, dark: 0x2DD4BF, strongLight: 0x0B5A54, strongDark: 0x5EEAD4)
+    /// For words that can be clicked. Deeper, because glass over something black makes a light window darker.
+    static let link = ContrastStyle(light: 0x0B5A54, dark: 0x2DD4BF, strongLight: 0x0B5A54, strongDark: 0x5EEAD4)
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x06302C)
     static let warning = Color(nsColor: .systemOrange)
     /// Raspberry and wood belong to Plunk alone.
@@ -27,16 +29,23 @@ enum Theme {
     static let contact = dynamic(light: 0xE3B95B, dark: 0xE3B95B)
     static let screenLight = dynamic(light: 0x8FD6CE, dark: 0x57B8AE)
     static let screen = dynamic(light: 0x3C9A92, dark: 0x1F6F69)
-    static let tileDark = dynamic(light: 0x24272C, dark: 0x3A3E45)
-    static let tileGrey = dynamic(light: 0x6B727C, dark: 0x6B727C)
+    static let tileDarkLight = dynamic(light: 0x4A4F57, dark: 0x5A606A)
+    static let tileDark = dynamic(light: 0x1E2125, dark: 0x30343A)
+    static let tileGreyLight = dynamic(light: 0x8D949E, dark: 0x8D949E)
+    static let tileGrey = dynamic(light: 0x5F6670, dark: 0x5F6670)
+    static let tileTealLight = dynamic(light: 0x23A699, dark: 0x23A699)
+    static let tileTeal = dynamic(light: 0x0B6B63, dark: 0x0B6B63)
+    static let tileWarmLight = dynamic(light: 0xF0AE4A, dark: 0xF0AE4A)
+    static let tileWarm = dynamic(light: 0xC27A12, dark: 0xC27A12)
+    /// Lies between the glass of the window and the text, so that nothing behind the window can disturb it.
+    static let frost = ContrastStyle(veil: (0xFAFBFC, 0.7), dark: (0x1B1D21, 0.66), strong: 0.96)
     static let badge = dynamic(light: 0x2F3339, dark: 0xF4F5F7)
     static let onBadge = dynamic(light: 0xFFFFFF, dark: 0x202327)
-    static let window = Color(nsColor: .windowBackgroundColor)
     /// For supporting text. The system's own grey is too faint for 4.5:1 on a light panel.
     static let quiet = ContrastStyle(light: 0x54585D, dark: 0xB9BDC3, strongLight: 0x2E3236, strongDark: 0xE4E7EB)
     static let subtle = ContrastStyle(ink: 0.06, strong: 0.12)
     /// Behind a group of rows, and the line between them.
-    static let group = ContrastStyle(ink: 0.04, strong: 0.04)
+    static let group = ContrastStyle(veil: (0xFFFFFF, 0.62), dark: (0xFFFFFF, 0.07), strong: 0.1)
     static let line = ContrastStyle(ink: 0.08, strong: 0.4)
     static let subtleHover = ContrastStyle(ink: 0.12, strong: 0.2)
 
@@ -85,9 +94,12 @@ enum Theme {
 struct ContrastStyle: ShapeStyle {
     private let light: Color, dark: Color, strongLight: Color, strongDark: Color
 
-    init(light: Int, dark: Int, strongLight: Int, strongDark: Int) {
+    init(light: Int, dark: Int, strongLight: Int, strongDark: Int, alpha: (Double, Double, Double) = (1, 1, 1)) {
         func color(_ hex: Int) -> Color { Color(.sRGB, red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255) }
-        (self.light, self.dark, self.strongLight, self.strongDark) = (color(light), color(dark), color(strongLight), color(strongDark))
+        (self.light, self.dark, self.strongLight, self.strongDark) = (color(light).opacity(alpha.0), color(dark).opacity(alpha.1), color(strongLight).opacity(alpha.2), color(strongDark).opacity(alpha.2))
+    }
+    init(veil light: (Int, Double), dark: (Int, Double), strong: Double) {
+        self.init(light: light.0, dark: dark.0, strongLight: light.0, strongDark: dark.0, alpha: (light.1, dark.1, strong))
     }
     /// The colour of text, seen through.
     init(ink alpha: Double, strong: Double) { (light, dark, strongLight, strongDark) = (.black.opacity(alpha), .white.opacity(alpha), .black.opacity(strong), .white.opacity(strong)) }
@@ -130,7 +142,7 @@ struct LinkButtonStyle: ButtonStyle {
         @Environment(\.isFocused) private var isFocused
 
         var body: some View {
-            configuration.label.font(Theme.bodyStrong).foregroundStyle(Theme.accent).underline(isHovered).opacity(configuration.isPressed ? 0.75 : 1)
+            configuration.label.font(Theme.bodyStrong).foregroundStyle(Theme.link).underline(isHovered).opacity(configuration.isPressed ? 0.75 : 1)
                 .overlay { RoundedRectangle(cornerRadius: Theme.tight).strokeBorder(Theme.accent, lineWidth: 2).padding(-3).opacity(isFocused ? 1 : 0) }
                 .contentShape(.rect.inset(by: -6))
                 .onHover { isHovered = $0 }
@@ -171,7 +183,7 @@ struct RoundButtonStyle: ButtonStyle {
             configuration.label
                 .font(.system(size: 11, weight: .semibold)).foregroundStyle(isHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.quiet))
                 .frame(width: 22, height: 22)
-                .background(isHovered || configuration.isPressed ? Theme.subtleHover : Theme.subtle, in: .circle)
+                .background(isHovered || configuration.isPressed ? Theme.subtleHover : Theme.subtle, in: .circle).gloss(.circle, shadow: 0.08)
                 .overlay { Circle().strokeBorder(Theme.accent, lineWidth: 2).padding(-3).opacity(isFocused ? 1 : 0) }
                 .opacity(configuration.isPressed ? 0.75 : 1)
                 .frame(width: 28, height: 28).contentShape(.rect) // easier to hit than it looks
@@ -188,6 +200,7 @@ struct PanelButtonStyle: ButtonStyle {
 
     private struct Face: View {
         let configuration: Configuration, isMain: Bool, fills: Bool
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @ViewState private var isHovered = false
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.isFocused) private var isFocused
@@ -200,12 +213,14 @@ struct PanelButtonStyle: ButtonStyle {
                 .padding(.horizontal, Theme.gap)
                 .frame(maxWidth: fills ? .infinity : nil, minHeight: fills ? 34 : 28)
                 .background(isMain ? Theme.accent : isHovered ? Theme.subtleHover : Theme.subtle, in: .capsule)
+                .gloss(.capsule, shine: isMain ? 0.75 : 1, shadow: isMain ? 0.2 : 0.08)
                 .brightness(isMain && isHovered ? 0.05 : 0)
+                .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
                 .overlay { Capsule().strokeBorder(Theme.accent, lineWidth: 2).padding(-3).opacity(isFocused ? 1 : 0) }
                 .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.75 : 1)
                 .contentShape(.rect)
                 .onHover { isHovered = $0 }
-                .animation(Theme.quick, value: isHovered)
+                .animation(Theme.quick, value: isHovered).animation(Theme.quick, value: configuration.isPressed)
         }
     }
 }

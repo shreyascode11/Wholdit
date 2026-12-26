@@ -64,7 +64,7 @@ extension PanelView {
             ForEach(Array(problem.findings.enumerated()), id: \.offset) { i, finding in
                 ListRow(text: Labels.explain(finding)) {
                     if let blocker = finding.blocker { BlockerIcon(blocker: blocker) } else {
-                        Image(systemName: symbol(finding.reason)).font(.system(size: 20)).foregroundStyle(Theme.quiet).frame(width: Theme.icon, height: Theme.icon).accessibilityHidden(true)
+                        SymbolTile(symbol: symbol(finding.reason), size: Theme.icon).accessibilityHidden(true)
                     }
                 } buttons: {
                     if i != problem.mainFix {

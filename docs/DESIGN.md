@@ -34,7 +34,7 @@ The **pop** is the signature moment. It belongs in every demo, so give it the mo
 
 | Role | Light | Dark |
 |---|---|---|
-| Panel | System material | System material |
+| Panel | Glass with frost | Glass with frost |
 | Accent and buttons | `#0F766E` teal | `#2DD4BF` |
 | Text on accent | `#FFFFFF` | `#06302C` |
 | Plunk's cup | `#E11D48` raspberry | `#FB7185` |
@@ -52,7 +52,17 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 - SF Pro Rounded for the headline, SF Pro for the rest, SF Mono for ports and paths
 - Headline 17 pt bold, body and supporting line 13 pt, details 11 pt
 - Panel 340 pt wide unless the user changes it, 16 pt padding. Window corners 24 pt, groups 14 pt
-- The window keeps the system material. No Liquid Glass
+- The window is glass, see below
+
+## The glassy skin
+
+The owner asked for a glossy look like on an iPhone (26 December 2026). People like that look, but their main complaints about it are text that is hard to read, and lag. So:
+
+- **The window** is real Liquid Glass on macOS 26 and later, and the material of menus before that. Between the glass and the text lies a frost (`#FAFBFC` at 70%, `#1B1D21` at 66%), so that nothing behind the window disturbs the text. Measured over black, white and red: supporting text at least 5.0:1.
+- **Buttons, groups, tiles and Plunk** have a drawn gloss: light from above, a bright rim, a soft shadow. No system glass on top of the glass: that is hard to read and slow.
+- **Symbols** stand on small coloured tiles, like in Settings on an iPhone. Teal for ports, amber for sounds, dark for command-line tools, grey for macOS and locks. Real app icons stay as they are.
+- Words that can be clicked are `#0B5A54` in light mode.
+- Reduce Transparency makes the window solid. Increase Contrast turns the gloss down and the frost up.
 
 ## The card
 

@@ -239,7 +239,7 @@ struct BlockerIcon: View {
             if let path = blocker.bundlePath, blocker.kind == .app {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable()
             } else {
-                Image(systemName: blocker.kind == .system ? "gearshape.fill" : "terminal.fill").font(.system(size: size * 0.625)).foregroundStyle(Theme.quiet)
+SymbolTile(symbol: blocker.kind == .system ? "gearshape.fill" : "terminal.fill", tint: blocker.kind == .system ? .grey : .dark, size: size)
             }
         }
         .frame(width: size, height: size).accessibilityHidden(true)

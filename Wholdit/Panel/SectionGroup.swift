@@ -11,6 +11,7 @@ struct GroupSurface<Content: View>: View {
             .background(Theme.group, in: .rect(cornerRadius: Theme.groupCorner))
             .clipShape(.rect(cornerRadius: Theme.groupCorner))
             .overlay { RoundedRectangle(cornerRadius: Theme.groupCorner).strokeBorder(Theme.line).allowsHitTesting(false).accessibilityHidden(true) }
+            .gloss(.rect(cornerRadius: Theme.groupCorner), shine: 0.5, shadow: 0.05)
     }
 }
 

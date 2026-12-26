@@ -56,14 +56,14 @@ extension PanelView {
         }
         if sounds.report?.isReliable == false { failed(Labels.soundFailed) { sounds.refresh() } }
         if let list = portsInUse {
-            RowButton(name: Labels.ports, detail: Labels.portsSummary(list)) { SymbolIcon("network") } run: { panel.showsPorts = true }
+            RowButton(name: Labels.ports, detail: Labels.portsSummary(list)) { SymbolTile(symbol: "network", tint: .accent) } run: { panel.showsPorts = true }
         }
         if isLooking { GroupNote(Labels.lookingForSleep) }
     }
 
     /// "Couldn't check" must never look like "nothing". A click checks again.
     private func failed(_ text: String, again: @escaping () -> Void) -> some View {
-        RowButton(name: text, detail: Labels.clickToCheck, nameLines: 2, trailing: "arrow.clockwise") { SymbolIcon("questionmark.circle.fill") } run: { again() }
+        RowButton(name: text, detail: Labels.clickToCheck, nameLines: 2, trailing: "arrow.clockwise") { SymbolTile(symbol: "questionmark") } run: { again() }
     }
     private func open(_ maker: SoundMaker) -> (() -> Void)? {
         if maker.browser != nil { return { sounds.open(maker) } }
@@ -71,12 +71,6 @@ extension PanelView {
         return maker.showTarget != nil ? { sounds.show(maker) } : nil
     }
     @ViewBuilder private func icon(_ maker: SoundMaker) -> some View {
-        if let blocker = maker.blocker { BlockerIcon(blocker: blocker, size: Theme.rowIcon) } else { SymbolIcon(maker.kind == .notification ? "bell.fill" : "speaker.wave.2.fill") }
+        if let blocker = maker.blocker { BlockerIcon(blocker: blocker, size: Theme.rowIcon) } else { SymbolTile(symbol: maker.kind == .notification ? "bell.fill" : "speaker.wave.2.fill", tint: .warm) }
     }
-}
-
-private struct SymbolIcon: View {
-    let name: String
-    init(_ name: String) { self.name = name }
-    var body: some View { Image(systemName: name).font(.system(size: 17)).foregroundStyle(Theme.quiet).frame(width: Theme.rowIcon, height: Theme.rowIcon) }
 }

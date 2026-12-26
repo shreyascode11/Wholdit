@@ -42,7 +42,7 @@ struct PanelView: View {
             TopBar(card: card) { panel.showsSettings = true }
             SceneView(spec: card.scene, mood: mood, panel: panel, scale: min(panel.sceneHeight / Theme.scene.height, width / Theme.sceneNeeds))
                 .frame(maxWidth: .infinity).frame(height: panel.sceneHeight)
-            if scrolls { ScrollView { content(card) }.scrollBounceBehavior(.basedOnSize) } else { content(card) }
+            if scrolls { ScrollView { content(card) }.scrollBounceBehavior(.basedOnSize).scrollIndicators(panel.needsScrolling ? .automatic : .never) } else { content(card) }
         }
         .font(Theme.body)
         .frame(minWidth: scrolls ? 0 : Theme.width, maxWidth: scrolls ? .infinity : Theme.width)
@@ -51,6 +51,7 @@ struct PanelView: View {
         .onContinuousHover { phase in
             if case .active(let point) = phase { panel.look(at: point, width: width) } else { panel.look(at: nil, width: width) }
         }
+        .background { if scrolls { RoundedRectangle(cornerRadius: Theme.panelCorner).fill(Theme.frost).allowsHitTesting(false) } }
         .overlay {
             if panel.isOver {
                 RoundedRectangle(cornerRadius: Theme.panelCorner - Theme.tight).fill(Theme.accent.opacity(0.1))

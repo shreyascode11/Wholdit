@@ -55,8 +55,8 @@ struct StuckIcon: View {
     private var mac: some View {
         VStack(spacing: 0) {
             RoundedRectangle(cornerRadius: 6).fill(Theme.thingDark)
-                .overlay { RoundedRectangle(cornerRadius: 3).fill(LinearGradient(colors: [Theme.screenLight, Theme.screen], startPoint: .topLeading, endPoint: .bottomTrailing)).padding(4) }
-                .frame(width: 68, height: 46)
+                .overlay { RoundedRectangle(cornerRadius: 3).fill(LinearGradient(colors: [Theme.screenLight, Theme.screen], startPoint: .topLeading, endPoint: .bottomTrailing)).overlay { glare }.padding(4) }
+                .gloss(.rect(cornerRadius: 6), shine: 0.35, shadow: 0).frame(width: 68, height: 46)
             UnevenRoundedRectangle(topLeadingRadius: 1, bottomLeadingRadius: 6, bottomTrailingRadius: 6, topTrailingRadius: 1).fill(body3D)
                 .overlay(alignment: .top) { UnevenRoundedRectangle(bottomLeadingRadius: 3, bottomTrailingRadius: 3).fill(Theme.thingShade).frame(width: 16, height: 3) }
                 .frame(width: 86, height: 8)
@@ -64,8 +64,13 @@ struct StuckIcon: View {
         .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
     }
 
+    /// Light that falls across a screen.
+    private var glare: some View {
+        Path { p in p.addLines([CGPoint(x: 0, y: 0), CGPoint(x: 34, y: 0), CGPoint(x: 12, y: 38), CGPoint(x: 0, y: 38)]) }.fill(LinearGradient(colors: [.white.opacity(0.4), .white.opacity(0.08)], startPoint: .top, endPoint: .bottom)).clipShape(.rect(cornerRadius: 3))
+    }
+
     private var speaker: some View {
-        RoundedRectangle(cornerRadius: 12).fill(body3D).overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.thingShade, lineWidth: 1) }
+        RoundedRectangle(cornerRadius: 14, style: .continuous).fill(body3D).overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.thingShade.opacity(0.6), lineWidth: 1) }.gloss(.rect(cornerRadius: 14, style: .continuous), shadow: 0)
             .overlay {
                 VStack(spacing: 6) { cone(18); cone(36) }
             }
@@ -74,13 +79,14 @@ struct StuckIcon: View {
     }
     private func cone(_ size: CGFloat) -> some View {
         Circle().fill(Theme.thingDark).overlay { Circle().strokeBorder(Theme.thingShade, lineWidth: 2) }
-            .overlay { Circle().fill(Theme.thingShade).frame(width: size * 0.36, height: size * 0.36) }
+            .overlay { Circle().fill(RadialGradient(colors: [Theme.thingLight, Theme.thingShade], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: size * 0.2)).frame(width: size * 0.36, height: size * 0.36) }
+            .overlay { Ellipse().fill(LinearGradient(colors: [.white.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)).frame(width: size * 0.7, height: size * 0.4).offset(y: -size * 0.22) }
             .frame(width: size, height: size)
     }
 
     /// A socket in a wall plate, with the number under it.
     private func port(_ number: UInt16?) -> some View {
-        RoundedRectangle(cornerRadius: 14).fill(body3D).overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.thingShade, lineWidth: 1) }
+        RoundedRectangle(cornerRadius: 18, style: .continuous).fill(body3D).overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.thingShade.opacity(0.6), lineWidth: 1) }.gloss(.rect(cornerRadius: 18, style: .continuous), shadow: 0)
             .overlay {
                 VStack(spacing: 5) {
                     ZStack(alignment: .top) {
@@ -115,10 +121,10 @@ struct HolderIcon: View {
         Group {
             switch holder {
             case .app(let path): Image(nsImage: SceneIcons.app(path)).resizable()
-            case .terminal: tile("terminal.fill", Theme.tileDark)
-            case .system: tile("gearshape.fill", Theme.tileGrey)
-            case .lock: tile("lock.fill", Theme.tileGrey)
-            case .hand: tile("hand.raised.fill", Theme.tileGrey)
+            case .terminal: SymbolTile(symbol: "terminal.fill", tint: .dark, size: Self.size)
+            case .system: SymbolTile(symbol: "gearshape.fill", size: Self.size)
+            case .lock: SymbolTile(symbol: "lock.fill", size: Self.size)
+            case .hand: SymbolTile(symbol: "hand.raised.fill", size: Self.size)
             }
         }
         .frame(width: Self.size, height: Self.size)
@@ -129,12 +135,5 @@ struct HolderIcon: View {
                     .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 18).background(Theme.badge, in: .capsule).offset(x: 6, y: 4)
             }
         }
-    }
-
-    /// As large as an app icon looks, which has an empty edge around it.
-    private func tile(_ symbol: String, _ color: Color) -> some View {
-        RoundedRectangle(cornerRadius: 9.5, style: .continuous).fill(color)
-            .overlay { Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(.white) }
-            .padding(4)
     }
 }

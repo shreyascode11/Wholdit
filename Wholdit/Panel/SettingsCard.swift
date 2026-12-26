@@ -39,7 +39,7 @@ private struct SettingsList: View {
         VStack(alignment: .leading, spacing: Theme.tight) {
             Text(Labels.version(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")).font(Theme.bodyStrong)
             Text(Labels.about).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
-            Link(Labels.sourceCode, destination: Labels.sourceURL).foregroundStyle(Theme.accent).padding(.top, Theme.tight)
+            Link(Labels.sourceCode, destination: Labels.sourceURL).foregroundStyle(Theme.link).padding(.top, Theme.tight)
         }
         }
     }

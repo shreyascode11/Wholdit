@@ -66,6 +66,8 @@ import WholditKit
     private(set) var opened = 0
     /// Height that the window has and the content does not need.
     var spare: CGFloat = 0
+    /// The window is too low for its content, and stays that way. While it only grows, no scroll bar should flash.
+    var needsScrolling = false
     @ObservationIgnored private var greets = false
     /// How tall the part under the scene wants to be, and who has to know.
     @ObservationIgnored private(set) var contentHeight: CGFloat = 0
