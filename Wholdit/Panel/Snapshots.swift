@@ -60,16 +60,19 @@ import WholditKit
 
     /// The window itself, as it opens, and again after its content grew.
     private static func writeRealWindow(to folder: URL) async {
-        for name in ["idle", "blocked-many"] {
+        // With the sizes that a user could have dragged the window to.
+        for (name, size, width, height) in [("idle", "", Theme.width, nil), ("idle", "-low", 320, 360), ("idle", "-large", 560, 760), ("blocked-many", "", Theme.width, nil), ("blocked-many", "-large", 600, 800), ("blocked-lots", "", Theme.width, nil), ("blocked-lots", "-tall", 420, 720), ("blocked-lots", "-tallest", 420, 5000)] as [(String, String, CGFloat, CGFloat?)] {
             guard let model = DriveModel.samples().first(where: { $0.name == name })?.model else { continue }
-            let controller = PanelController(model: model, ports: PortModel.samples()[0].model, files: FileModel(), sleep: SleepModel.samples()[0].model, preferences: preferences(seen: true))
+            let chosen = preferences(seen: true)
+            (chosen.width, chosen.startHeight, chosen.cardHeight) = (width, height, height)
+            let controller = PanelController(model: model, ports: PortModel.samples()[0].model, files: FileModel(), sleep: SleepModel.samples()[0].model, preferences: chosen)
             let window = controller.windowForSnapshots
             window.makeKeyAndOrderFront(nil)
             try? await Task.sleep(for: .milliseconds(400))
-            print("real window, \(name): \(window.frame.size), content wants \(window.contentView?.fittingSize ?? .zero)")
+            print("real window, \(name)\(size): \(window.frame.size), lowest \(window.minSize.height)")
             if let view = window.contentView?.superview, let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
                 view.cacheDisplay(in: view.bounds, to: image)
-                try? image.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("window-\(name).png"))
+                try? image.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("window-\(name)\(size).png"))
             }
             controller.close()
         }

@@ -10,19 +10,21 @@ It must not look like Jelly, a friend's app. That means **no radial wheel, no bl
 
 Plunk is a small plunger with a face. A plunger's only job is getting things unstuck, so people get the joke before they read the name.
 
-- Wooden handle, rubber cup, two dot eyes and a small mouth on the cup
+- Wooden handle, shaded rubber cup, two shiny eyes, soft cheeks, a small mouth and two short arms
+- The arms act: they wave, reach, hold a magnifying glass, point and cheer
 - The outline must be readable at 18 pt in the menu bar as a single-colour template image
 - Draw it in code as SwiftUI shapes, so it can squash and stretch
 
 | State | Plunk does |
 |---|---|
-| Idle | Stands still. No constant movement |
-| Something dragged over | Leans toward it, eyes wide |
-| Inspecting | Presses down gently and looks left and right |
-| Found the blocker | Points its handle at the card |
-| Fixing | Two pulls |
-| Fixed | One "pop", a small hop, a smile |
-| Couldn't fix | Tilts, looks sorry. Never cries |
+| Window opens | One short wave and a blink |
+| Idle | Stands still. No constant movement. The eyes follow the pointer while it is over the window |
+| Something dragged over | Reaches for it with both hands, eyes wide |
+| Inspecting | Looks left and right through a magnifying glass |
+| Found the blocker | Points at the answer below |
+| Fixing | Two pulls at its own handle |
+| Fixed | One "pop", a small hop, both hands up, a laugh |
+| Couldn't fix | Tilts, hands together, looks sorry. Never cries |
 
 The **pop** is the signature moment. It belongs in every demo, so give it the most care.
 
@@ -35,6 +37,7 @@ The **pop** is the signature moment. It belongs in every demo, so give it the mo
 | Text on accent | `#FFFFFF` | `#06302C` |
 | Plunk's cup | `#E11D48` raspberry | `#FB7185` |
 | Plunk's handle | `#D6A15E` wood | `#E0B27A` |
+| Plunk's shading | cup `#FB5C7E` to `#BE123C`, handle `#B07F42`, cheeks `#FF8FA6` | cup `#FDA4B4` to `#E8536C`, handle `#BD8F58`, cheeks `#FFC2CC` |
 | Warning | System orange | System orange |
 
 Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an alarm.
@@ -43,9 +46,19 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 
 - SF Pro Rounded for the headline, SF Pro for the rest, SF Mono for ports and paths
 - Headline 17 pt semibold, body 13 pt, details 11 pt
-- Panel 340 pt wide, 16 pt padding, 16 pt corners
+- Panel 340 pt wide unless the user changes it, 16 pt padding, 16 pt corners. Plunk is 84 pt tall
 - One main button per card
 - News about the last step ("something restarted it") goes under the headline, with a warning sign
+
+## Window size
+
+- Every edge and corner can be dragged. The width goes from 320 to 640 pt and is remembered.
+- Until someone drags the height, the window is exactly as tall as what it shows.
+- The start screen and cards with a long list each remember their own height. Short cards can be dragged taller, but the next card fits its content again.
+- The start screen may be lower than its content. Then it scrolls under Plunk, who stays in place. In a window with its own height, lists are shown whole.
+- Other cards never get lower than their content, so no button is hidden. Only a very small display makes them scroll.
+- In a taller window the long list grows first. Then Plunk grows into the free space, up to 1.8 times.
+- **Reset** in Settings goes back to the normal size. So does a double-click on the top edge.
 
 ## Screens
 

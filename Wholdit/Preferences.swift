@@ -10,6 +10,11 @@ import ServiceManagement
     var hasSeenWelcome: Bool { didSet { store.set(hasSeenWelcome, forKey: "hasSeenWelcome") } }
     /// Whether the ports are unfolded on the start screen.
     var showsPorts: Bool { didSet { store.set(showsPorts, forKey: "showsPorts") } }
+    /// The size the user gave the window. Without a height it is as tall as what it shows.
+    var width: CGFloat { didSet { store.set(Double(width), forKey: "width") } }
+    var startHeight: CGFloat? { didSet { save(startHeight, "startHeight") } }
+    var cardHeight: CGFloat? { didSet { save(cardHeight, "cardHeight") } }
+    var hasOwnSize: Bool { width != Theme.width || startHeight != nil || cardHeight != nil }
     var loginItem: LoginItem
     var loginFailed = false
 
@@ -20,8 +25,13 @@ import ServiceManagement
         playsPop = store.bool(forKey: "playsPop") // off until someone turns it on
         hasSeenWelcome = store.bool(forKey: "hasSeenWelcome")
         showsPorts = store.bool(forKey: "showsPorts")
+        let height = { (key: String) -> CGFloat? in (store.object(forKey: key) as? Double).map { max(Theme.lowestHeight, CGFloat($0)) } }
+        width = (store.object(forKey: "width") as? Double).map { min(max($0, Theme.widths.lowerBound), Theme.widths.upperBound) } ?? Theme.width
+        startHeight = height("startHeight")
+        cardHeight = height("cardHeight")
         loginItem = .off
     }
+    private func save(_ height: CGFloat?, _ key: String) { if let height { store.set(Double(height), forKey: key) } else { store.removeObject(forKey: key) } }
 
     /// macOS keeps the real answer, and people can change it in System Settings.
     func refreshLoginItem() {

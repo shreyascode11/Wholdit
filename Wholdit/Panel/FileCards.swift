@@ -38,9 +38,9 @@ private struct FoundFileCard: View {
     private var mainFix: Finding? { problem.mainFix.map { problem.findings[$0] } }
 
     var body: some View {
-        Text(Labels.headline(problem)).font(Theme.headline).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        Message(title: Labels.headline(problem))
         if let note = problem.note { NoteLine(text: note, isWarning: note != Sentences.oneAtATime) }
-        if problem.findings.count > 4 { ScrollView { list }.frame(height: 300) } else if !problem.findings.isEmpty { list }
+        if !problem.findings.isEmpty { LongList(count: problem.findings.count) { list } }
         if let remark = Sentences.completeness(problem) { Text(remark).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
 
         Actions {

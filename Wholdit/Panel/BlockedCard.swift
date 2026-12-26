@@ -9,10 +9,10 @@ struct BlockedCard: View {
     private var onlyOne: Blocker? { problem.blockers.count == 1 && problem.blockers[0].quitTarget != nil ? problem.blockers[0] : nil }
 
     var body: some View {
-        Text(Labels.headline(problem)).font(Theme.headline).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        Message(title: Labels.headline(problem))
         if let note = problem.note { NoteLine(text: note) }
 
-        if problem.blockers.count > 4 { ScrollView { list }.frame(height: 300) } else if !problem.blockers.isEmpty { list }
+        if !problem.blockers.isEmpty { LongList(count: problem.blockers.count) { list } }
         if let remark = Sentences.completeness(problem) { Text(remark).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }
 
         if !problem.others.isEmpty { Text(Labels.alsoEjects(problem.others)).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true) }

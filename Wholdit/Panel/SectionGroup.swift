@@ -31,6 +31,24 @@ struct GroupNote: View {
     var body: some View { Text(text).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.vertical, Theme.tight * 2) }
 }
 
+/// A list of things on a card. It scrolls when there are more than fit, and shows more in a taller window.
+struct LongList<Content: View>: View {
+    let count: Int
+    var most = 4
+    @ViewBuilder let content: Content
+    @Environment(PanelState.self) private var panel: PanelState?
+    @ViewState private var full = PanelState.listHeight
+
+    var body: some View {
+        if count > most {
+            ScrollView { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0; panel?.listChanged(full: $0) } }
+                .frame(height: min(full, PanelState.listHeight + (panel?.listRoom ?? 0)))
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel?.listChanged(drawn: $0) }
+                .onDisappear { panel?.listIsGone() }
+        } else { content }
+    }
+}
+
 /// Icon, name, one quiet detail and one button.
 struct GroupRow<Leading: View, Trailing: View>: View {
     let name: String

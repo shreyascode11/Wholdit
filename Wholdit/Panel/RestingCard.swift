@@ -17,7 +17,7 @@ struct RestingCard: View {
         SectionGroup(title: Labels.drives) {
             if model.drives.isEmpty { GroupNote(Labels.noDrives) } else { GroupRows(items: model.drives, shown: rowsShown, row: row) }
         }
-        SleepSection(sleep: sleep, rowsShown: min(rowsShown, 2.5))
+        SleepSection(sleep: sleep, rowsShown: rowsShown.isInfinite ? rowsShown : min(rowsShown, 2.5))
         PortsSection(ports: ports, rowsShown: rowsShown, isOpen: preferences.showsPorts) { preferences.showsPorts.toggle() }
         HStack {
             Button(Labels.settings, action: onSettings).buttonStyle(QuietButtonStyle()).keyboardShortcut(",")

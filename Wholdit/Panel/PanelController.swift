@@ -14,7 +14,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-@MainActor final class PanelController {
+@MainActor final class PanelController: NSObject, NSWindowDelegate {
     private let panel: FloatingPanel
     private let state = PanelState()
     private let preferences: Preferences
@@ -23,6 +23,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private let files: FileModel
     private let sleep: SleepModel
     private var freshness: Task<Void, Never>?
+    private let host: FirstClickHost
+    private var heightBeforeDrag: CGFloat = 0
 
     init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, preferences: Preferences) {
         self.model = model
@@ -30,8 +32,16 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         self.files = files
         self.sleep = sleep
         self.preferences = preferences
-        panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: Theme.width, height: 200),
-                              styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
+        panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: preferences.width, height: 200),
+                              styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
+        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, panel: state, preferences: preferences, scrolls: true))
+        host.sizingOptions = [] // the window decides, see `fit`
+        super.init()
+        state.startHeight = preferences.startHeight
+        state.cardHeight = preferences.cardHeight
+        // Not right away: this arrives in the middle of a layout.
+        state.onLayout = { [weak self] in Task { self?.fit() } }
+        panel.delegate = self
         panel.title = "Wholdit"
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
@@ -48,8 +58,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         let material = NSVisualEffectView()
         material.material = .popover
         material.state = .active
-        let host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, panel: state, preferences: preferences))
         host.rootView.onChoose = { [weak self] in self?.drop($0) }
+        host.rootView.onNormalSize = { [weak self] in self?.useNormalSize() }
         for view in [material, host] {
             view.translatesAutoresizingMaskIntoConstraints = false
             drop.addSubview(view)
@@ -63,6 +73,57 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     /// The real window, for `--snapshots`.
     var windowForSnapshots: NSWindow { panel }
     #endif
+
+    // MARK: Size
+
+    /// `on` is the display the window is about to open on.
+    private func fit(on display: NSRect? = nil) {
+        guard !panel.inLiveResize, state.contentHeight > 0 else { return }
+        let screen = display ?? panel.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
+        let isStart = host.rootView.showsDropArea, most = max(Theme.lowestHeight, screen.height - Theme.padding), needed = min(most, self.needed)
+        let chosen = isStart ? state.startHeight : max(needed, (state.hasLongList ? state.cardHeight : state.shortCardHeight) ?? 0)
+        let height = min(most, chosen ?? needed)
+        panel.minSize = NSSize(width: Theme.widths.lowerBound, height: isStart ? min(needed, Theme.lowestHeight) : needed)
+        panel.maxSize = NSSize(width: Theme.widths.upperBound, height: most)
+        var frame = panel.frame
+        frame.origin.y = frame.maxY - height // the top stays where it is
+        frame.size = NSSize(width: preferences.width, height: height)
+        if panel.isVisible, frame.minY < screen.minY, frame.maxY <= screen.maxY { frame.origin.y = min(screen.minY, screen.maxY - height) }
+        if frame != panel.frame { panel.setFrame(frame, display: true) }
+        shareRoom()
+    }
+    /// With a long list at its normal height.
+    private var needed: CGFloat { (host.safeAreaInsets.top + Theme.padding - Theme.gap + Theme.plunk + state.neededHeight).rounded(.up) }
+    /// Free height goes to a long list first, and what is left goes to Plunk.
+    private func shareRoom() {
+        let free = max(0, panel.frame.height - needed), room = min(free, max(0, (state.list?.full ?? 0) - PanelState.listHeight))
+        if room != state.listRoom { state.listRoom = room }
+        if free - room != state.spare { state.spare = free - room }
+    }
+
+    func windowWillStartLiveResize(_ notification: Notification) { heightBeforeDrag = panel.frame.height }
+    func windowDidResize(_ notification: Notification) {
+        guard panel.inLiveResize else { return }
+        shareRoom()
+        // Dragging a side, or a corner almost sideways, leaves the height to the content.
+        let height = panel.frame.height
+        guard abs(height - heightBeforeDrag) > 8 else { return }
+        if host.rootView.showsDropArea { state.startHeight = height } else if state.hasLongList { state.cardHeight = height } else { state.shortCardHeight = height }
+    }
+    func windowDidEndLiveResize(_ notification: Notification) {
+        preferences.width = panel.frame.width
+        if state.startHeight != preferences.startHeight { preferences.startHeight = state.startHeight }
+        if state.cardHeight != preferences.cardHeight { preferences.cardHeight = state.cardHeight }
+        Task { fit() }
+    }
+    /// A double-click on the top edge goes back to the normal size.
+    func windowShouldZoom(_ window: NSWindow, toFrame newFrame: NSRect) -> Bool { useNormalSize(); return false }
+    private func useNormalSize() {
+        preferences.width = Theme.width
+        (preferences.startHeight, preferences.cardHeight, state.startHeight, state.cardHeight) = (nil, nil, nil, nil)
+        state.shortCardHeight = nil
+        fit()
+    }
 
     var isOpen: Bool { panel.isVisible }
     func close() { panel.close() }
@@ -108,7 +169,9 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         preferences.refreshLoginItem()
         let screen = (icon.flatMap { i in NSScreen.screens.first { $0.frame.intersects(i) } } ?? NSScreen.main)?.visibleFrame ?? .zero
         state.fit(screenHeight: screen.height)
+        if takesFocus { state.greet() }
         panel.layoutIfNeeded()
+        fit(on: screen)
         let size = panel.frame.size
         let x = icon.map { $0.midX - size.width / 2 } ?? screen.maxX - size.width - Theme.padding
         panel.setFrameTopLeftPoint(NSPoint(x: min(max(x, screen.minX + 8), screen.maxX - size.width - 8), y: (icon?.minY ?? screen.maxY) - 8))

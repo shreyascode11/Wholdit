@@ -9,7 +9,8 @@ struct AppIconView: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 185, style: .continuous).fill(LinearGradient(colors: [Color(red: 1, green: 0.965, blue: 0.91), Color(red: 0.98, green: 0.89, blue: 0.79)], startPoint: .top, endPoint: .bottom))
-            PlunkFigure(pose: PlunkPose(tilt: 10, eyes: isSmall ? 1.6 : 1.2, smile: 1.1, burst: isSmall ? 0 : 1)).scaleEffect(isSmall ? 6.4 : 5.1).offset(x: -8, y: isSmall ? 0 : 28)
+            PlunkFigure(pose: isSmall ? PlunkPose(tilt: 8, eyes: 1.5, smile: 1) : PlunkPose(tilt: 6, eyes: 1.12, laugh: 1, left: CGPoint(x: -8, y: 60), right: CGPoint(x: 108, y: 60), burst: 1), showsArms: !isSmall)
+                .scaleEffect(isSmall ? 6.4 : 5.2).offset(x: -4, y: isSmall ? 0 : 14)
         }
         .frame(width: 824, height: 824)
         .compositingGroup()

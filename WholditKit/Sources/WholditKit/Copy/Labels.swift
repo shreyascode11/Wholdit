@@ -85,6 +85,10 @@ public enum Labels {
     public static let openAtLogin = "Open Wholdit when I log in"
     public static let loginNeedsApproval = "macOS needs your OK for this, in System Settings under Login Items."
     public static let loginFailed = "macOS didn't allow that change."
+    public static let windowSize = "Window size"
+    public static let windowSizeHint = "Drag any edge or corner to change it."
+    public static let normalSize = "Reset"
+    public static let resetWindowSize = "Reset window size"
     public static let popSound = "Play a soft pop when something comes free"
     public static func version(_ v: String) -> String { "Wholdit \(v)" }
     public static let about = "Free and open source. Wholdit never goes online, and nothing leaves your Mac."

@@ -3,6 +3,8 @@
 ## 0.5.0 (not released)
 
 **New**
+- Drag any edge or corner to resize the window. Wholdit remembers the size, and Settings has a Reset button.
+- A new Plunk, with arms, shiny eyes and a magnifying glass. The app icon changed too.
 - Click eject anywhere, for example in Finder. If it fails, Wholdit opens and names what is holding the drive.
 - See what keeps your Mac awake, for how long, and quit it.
 - A calmer start screen. Ports are folded into one line until you open them.

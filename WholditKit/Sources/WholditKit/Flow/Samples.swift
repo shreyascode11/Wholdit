@@ -18,6 +18,7 @@ extension DriveModel {
         let states: [(String, DriveState)] = [
             ("idle", .idle), ("idle-empty", .idle), ("confirming", .confirming(usb, others: ["Backup", "Photos"])), ("inspecting", .inspecting(usb)),
             ("blocked", .blocked(problem([preview]))), ("blocked-many", .blocked(problem([preview, shell, spotlight, long], .partial("it took too long")))),
+            ("blocked-lots", .blocked(problem((1...9).map { blocker("Node", .devTool, "/opt/homebrew/bin/node", [.openFile("/Volumes/SANDISK 64/part \($0).mp4")]) }))),
             ("unknown", .blocked(problem([], .blockedButUnknown))), ("blocked-shared", .blocked(DriveProblem(volume: usb, stuckName: usb.name, blockers: [preview], completeness: .complete, others: ["Backup", "Photos"]))),
             ("changed", .blocked(problem([preview], note: Sentences.changedWhileLooking))),
             ("waiting", .waiting(problem([preview]), for: preview, stage: .asked)), ("waiting-save", .waiting(problem([preview]), for: preview, stage: .mayBeSaving)),

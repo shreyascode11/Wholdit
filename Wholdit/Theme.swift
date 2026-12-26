@@ -13,7 +13,10 @@ enum Theme {
     /// Raspberry and wood belong to Plunk alone.
     static let cup = dynamic(light: 0xE11D48, dark: 0xFB7185)
     static let cupShade = dynamic(light: 0xBE123C, dark: 0xE8536C)
+    static let cupLight = dynamic(light: 0xFB5C7E, dark: 0xFDA4B4)
+    static let blush = dynamic(light: 0xFF8FA6, dark: 0xFFC2CC).opacity(0.75)
     static let wood = dynamic(light: 0xD6A15E, dark: 0xE0B27A)
+    static let woodShade = dynamic(light: 0xB07F42, dark: 0xBD8F58)
     static let face = dynamic(light: 0x2A0610, dark: 0x3B0A17)
     /// For supporting text. The system's own grey is too faint for 4.5:1 on a light panel.
     static let quiet = Color(nsColor: .labelColor).opacity(0.72)
@@ -31,7 +34,10 @@ enum Theme {
     static let mono = Font.system(size: 11, design: .monospaced)
     static let monoBody = Font.system(size: 13, design: .monospaced)
 
+    /// The normal window. People can drag it to any width in the range.
     static let width: CGFloat = 340
+    static let widths: ClosedRange<CGFloat> = 320...640
+    static let lowestHeight: CGFloat = 320
     static let padding: CGFloat = 16
     static let gap: CGFloat = 12
     static let tight: CGFloat = 4
@@ -40,7 +46,7 @@ enum Theme {
     static let panelCorner: CGFloat = 16
     static let icon: CGFloat = 32
     static let row: CGFloat = 40
-    static let plunk: CGFloat = 72
+    static let plunk: CGFloat = 84
     static let quick = Animation.easeOut(duration: 0.15)
 
     private static func dynamic(light: Int, dark: Int) -> Color {

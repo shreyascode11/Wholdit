@@ -3,6 +3,7 @@ import WholditKit
 
 struct SettingsCard: View {
     @Bindable var preferences: Preferences
+    let onNormalSize: () -> Void
     let onDone: () -> Void
 
     var body: some View {
@@ -14,6 +15,10 @@ struct SettingsCard: View {
                 Button(Labels.openSettings) { preferences.openLoginSettings() }.buttonStyle(PanelButtonStyle())
             } else { note(preferences.loginFailed ? Labels.loginFailed : Labels.welcomeLogin) }
             row(Labels.popSound, isOn: $preferences.playsPop)
+            HStack(spacing: Theme.gap) {
+                VStack(alignment: .leading, spacing: 0) { Text(Labels.windowSize); note(Labels.windowSizeHint) }.frame(maxWidth: .infinity, alignment: .leading)
+                Button(Labels.normalSize, action: onNormalSize).buttonStyle(PanelButtonStyle()).disabled(!preferences.hasOwnSize).accessibilityLabel(Labels.resetWindowSize)
+            }
         }
         Divider()
         VStack(alignment: .leading, spacing: Theme.tight) {

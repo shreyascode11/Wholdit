@@ -10,6 +10,11 @@ struct PanelView: View {
     let preferences: Preferences
     /// For things picked with the button instead of dropped.
     var onChoose: ([URL]) -> Void = { _ in }
+    var onNormalSize: () -> Void = {}
+    /// In the real window the card scrolls when the window is too low for it. Plunk stays in place.
+    var scrolls = false
+
+    @ViewState private var width = Theme.width
 
     private var mood: Mood {
         if panel.isOver { return .eager }
@@ -19,18 +24,22 @@ struct PanelView: View {
     private var showsWelcome: Bool { !preferences.hasSeenWelcome && model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle }
 
     /// The start screen has a drop area that lights up. Everywhere else the whole window does.
-    private var showsDropArea: Bool { !panel.showsSettings && !showsWelcome && model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle }
+    var showsDropArea: Bool { !panel.showsSettings && !showsWelcome && model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.gap) {
-            PlunkView(mood: mood)
-            card
+        VStack(spacing: Theme.gap) {
+            PlunkView(mood: mood, panel: panel)
+            if scrolls { ScrollView { content }.scrollBounceBehavior(.basedOnSize) } else { content }
         }
-            .fixedSize(horizontal: false, vertical: true) // or the window opens a little too small and squeezes rows
             .font(Theme.body)
-            .padding(Theme.padding)
-            .padding(.top, -Theme.gap * 2) // the window already leaves room for its close button
-            .frame(width: Theme.width, alignment: .leading)
+            .padding(.top, Theme.padding - Theme.gap * 2) // the window already leaves room for its close button
+            .frame(minWidth: scrolls ? 0 : Theme.width, maxWidth: scrolls ? .infinity : Theme.width)
+            .environment(panel)
+            .onChange(of: showsDropArea) { panel.cardChanged() }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .onContinuousHover { phase in
+                if case .active(let point) = phase { panel.look(at: point, width: width) } else { panel.look(at: nil, width: width) }
+            }
             .overlay {
                 if panel.isOver, !showsDropArea {
                     RoundedRectangle(cornerRadius: Theme.panelCorner - 4).strokeBorder(Theme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4])).padding(Theme.tight)
@@ -38,7 +47,7 @@ struct PanelView: View {
                 }
             }
             .animation(Theme.quick, value: panel.isOver)
-            .onChange(of: mood) { _, new in if new == .popped { preferences.pop() } }
+            .onChange(of: mood) { _, new in panel.cardChanged(); if new == .popped { preferences.pop() } }
             .onChange(of: Labels.announcement(model.state)) { _, text in
                 if let text { AccessibilityNotification.Announcement(text).post() }
             }
@@ -53,9 +62,17 @@ struct PanelView: View {
             }
     }
 
+    private var content: some View {
+        VStack(alignment: .leading, spacing: Theme.gap) { card }
+            .fixedSize(horizontal: false, vertical: true) // or rows get squeezed
+            .padding([.horizontal, .bottom], Theme.padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel.contentChanged($0) }
+    }
+
     @ViewBuilder private var card: some View {
         if panel.showsSettings {
-            SettingsCard(preferences: preferences) { panel.showsSettings = false }
+            SettingsCard(preferences: preferences, onNormalSize: onNormalSize) { panel.showsSettings = false }
         } else if showsWelcome {
             WelcomeCard(preferences: preferences) {
                 guard let file = Practice.make() else { return false }
