@@ -6,37 +6,44 @@
 
 <img src="docs/images/demo.gif" width="560" alt="Wholdit says that QuickTime Player is holding USB STICK because lecture.mp4 is open. One click quits QuickTime Player, and Wholdit says: Safe to unplug.">
 
-Free and open source, for macOS 14 or later
+![macOS 14 or later](https://img.shields.io/badge/macOS-14_or_later-0F766E)
+![Apple Silicon and Intel](https://img.shields.io/badge/Apple_Silicon_%2B_Intel-0F766E)
+![Swift 6](https://img.shields.io/badge/Swift-6-0F766E)
+![No network calls](https://img.shields.io/badge/network_calls-none-0F766E)
+[![MIT license](https://img.shields.io/badge/license-MIT-0F766E)](LICENSE)
+
+[What it does](#what-it-does) · [How it works](#how-it-works) · [Safety](#careful-by-design) · [Permissions](#permissions-and-privacy) · [Install](#install) · [For developers](#for-developers) · [Questions](#questions)
 
 </div>
 
-> **Not released yet.** The app works, but there is no download so far. You can [build it yourself](#build-it-yourself) in a few minutes.
+> [!NOTE]
+> **Not released yet.** The app works, but there is no download so far. You can [build it yourself](#install) in a few minutes.
+
+Wholdit is a free, open-source menu bar app. Give it the thing that's stuck. It names what is holding it, in plain English, and offers one safe fix.
 
 ## What it does
 
-Wholdit lives in your menu bar. Give it the thing that's stuck. It names what is holding it, in plain English, and offers one safe fix.
+| When… | macOS says | Wholdit says | And offers |
+|---|---|---|---|
+| **a drive won't eject** | "One or more programs may be using it" | "VLC is holding SANDISK 64" and the open file | **Quit VLC and eject** |
+| **a file won't delete** | "The item is in use" or nothing useful | Open in an app, locked, no permission, or protected by macOS | **Quit**, **Unlock**, or an explanation |
+| **the Trash won't empty** | "It's in use" | The app that has something in it open | **Quit** that app |
+| **a port is taken** | `EADDRINUSE` | "Port 3000 is held by Node, from `jewellery-app`" | **Free port 3000** |
+| **your Mac won't sleep** | Nothing | Every app that keeps it awake, and for how long | **Quit** the one you choose |
+| **something made a sound** | Nothing | The app, and in Brave and Chrome the tab | **Pause**, **Mute**, **Close tab**, or its notification settings |
+| **something stole your cursor** | Nothing | The app that jumped to the front, and how often | **Quit** or **Show** |
 
 ### Drives that won't eject
 
-Click **Eject** in Wholdit, or just eject in Finder like you always do. If macOS refuses, Wholdit opens and tells you who is holding the drive and which file is open.
+Click **Eject** in Wholdit, or eject in Finder like you always do. If macOS refuses, Wholdit opens by itself and tells you who is holding the drive and which file is open. "Safe to unplug" appears only after macOS has confirmed it.
 
-### A Mac that won't sleep
+### Files, and the Trash
 
-Battery empty in the morning? Wholdit lists every app that is keeping your Mac awake and for how long, and lets you quit it.
+Drop a file on Wholdit, or right-click it in Finder and choose **Check with Wholdit**. It finds the real reason, because each one needs a different fix. Wholdit removes what's in the way. It never deletes the file for you.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/awake-dark.png"><img src="docs/images/awake-light.png" width="340" alt="Wholdit says that Photo Booth has kept the Mac awake for 5 days, and offers to quit it."></picture>
+### Ports in use
 
-### A sound from nowhere
-
-*Ding.* What was that? Wholdit lists which app just made a sound, and takes you straight to its notification settings if it was a notification. It only asks macOS **who** used the speakers. It never listens.
-
-Is it one of your forty browser tabs? In Brave and Chrome, Wholdit names the tab. **Pause** it, **close** it, or quit the browser. This part needs the Accessibility permission, and Wholdit asks for it only when you press **Stop…**. Everything else works without it.
-
-### Something stole your cursor
-
-You're typing, and suddenly the words go nowhere. Another app came to the front. Wholdit names it, tells you how often it did that in the last hour, and lets you quit it. It needs no permission: macOS tells it **when** you last pressed a key, never **which** one.
-
-### Files that won't delete, and ports in use
+See which project is using a port and free it without a Terminal command. If something starts it again, Wholdit says so instead of claiming success.
 
 <table>
 <tr>
@@ -47,35 +54,150 @@ You're typing, and suddenly the words go nowhere. Another app came to the front.
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/port-dark.png"><img src="docs/images/port-light.png" alt="Wholdit says that port 3000 is held by Node, from jewellery-app, and offers to free it."></picture>
 </td>
 </tr>
-<tr>
-<td valign="top"><b>Files.</b> Open in an app, locked, no permission, or protected by macOS? Each one needs a different fix. Drop the file on Wholdit to find out which it is, or right-click it in Finder and choose <b>Check with Wholdit</b>. Trash won't empty? <b>Check the Trash</b> names the app that holds it.</td>
-<td valign="top"><b>Ports.</b> See which project is using a port and free it without a Terminal command. If something starts it again, Wholdit says so.</td>
-</tr>
 </table>
+
+### A Mac that won't sleep
+
+Battery empty in the morning? Wholdit lists every app that is keeping your Mac awake and for how long, and lets you quit it.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/awake-dark.png"><img src="docs/images/awake-light.png" width="340" alt="Wholdit says that Photo Booth has kept the Mac awake for 5 days, and offers to quit it."></picture>
+
+### A sound from nowhere
+
+*Ding.* What was that? Wholdit lists which app just made a sound, and takes you straight to its notification settings if it was a notification. Is it one of your forty browser tabs? In Brave and Chrome, Wholdit names the tab, so you can pause, mute or close just that one.
+
+### Something stole your cursor
+
+You're typing, and suddenly the words go nowhere, because another app came to the front. Wholdit names it and tells you how often it did that in the last hour. It lists an app only when you didn't click it, switch to it or open it yourself.
+
+## How it works
+
+You bring something stuck, or macOS refuses an eject. Wholdit looks, explains, and checks again after every fix before it says that it worked.
+
+```mermaid
+flowchart TD
+    A(["Something is stuck"]) --> B["Look for the reason"]
+    B --> C{"What did it find?"}
+    C -->|"An app you can quit"| D["Name the app<br>and what it has open"]
+    C -->|"A locked file"| E["Offer to unlock it"]
+    C -->|"macOS, a container<br>or another user"| F["Explain what to do.<br>No quit button"]
+    C -->|"It couldn't tell"| G["Say so.<br>Never guess"]
+    D --> H["You press the button"]
+    E --> H
+    H --> I["Do that one thing"]
+    I --> J{"Look again:<br>is it free?"}
+    J -->|Yes| K(["Free, or safe to unplug"])
+    J -->|"No, or it came back"| B
+
+    classDef start fill:#0F766E,stroke:#0F766E,color:#FFFFFF
+    classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef stop fill:#FFEDD5,stroke:#C2410C,color:#431407
+    class A,K start
+    class B,C,D,E,H,I,J step
+    class F,G stop
+```
+
+### When you eject in Finder
+
+Wholdit doesn't have to be open for this, only running in the menu bar.
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant Finder
+    participant macOS
+    participant Wholdit
+    participant VLC
+    You->>Finder: Eject SANDISK 64
+    Finder->>macOS: Eject this disk
+    macOS-->>Finder: Refused, it's in use
+    macOS-->>Wholdit: An eject failed
+    Wholdit->>macOS: Who has files open on it?
+    macOS-->>Wholdit: VLC, lecture.mp4
+    Wholdit->>You: VLC is holding SANDISK 64
+    You->>Wholdit: Quit VLC and eject
+    Wholdit->>VLC: Please quit
+    VLC-->>Wholdit: Closed
+    Wholdit->>macOS: Eject this disk
+    macOS-->>Wholdit: Done
+    Wholdit->>You: Safe to unplug
+```
+
+### Where the answers come from
+
+Wholdit uses only what macOS already knows, and reads it from the original source.
+
+| Question | Source |
+|---|---|
+| Who has a file, a drive or something in the Trash open? | `lsof`, which ships with macOS |
+| Why won't a file delete? | Its lock, its permissions, and the folder it's in |
+| Who uses a port? | `lsof`, plus a check whether macOS would hand the port out |
+| Who keeps the Mac awake? | The power management list in IOKit |
+| Who used the speakers? | Core Audio, and the system log for beeps and notifications |
+| Which tab is playing? | The tab's own label, as VoiceOver would read it |
+| Who jumped to the front? | macOS's news about the front app, and the time of your last click and key press |
+
+What we learned about each of these on a real Mac, including what didn't work, is in [docs/FINDINGS.md](docs/FINDINGS.md).
 
 ## Careful by design
 
-An app that closes other apps has to earn your trust.
+An app that closes other apps has to earn your trust. This is the only way anything ever gets closed:
+
+```mermaid
+stateDiagram-v2
+    direction TB
+    state "Name what holds it" as Found
+    state "Check that it's still the same program" as Same
+    state "Ask it to quit, the normal way" as Asked
+    state "It may be asking you to save" as Saving
+    state "Offer force quit, as a separate choice" as Offer
+    state "Are you sure? Unsaved changes will be lost" as Sure
+    state "Force quit" as Force
+    state "Look again" as Again
+    [*] --> Found
+    Found --> Same: You press Quit
+    Same --> Found: It changed, so nothing is sent
+    Same --> Asked
+    Asked --> Again: It closed
+    Asked --> Saving: No answer after 3 seconds
+    Saving --> Again: You saved, and it closed
+    Saving --> Offer: Still open after about 10 seconds
+    Offer --> Again: It closed after all
+    Offer --> Sure: You choose Force quit
+    Sure --> Offer: Keep waiting
+    Sure --> Force: You confirm
+    Force --> Again
+    Again --> [*]
+```
 
 - **It asks first.** Apps quit the normal way, so you can still save your work.
-- **Force quit is a last resort.** It only appears after ten seconds without an answer, and you have to confirm it.
-- **It never deletes your files.** It removes what's in the way. The deleting is up to you.
-- **It leaves macOS alone.** Finder, system processes and other users' programs are off limits.
-- **It never goes online.** No accounts, no analytics.
-- **It never listens.** No microphone, and no sound is recorded.
-- **It never sees what you type.** Only how long ago you last pressed a key or clicked, to tell your own doing from an app's.
-- **It never looks into your web pages.** With your permission it reads the names of tabs, and only in a browser that is making a sound. Nothing is saved.
-- **It doesn't guess.** If it can't find the answer, it tells you.
+- **Force quit is a last resort.** It never happens by itself, and it's never what the Return key does.
+- **It never deletes your files.** The deleting is up to you.
+- **It leaves macOS alone.** Finder, system processes, containers and other users' programs are off limits.
+- **It doesn't guess.** If it can't find the answer, it tells you. A wrong name is worse than no name.
+- **It checks twice.** Numbers of closed programs get reused, so Wholdit reads again who it is right before it acts.
 
 Every one of these rules is written down and tied to code and tests in [docs/SAFETY.md](docs/SAFETY.md).
 
+## Permissions and privacy
+
+Wholdit works without any permission. One feature asks for one, and only when you use it.
+
+| Permission | Needed? | What for |
+|---|---|---|
+| Accessibility | Optional | Naming and stopping a single browser tab. Asked for when you press **Stop…**, never at launch |
+| Full Disk Access | No | Never asked for |
+| Microphone | No | It learns **who** used the speakers, never what was played |
+| Input Monitoring | No | It learns **when** you last pressed a key, never which one |
+| Admin password | No | It tells you what it couldn't check instead |
+
+- **It never goes online.** No accounts, no analytics, no update checks.
+- **It never looks into your web pages.** With your permission it reads the names of tabs, and only in a browser that is making a sound.
+- **It keeps no history.** What it saw is gone when you quit it. It remembers only its settings.
+
 ## Install
 
-There will be a download with the first release. Until then:
-
-### Build it yourself
-
-You need a Mac with [Xcode](https://apps.apple.com/app/xcode/id497799835) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+There will be a download with the first release. Until then, you can build it. You need a Mac with [Xcode](https://apps.apple.com/app/xcode/id497799835) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```bash
 git clone https://github.com/shreyascode11/Wholdit.git
@@ -86,11 +208,66 @@ open build/Build/Products/Debug/Wholdit.app
 
 Look for the plunger in your menu bar. If the menu bar is full and you can't see it, open Wholdit again and its window appears.
 
-## Good to know
+### Good to know
 
 - Wholdit has to be running to notice an eject that you started in Finder. You can let it open when you log in, in its Settings.
 - Without admin access, macOS hides what other users and some system processes have open. Wholdit says so when that happens.
+- Tabs are named in Brave, Chrome, Edge and Chromium. Safari and Firefox are named as apps.
+- A small floating panel can take your keyboard without macOS telling anyone. Wholdit can't see those.
 - It can't be on the Mac App Store, because the App Store's sandbox doesn't let apps look at or quit other apps.
+
+## For developers
+
+Swift and SwiftUI, with AppKit for the menu bar icon, the window and drag and drop. No third-party code in the app.
+
+All decisions live in `WholditKit`, a package without any windows. The app only draws the result and passes on clicks, so a mistake in a view can't get around a safety rule.
+
+```mermaid
+flowchart TD
+    UI["<b>Wholdit</b>, the app<br>Menu bar icon, window and Plunk"]
+    subgraph Kit["WholditKit: all the logic, no windows"]
+        Copy["<b>Copy</b><br>Every word people read"]
+        Flow["<b>Flow</b><br>What the screen shows next"]
+        Inspect["<b>Inspect</b><br>Turns facts into a reason"]
+        Act["<b>Act</b><br>Quit, unlock, eject"]
+        Scan["<b>Scan</b><br>Runs lsof, walks folders"]
+        Process["<b>Process</b><br>Names a program and<br>guards protected ones"]
+    end
+    Mac(["macOS"])
+    UI <-->|"clicks in, state out"| Flow
+    Copy --> UI
+    Flow --> Inspect
+    Flow --> Act
+    Inspect --> Scan
+    Inspect --> Process
+    Act -->|"checks first"| Process
+    Scan --> Mac
+    Process --> Mac
+    Act --> Mac
+
+    classDef app fill:#0F766E,stroke:#0F766E,color:#FFFFFF
+    classDef kit fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef guard fill:#FFEDD5,stroke:#C2410C,color:#431407
+    class UI,Mac app
+    class Flow,Inspect,Scan,Copy kit
+    class Process,Act guard
+    style Kit fill:none,stroke:#64748B
+```
+
+| Command | What it does |
+|---|---|
+| `scripts/test.sh` | Runs all tests in a few seconds, also without full Xcode |
+| `scripts/build-app.sh` | Builds the app and prints where it is |
+| `scripts/release.sh --check` | Builds for both chip types and runs every release check |
+| `<app>/Contents/MacOS/Wholdit --snapshots <folder>` | Draws every screen in light and dark, in a debug build |
+
+| Read | To learn |
+|---|---|
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the code is organised, and why |
+| [DETECTION.md](docs/DETECTION.md) | How each blocker is found |
+| [SAFETY.md](docs/SAFETY.md) | What may be closed, and which test proves it |
+| [FINDINGS.md](docs/FINDINGS.md) | What macOS really does, measured on a real Mac |
+| [DESIGN.md](docs/DESIGN.md) | Plunk, colours, wording and motion |
 
 ## Questions
 
@@ -110,6 +287,18 @@ Not from a normal quit: the app asks you to save, just as if you had quit it you
 <summary>What if Wholdit names the wrong thing?</summary>
 
 That's the most important kind of bug. Please <a href="https://github.com/shreyascode11/Wholdit/issues/new/choose">report it</a>.
+</details>
+
+<details>
+<summary>Does it slow my Mac down?</summary>
+
+It mostly waits. While its window is closed, it only listens for news from macOS: a failed eject, a sound, an app that comes to the front. The bigger checks run when you open the window or drop something.
+</details>
+
+<details>
+<summary>Why a plunger?</summary>
+
+That's Plunk. A plunger has one job: getting things unstuck.
 </details>
 
 ## Help out
