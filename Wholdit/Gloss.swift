@@ -40,10 +40,10 @@ struct SymbolTile: View {
         // As large as an app icon looks, which has an empty edge around it.
         let shape = RoundedRectangle(cornerRadius: size * 0.21, style: .continuous)
         shape.fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
-            .overlay { Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white).shadow(color: .black.opacity(0.25), radius: 0.5, y: 0.5) }
+            .overlay { Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white).shadow(color: .black.opacity(0.25), radius: 0.5, y: 0.5).accessibilityHidden(true) }
             .gloss(shape, shine: 0.9, shadow: 0.2)
             .padding(size * 0.07)
-            .frame(width: size, height: size)
+            .frame(width: size, height: size).accessibilityHidden(true)
     }
     private var colors: [Color] {
         switch tint {
