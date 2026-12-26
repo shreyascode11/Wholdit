@@ -259,6 +259,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
 
     /// What was finished when the window closed is old news when it opens again.
     private func forgetOldResults() {
+        state.forceQuestion = nil
         if model.state.isDone { model.reset(); files.reset() } // the file was a disk image, and its disk is out now
         switch files.state { case .free, .clear: files.reset(); default: break }
         if case .released = sleep.state { sleep.reset() }

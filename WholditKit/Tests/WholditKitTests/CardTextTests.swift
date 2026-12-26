@@ -41,7 +41,7 @@ import Testing
         #expect(Labels.line(port(blocker("Music", []))) == "To free the port, the whole app has to quit.")
         let docker = port(blocker("Docker", [], .unknown, quit: false), .container)
         #expect(Labels.portHeadline(docker) == "A container is using port 3000"); #expect(Labels.line(docker)?.hasPrefix("Stop it in ") == true)
-        #expect(Labels.portHeadline(port(nil)) == "Port 3000 is in use"); #expect(Labels.line(port(nil)) == "macOS won't show me what is using it.")
+        #expect(Labels.portHeadline(port(nil)) == "Port 3000 is in use"); #expect(Labels.line(port(nil)) == "macOS won't show me what is using it. Restarting your Mac may free it.")
     }
     #if DEBUG
     /// Never the same sentence twice.

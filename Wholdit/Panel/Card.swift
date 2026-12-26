@@ -126,7 +126,9 @@ struct TopBar: View {
     var body: some View {
         HStack(spacing: 0) {
             if let back = card.back {
-                Button(action: back) { Image(systemName: "chevron.left") }.buttonStyle(RoundButtonStyle()).help(Labels.back).accessibilityLabel(Labels.back)
+                let button = Button(action: back) { Image(systemName: "chevron.left") }.buttonStyle(RoundButtonStyle()).help(Labels.back).accessibilityLabel(Labels.back)
+                // Everywhere else Escape closes the window. Here it means "no, don't force it".
+                if card.id == CardInfo.forceID { button.keyboardShortcut(.cancelAction) } else { button }
             }
             Spacer()
             Menu {
@@ -201,6 +203,7 @@ struct ListRow<Icon: View, Buttons: View>: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain).accessibilityLabel(text.replacingOccurrences(of: "`", with: "")) // or nine buttons are all just "Quit Node"
     }
 }
 

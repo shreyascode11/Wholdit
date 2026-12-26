@@ -53,7 +53,7 @@ extension PanelView {
     private func list(_ report: PortReport) -> some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
             ForEach(report.holders) { holder in
-                ListRow(text: Sentences.describe(holder, port: report.port), more: Labels.explain(holder), command: Labels.command(holder.advice)) { BlockerIcon(blocker: holder.blocker) } buttons: {
+                ListRow(text: Labels.portHolder(holder), more: Labels.explain(holder), command: Labels.command(holder.advice)) { BlockerIcon(blocker: holder.blocker) } buttons: {
                     if let fix = fix(holder, report, isOnlyOne: false) { Button(fix.title, action: fix.run) }
                     if let show = show(holder) { Button(show.title, action: show.run) }
                 }

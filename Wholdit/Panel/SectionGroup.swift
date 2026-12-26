@@ -29,13 +29,22 @@ struct LongList<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(PanelState.self) private var panel: PanelState?
     @ViewState private var full = PanelState.listHeight
+    @ViewState private var hasMoreBelow = true
 
     var body: some View {
         if count > most {
-            ScrollView { VStack(alignment: .leading, spacing: 0) { content }.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0; panel?.listChanged(full: $0) } }
-                .frame(height: min(full, PanelState.listHeight + (panel?.listRoom ?? 0)))
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel?.listChanged(drawn: $0) }
-                .onDisappear { panel?.listIsGone() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0; panel?.listChanged(full: $0) }
+                    .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY > ($0.bounds(of: .scrollView)?.maxY ?? 0) + Theme.tight } action: { hasMoreBelow = $0 }
+                    .padding(.horizontal, Theme.gap) // inside, or focus rings would be cut off
+            }
+            .padding(.horizontal, -Theme.gap)
+            .frame(height: min(full, PanelState.listHeight + (panel?.listRoom ?? 0)))
+            // Fades out at the bottom, because rows can end exactly there and look like all of them.
+            .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .black.opacity(hasMoreBelow ? 0.05 : 1)], startPoint: .top, endPoint: .bottom).frame(height: 44) }.padding(.horizontal, -Theme.gap) }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel?.listChanged(drawn: $0) }
+            .onDisappear { panel?.listIsGone() }
         } else { content }
     }
 }
@@ -84,7 +93,7 @@ struct RowButton<Leading: View>: View {
     }
 }
 
-private extension View {
+extension View {
     /// A thin line above. The surface hides the first one, because rows come from several lists that can each be empty.
     func lined() -> some View { overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1).accessibilityHidden(true).allowsHitTesting(false) } }
 }

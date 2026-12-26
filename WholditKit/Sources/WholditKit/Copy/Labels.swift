@@ -81,7 +81,8 @@ public enum Labels {
 
     public static func waitingHeadline(_ b: Blocker) -> String { "Asked \(Sentences.clean(b.displayName)) to quit…" }
     public static func waiting(_ b: Blocker, _ stage: WaitStage) -> String {
-        stage == .asked ? "I'll eject the drive as soon as it closes." : "\(Sentences.clean(b.displayName)) may be asking you to save. Check its window."
+        // Only apps have a window with a question in it.
+        stage == .asked ? "I'll eject the drive as soon as it closes." : b.kind == .app ? "\(Sentences.clean(b.displayName)) may be asking you to save. Check its window." : "\(Sentences.clean(b.displayName)) hasn't closed yet."
     }
     public static func forceQuestion(_ b: Blocker) -> String { "\(forceHeadline(b)) \(forceWarning)" }
     public static func forceHeadline(_ b: Blocker) -> String { "Force quit \(Sentences.clean(b.displayName))?" }
@@ -152,10 +153,10 @@ public enum Labels {
     public static let lookingForTab = "Looking for the tab…"
     public static let tabPermissionHeadline = "Which tab is it?"
     public static func tabPermission(_ m: SoundMaker) -> String {
-        "To see and stop a single tab in \(soundName(m)), Wholdit needs the Accessibility permission. macOS says that it lets an app control your Mac. Wholdit uses it only to read tab names, press the buttons on a tab, and press play/pause."
+        "To see and stop one tab in \(soundName(m)), Wholdit needs the Accessibility permission. It only reads tab names and presses the buttons on a tab and play/pause."
     }
     public static let givePermission = "Give Permission…"
-    public static let permissionHint = "Switch on Wholdit in the list, then come back. This window notices it by itself."
+    public static let permissionHint = "macOS says that this lets an app control your Mac. Switch on Wholdit in the list, then come back. This window notices it by itself."
     public static func browserHeadline(_ m: SoundMaker) -> String { "\(soundName(m)) is using the speakers" }
     public static func inBrowser(_ m: SoundMaker) -> String { "In \(soundName(m))." }
     public static let noTabFound = "I can't see which tab it is. It may be a call, a small floating video, a window on another desktop, or one of so many tabs that it doesn't fit in the window."
@@ -403,11 +404,15 @@ public enum Labels {
     /// Under the headline: where it comes from, how long it has been running, and what to know before pressing the button.
     public static func line(_ r: PortReport) -> String? {
         guard r.holders.count <= 1 else { return nil }
-        guard let h = r.holders.first else { return r.availability == .taken ? "macOS won't show me what is using it." : Sentences.completeness(r) }
+        guard let h = r.holders.first else { return r.availability == .taken ? "macOS won't show me what is using it. Restarting your Mac may free it." : Sentences.completeness(r) }
         if case .container = h.advice { return "Stop it in \(containerApp(h))." }
         let age = h.blocker.kind == .devTool || h.blocker.kind == .unknown ? h.age.map { "running for \(Sentences.duration($0))" } : nil
         let facts = [h.blocker.project.map { "from `\(Sentences.clean($0))`" }, age].compactMap { $0 }.joined(separator: ", ")
         return joined([facts.isEmpty ? nil : facts.prefix(1).uppercased() + facts.dropFirst() + ".", explain(h)])
+    }
+    /// In a list under a headline that names the port.
+    public static func portHolder(_ h: PortHolder) -> String {
+        [Sentences.clean(h.blocker.displayName), h.blocker.project.map { "from `\(Sentences.clean($0))`" }, h.blocker.kind == .app ? nil : h.age.map { "running for \(Sentences.duration($0))" }].compactMap { $0 }.joined(separator: ", ") + "."
     }
     public static func portFree(_ port: UInt16) -> String { "Port \(port) is free" }
     public static let portReady = "You can use it now."

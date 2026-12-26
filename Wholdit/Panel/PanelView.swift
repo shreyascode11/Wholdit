@@ -62,6 +62,7 @@ struct PanelView: View {
         .animation(Theme.quick, value: panel.isOver)
         .onChange(of: card.id) { _, new in panel.cardChanged(to: new) }
         .onChange(of: mood) { _, new in panel.onResult?(); if new == .popped { preferences.pop() } }
+        .announces(card.id == CardInfo.forceID ? "\(card.headline) \(card.line ?? "")" : nil)
         .announces(Labels.announcement(model.state))
         .announces(Labels.announcement(files.state))
         .announces(Labels.announcement(sleep.state))

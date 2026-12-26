@@ -11,7 +11,8 @@ extension PanelView {
         switch sounds.state {
         case .idle: return startCard
         case .needsPermission(let maker):
-            return CardInfo(id: "sound-permission", scene: scene(maker), headline: Labels.tabPermissionHeadline, line: "\(Labels.tabPermission(maker)) \(Labels.permissionHint)",
+            return CardInfo(id: "sound-permission", scene: scene(maker), headline: Labels.tabPermissionHeadline, line: Labels.tabPermission(maker),
+                            list: AnyView(Text(Labels.permissionHint).font(Theme.detail).foregroundStyle(Theme.quiet).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)),
                             main: CardAction(Labels.givePermission) { sounds.givePermission() }, back: back, menu: [quit(maker)])
         case .looking(let maker):
             return CardInfo(id: "sound-looking", scene: SceneSpec(.speaker, mood: mood), headline: Labels.lookingForTab, line: Labels.inBrowser(maker), back: back)
@@ -36,18 +37,20 @@ extension PanelView {
         }
     }
 
+    /// The buttons stand under the name, because the name is what tells the tabs apart.
     private func list(_ tabs: [PlayingTab]) -> some View {
         GroupSurface {
             LongList(count: tabs.count) {
                 ForEach(tabs) { tab in
-                    GroupRow(name: Labels.tabTitle(tab), nameLines: 2) { EmptyView() } trailing: {
-                        HStack(spacing: Theme.tight * 2) {
+                    VStack(alignment: .leading, spacing: Theme.tight + 2) {
+                        Text(Labels.tabTitle(tab)).lineLimit(2).help(Labels.tabTitle(tab))
+                        RowButtons {
                             if tab.canMute { Button(Labels.mute) { sounds.stop(tab, by: .mute) }.accessibilityLabel(Labels.tabButtonSpoken(Labels.mute, tab)) }
                             else { Button(Labels.showIt) { sounds.showTab(tab) }.accessibilityLabel(Labels.tabButtonSpoken(Labels.showIt, tab)) }
                             if !tab.isPinned { Button(Labels.closeIt) { sounds.stop(tab, by: .close) }.accessibilityLabel(Labels.tabButtonSpoken(Labels.closeIt, tab)) }
                         }
-                        .buttonStyle(PanelButtonStyle()).fixedSize()
                     }
+                    .padding(.vertical, Theme.tight * 2).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).lined()
                 }
             }
         }

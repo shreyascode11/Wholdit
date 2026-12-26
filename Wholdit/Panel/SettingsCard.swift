@@ -23,12 +23,14 @@ private struct SettingsList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
-        VStack(alignment: .leading, spacing: Theme.tight * 2) {
-            row(Labels.openAtLogin, isOn: Binding { preferences.loginItem != .off } set: { preferences.setOpensAtLogin($0) })
-            if preferences.loginItem == .needsApproval {
-                note(Labels.loginNeedsApproval)
-                Button(Labels.openSettings) { preferences.openLoginSettings() }.buttonStyle(PanelButtonStyle())
-            } else { note(preferences.loginFailed ? Labels.loginFailed : Labels.welcomeLogin) }
+        VStack(alignment: .leading, spacing: Theme.gap) {
+            VStack(alignment: .leading, spacing: 2) {
+                row(Labels.openAtLogin, isOn: Binding { preferences.loginItem != .off } set: { preferences.setOpensAtLogin($0) })
+                if preferences.loginItem == .needsApproval {
+                    note(Labels.loginNeedsApproval)
+                    Button(Labels.openSettings) { preferences.openLoginSettings() }.buttonStyle(PanelButtonStyle()).padding(.top, Theme.tight)
+                } else { note(preferences.loginFailed ? Labels.loginFailed : Labels.welcomeLogin) }
+            }
             row(Labels.popSound, isOn: $preferences.playsPop)
             HStack(spacing: Theme.gap) {
                 VStack(alignment: .leading, spacing: 0) { Text(Labels.windowSize); note(Labels.windowSizeHint) }.frame(maxWidth: .infinity, alignment: .leading)
@@ -63,7 +65,6 @@ private struct WelcomeList: View {
                 Toggle(Labels.openAtLogin, isOn: Binding { preferences.loginItem != .off } set: { preferences.setOpensAtLogin($0) })
                     .labelsHidden().toggleStyle(.switch).tint(Theme.accent).accessibilityLabel(Labels.openAtLogin)
             }
-            .padding(.vertical, Theme.tight)
             if preferences.loginItem == .needsApproval {
                 GroupNote(Labels.loginNeedsApproval)
                 Button(Labels.openSettings) { preferences.openLoginSettings() }.buttonStyle(PanelButtonStyle()).padding(.bottom, Theme.tight * 2)
