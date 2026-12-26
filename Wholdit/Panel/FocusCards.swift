@@ -33,7 +33,7 @@ struct FocusCard: View {
                 BlockerIcon(blocker: jump.blocker)
                 Text(Labels.focusExplain(jump)).fixedSize(horizontal: false, vertical: true)
             }
-            if let app = jump.blocker.quitTarget {
+            if let app = jump.quitTarget {
                 Actions {
                     Button(Labels.back) { focus.reset() }
                     if jump.blocker.kind == .app { Button(Labels.show(jump.blocker.displayName)) { focus.show(app) } }

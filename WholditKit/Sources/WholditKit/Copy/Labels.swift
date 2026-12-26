@@ -190,14 +190,15 @@ public enum Labels {
     public static func focusRowDetail(_ j: FocusJump) -> String {
         j.count == 1 ? "\(j.whileTyping ? "While you were typing" : "By itself"), \(ago(j))" : "\(times(j.count).prefix(1).uppercased() + times(j.count).dropFirst()), \(j.age < 60 ? "" : "last ")\(ago(j))"
     }
-    public static func focusRowButton(_ j: FocusJump) -> String { j.blocker.quitTarget == nil ? details : "Quit…" }
+    public static func focusRowButton(_ j: FocusJump) -> String { j.quitTarget == nil ? details : "Quit…" }
     public static func focusRowSpoken(_ j: FocusJump) -> String { "\(Sentences.clean(j.blocker.displayName)). \(focusRowDetail(j)). \(focusRowButton(j))" }
     public static func focusHeadline(_ j: FocusJump) -> String { "\(Sentences.clean(j.blocker.displayName)) jumped to the front" }
     /// Only what was seen. Another app may have opened it, and macOS doesn't say so.
     public static func focusExplain(_ j: FocusJump) -> String {
         let what = j.whileTyping ? "You were typing when it came forward, and you hadn't clicked anything." : "You hadn't clicked or typed anything just before."
         let often = j.count > 1 ? " It did this \(times(j.count)) in the last hour." : ""
-        let fix = j.blocker.kind == .system ? "It's part of macOS, so it probably has a question or a message for you. Look for its window."
+        let fix = j.hasClosed ? "It has closed since then."
+            : j.blocker.kind == .system ? "It's part of macOS, so it probably has a question or a message for you. Look for its window."
             : j.blocker.quitTarget == nil ? "I can't quit it safely, so close it yourself."
             : j.count > 1 ? "If that bothers you, you can quit it." : "Once is normal, for example when it has something to ask. If it keeps doing it, you can quit it."
         return what + often + " " + fix

@@ -10,6 +10,9 @@ public struct FocusJump: Sendable, Identifiable {
     public let age: TimeInterval
     /// The last time, keys were pressed before and after it.
     public let whileTyping: Bool
+    /// It isn't running any more, so there is nothing to quit or show.
+    public var hasClosed = false
+    public var quitTarget: ProcessIdentity? { hasClosed ? nil : blocker.quitTarget }
 }
 
 /// How many seconds ago each kind of input was. Never which key or where.

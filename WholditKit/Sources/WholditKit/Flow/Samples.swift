@@ -166,9 +166,10 @@ extension FocusModel {
         }
         let once = jump("FaceTime", .app, "/System/Applications/FaceTime.app/x", age: 130), often = jump("App Store", .app, "/System/Applications/App Store.app/x", count: 3, age: 20, typing: true)
         let message = jump("A macOS message", .system, "/System/Library/CoreServices/CoreServicesUIAgent.app/x", age: 700, quit: false), typing = jump("Photos", .app, "/System/Applications/Photos.app/x", age: 5, typing: true)
+        var gone = once; gone.hasClosed = true
         let states: [(String, FocusState, [FocusJump])] = [
             ("focus-list", .idle, [typing]), ("focus-many", .idle, [often, once, message]), ("focus-once", .shown(once, note: nil), [once]), ("focus-often", .shown(often, note: nil), [often]),
-            ("focus-system", .shown(message, note: nil), [message]), ("focus-refused", .shown(often, note: Sentences.couldNotAsk), [often]), ("focus-waiting", .waiting(often, stage: .mayBeSaving), [often]),
+            ("focus-gone", .shown(gone, note: nil), [gone]), ("focus-system", .shown(message, note: nil), [message]), ("focus-refused", .shown(often, note: Sentences.couldNotAsk), [often]), ("focus-waiting", .waiting(often, stage: .mayBeSaving), [often]),
             ("focus-force", .waiting(often, stage: .canForce), [often]), ("focus-closed", .closed("App Store"), []),
         ]
         return states.map { name, state, jumps in let m = FocusModel(); m.state = state; m.jumps = jumps; return (name, m) }

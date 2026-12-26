@@ -277,6 +277,22 @@ Tried with our own files and a small test app in the real Trash.
 | Finder's right-click menu | "Check with Wholdit" appears directly in the menu for a file, from a build that was opened once |
 | Opening Wholdit through that menu | Works also when it isn't running, 10 of 10 times. The first failures came from our test tool, which cleared its clipboard too early |
 
+## What jumped to the front? (26 December 2026, macOS 27.2.1)
+
+Tried with small test apps of our own.
+
+| Question | Answer |
+|---|---|
+| Does macOS tell when an app comes forward? | **Yes**, also for apps without a Dock icon, and without a permission. It doesn't tell why, or who asked for it |
+| Can we tell when the last click or key press was without a permission? | **Yes**, and how many there were. Never which key |
+| How exact is that? | Counted 0.05 to 0.49 s late, and dated up to half a second early. So Wholdit looks back after 0.6 s |
+| Does it happen for real? | Yes. Brave came forward during the first test with no click or key press for 36 s |
+| Can any app push itself forward? | Not always. macOS sometimes refused an app that activated itself. Opening a running app (`open`, `NSWorkspace.open`) always worked |
+| Can an app take the keyboard without coming forward? | **Yes**, with a floating panel. macOS then says nothing, so Wholdit can't see it |
+| Is typing noticed? | Yes. A test app that came forward in the middle of typing was named, and quit from the card |
+| "Any input" is always the latest input | False on GitHub's machines, which have no keyboard or mouse. Nothing depends on it |
+| CPU with the window open | About 1%. Nothing runs until an app comes forward |
+
 ## Hand tests still open
 
 Results go here.

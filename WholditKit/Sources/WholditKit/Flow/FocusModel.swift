@@ -106,7 +106,10 @@ public enum FocusState: Sendable {
             entry.dates = Array(entry.dates.filter { now.timeIntervalSince($0) < Self.window }.suffix(100))
             return entry.dates.isEmpty ? nil : entry
         }
-        jumps = seen.map { FocusJump(blocker: $0.blocker, count: $0.dates.count, age: max(0, now.timeIntervalSince($0.dates.last ?? now)), whileTyping: $0.whileTyping) }
+        jumps = seen.map { entry in
+            let isRunning = entry.blocker.processes.contains { processes.snapshot(of: $0.pid)?.identity.startSeconds == $0.startSeconds }
+            return FocusJump(blocker: entry.blocker, count: entry.dates.count, age: max(0, now.timeIntervalSince(entry.dates.last ?? now)), whileTyping: entry.whileTyping, hasClosed: !isRunning)
+        }
     }
 
     // MARK: What the user can do
@@ -114,7 +117,7 @@ public enum FocusState: Sendable {
     public func open(_ jump: FocusJump) { become(.shown(jump, note: nil)) }
 
     public func quit() {
-        guard case .shown(let jump, _) = state, let target = jump.blocker.quitTarget else { return }
+        guard case .shown(let jump, _) = state, let target = jump.quitTarget else { return }
         run(.waiting(jump, stage: .asked)) { model, turn in
             do { try await model.quitter.askToQuit(target) } catch ProcessActionError.alreadyGone {} catch { return model.explain(error, jump, turn) }
             let exited = await model.quitter.waitThroughStages(target) { stage in

@@ -96,6 +96,14 @@ final class FakeInput: InputReading {
         await m.cameForward(50)?.value
         #expect(m.jumps.first?.blocker.displayName == "Zoom"); #expect(m.jumps.first?.count == 2)
     }
+    @Test func anAppThatClosedStaysOnTheListWithoutAQuitButton() async throws {
+        let (m, p) = model()
+        await m.cameForward(50)?.value; #expect(Labels.focusRowButton(m.jumps[0]) == "Quit…")
+        p.set(50, nil); m.updateAges()
+        let jump = try #require(m.jumps.first)
+        #expect(jump.quitTarget == nil); #expect(Labels.focusRowButton(jump) == Labels.details); #expect(Labels.focusExplain(jump).hasSuffix("It has closed since then."))
+        m.open(jump); m.quit(); #expect(m.state.waitStage == nil)
+    }
     @Test func theLockScreenAndWholditItselfAreLeftOut() async {
         let (m, _) = model()
         for pid in [80, 60, 999, 1234] as [pid_t] { await m.cameForward(pid)?.value }
