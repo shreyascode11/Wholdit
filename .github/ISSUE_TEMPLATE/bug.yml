@@ -1,0 +1,32 @@
+name: Something went wrong
+description: Wholdit named the wrong thing, found nothing, or didn't fix it
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out private file names. If Wholdit closed something it shouldn't have, use **Security → Report a vulnerability** instead.
+  - type: dropdown
+    id: case
+    attributes:
+      label: What was stuck?
+      options: [A drive, A file or folder, A port, Something else]
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you do, and what did you expect?
+      placeholder: I clicked eject while a video was open in VLC. I expected Wholdit to name VLC.
+    validations: { required: true }
+  - type: textarea
+    id: got
+    attributes:
+      label: What did Wholdit say?
+      description: The exact words help the most. A screenshot is good too.
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Wholdit's version is in its Settings. The macOS version is in the Apple menu, About This Mac.
+      placeholder: Wholdit 0.5.0, macOS 15.2, Apple Silicon
+    validations: { required: true }

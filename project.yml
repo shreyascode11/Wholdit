@@ -22,8 +22,8 @@ targets:
         CFBundleName: Wholdit
         CFBundleDisplayName: Wholdit
         CFBundleIconFile: AppIcon
-        CFBundleShortVersionString: "0.4.0"
-        CFBundleVersion: "4"
+        CFBundleShortVersionString: "0.5.0"
+        CFBundleVersion: "5"
         LSMinimumSystemVersion: "14.0"
         LSUIElement: true
         NSRemovableVolumesUsageDescription: Wholdit looks at a drive to find out what is stopping it from ejecting. It never deletes or moves your files.
@@ -38,6 +38,10 @@ targets:
         ENABLE_APP_SANDBOX: NO
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
+      configs:
+        Release:
+          ONLY_ACTIVE_ARCH: NO # Apple Silicon and Intel
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO # no get-task-allow, or Apple won't notarize it
 schemes:
   Wholdit:
     build:

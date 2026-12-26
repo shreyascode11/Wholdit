@@ -72,6 +72,32 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 - Don't log file names or paths in release builds. Mark them `.private` in `Logger`.
 - "Copy report" (for bug reports) replaces the home folder with `~` and shows the text before copying.
 
+## Where each rule lives
+
+Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you change one of these files, check its row.
+
+| Rule | Code | Test |
+|---|---|---|
+| Ask, wait ten seconds, confirm, then force | `ProcessActions.forceQuit` | `forceNeedsAPoliteAttemptTenSecondsAndAConfirmation`, `aReusedPIDDoesNotInheritThePoliteAttempt` |
+| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting` |
+| Identity is read again right before a signal | `ProcessActions.check` | `anyChangeInIdentityBlocksTheSignal`, `identityChangeStartsOver` |
+| Protected processes, other users, PID 0 and 1, Wholdit itself | `ProcessGuard`, called by `ProcessActions` | `protectedIsRefusedByActionsThemselves`, `specialPIDsAreRefused`, `otherUsersAreRefused`, `symlinkToAProtectedPlaceIsRefused` |
+| Containers and shells are explained, never quit | `ProcessActions.check`, `PortInspector` | `containersAreExplainedAndNeverQuit`, `theColimaTunnelIsRefusedByTheActionsToo`, `shellsAndAppHelpersAreNotSignalled` |
+| Never the startup or an internal disk | `VolumeRules.mayEject`, called by `VolumeActions` | `startupAndInternalDisksAreNeverOffered` |
+| Never force an eject | No code for it: `VolumeActions` has no such option | Review |
+| "Safe to unplug" only after macOS confirms | `DriveModel.tryEject`, `EjectWatcher` | `failuresNeverLookSafe`, `pulledOutIsNeverCalledSafe` |
+| Ejects started elsewhere are only looked at | `DriveModel.look` | `failedEjectElsewhereNamesTheHolder` |
+| Every volume that ejects is named | `VolumeRules.sharing` | `siblingsAreNamedBeforeAnythingEjects`, `namesTheVolumeThatIsStuckAndTheOnesThatEjectToo` |
+| Never delete, move or rename | No code for it: `lchflags` in `FileActions` is the only change to a file | Review |
+| Unlock changes one flag, on the same item, never through a link | `FileActions` | `otherFlagsAndPermissionsStay`, `somethingElseAtThatPathIsLeftAlone`, `unlockingALinkNeverChangesItsTarget` |
+| Several unlocks need a confirmation | `FileActions` | `severalUnlocksAskFirst` |
+| No shell strings, file names are hostile | `CommandRunner`, `Sentences.clean` | `argumentsAreNotInterpreted`, `hostilePathStaysOneArgumentAfterTheSeparator`, `hostileNamesCantAddLines`, `strangeNames` |
+| A scan that failed is never "nothing found" | `LsofScanner`, `PortProbe` | `exitOneWithErrorIsNotNothing`, `silentToolsNeverMakeABusyPortFree`, `aPartialCheckIsNeverCalledFree` |
+| No network code | `scripts/release.sh` refuses a build that links a networking framework | The script. `PortProbe` opens a socket only to ask macOS whether a port is free, and never connects |
+| No names or paths in logs | There is no logging at all | Review |
+
+"Copy report" isn't built, so its privacy rule has nothing to apply to yet.
+
 ## Required tests
 
 - [x] Every protected name and path is refused by `ProcessActions` directly

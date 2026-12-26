@@ -4,6 +4,7 @@ import Testing
 @testable import WholditKit
 
 @MainActor struct MoodTests {
+    #if DEBUG // the samples aren't in release builds
     /// The pop belongs to a checked fix and to nothing else.
     @Test func plunkPopsOnlyForARealFix() {
         #expect(DriveModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["done", "done-two"])
@@ -19,6 +20,7 @@ import Testing
         let ports = Dictionary(uniqueKeysWithValues: PortModel.samples().map { ($0.name, $0.model.mood) })
         #expect(ports["port-free"] == .idle); #expect(ports["port-held"] == .found); #expect(ports["port-unknown"] == .sorry); #expect(ports["port-restarted"] == .sorry)
     }
+    #endif
 
     @Test func thePracticeFileWorksFromStartToFinishAndCanBeRepeated() async throws {
         for _ in 0..<2 {

@@ -1,58 +1,106 @@
+<div align="center">
+
 # Wholdit
 
 **Your Mac says it's "in use". Wholdit tells you by what.**
 
-> 🚧 In development. There is nothing to download yet. The list below is the plan for version 1.
+<img src="docs/images/demo.gif" width="560" alt="Wholdit says that QuickTime Player is holding USB STICK because lecture.mp4 is open. One click quits QuickTime Player, and Wholdit says: Safe to unplug.">
 
-<!-- Before release: replace the note above with a GIF of the real app, and remove any feature that doesn't work. -->
+Free and open source, for macOS 14 or later
 
-Drop in the thing that's stuck. Wholdit names what's holding it and helps you let it go.
+</div>
+
+> **Not released yet.** The app works, but there is no download so far. You can [build it yourself](#build-it-yourself) in a few minutes.
 
 ## What it does
 
-- **Drives that won't eject.** "VLC has `lecture.mp4` open." Quit it and eject in one click.
-- **Files that won't delete.** Find out if the file is open, locked or protected. Each one has a different fix.
-- **Ports already in use.** "Port 3000 is held by Node, from `my-app`." Free it without a Terminal command.
+Wholdit lives in your menu bar. Give it the thing that's stuck. It names what is holding it, in plain English, and offers one safe fix.
+
+### Drives that won't eject
+
+Click **Eject** in Wholdit, or just eject in Finder like you always do. If macOS refuses, Wholdit opens and tells you who is holding the drive and which file is open.
+
+### Files that won't delete, and ports in use
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/file-dark.png"><img src="docs/images/file-light.png" alt="Wholdit says that a file is locked and offers to unlock it."></picture>
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/port-dark.png"><img src="docs/images/port-light.png" alt="Wholdit says that port 3000 is held by Node, from jewellery-app, and offers to free it."></picture>
+</td>
+</tr>
+<tr>
+<td valign="top"><b>Files.</b> Open in an app, locked, no permission, or protected by macOS? Each one needs a different fix. Drop the file on Wholdit to find out which it is.</td>
+<td valign="top"><b>Ports.</b> See which project is using a port and free it without a Terminal command. If something starts it again, Wholdit says so.</td>
+</tr>
+</table>
 
 ## Careful by design
 
-- Asks apps to quit normally, so you can save your work
-- Force quits only after a normal quit fails and you confirm
-- Never deletes your files
-- Never closes critical macOS processes
-- Makes no network calls and has no analytics
-- Tells you when it can't find the answer
+An app that closes other apps has to earn your trust.
+
+- **It asks first.** Apps quit the normal way, so you can still save your work.
+- **Force quit is a last resort.** It only appears after ten seconds without an answer, and you have to confirm it.
+- **It never deletes your files.** It removes what's in the way. The deleting is up to you.
+- **It leaves macOS alone.** Finder, system processes and other users' programs are off limits.
+- **It never goes online.** No accounts, no analytics.
+- **It doesn't guess.** If it can't find the answer, it tells you.
+
+Every one of these rules is written down and tied to code and tests in [docs/SAFETY.md](docs/SAFETY.md).
 
 ## Install
 
-Coming with the first release. Requires macOS 14 or later.
+There will be a download with the first release. Until then:
 
-## Build it yourself
+### Build it yourself
 
-You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+You need a Mac with [Xcode](https://apps.apple.com/app/xcode/id497799835) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```bash
 git clone https://github.com/shreyascode11/Wholdit.git
 cd Wholdit
-xcodegen generate
-open Wholdit.xcodeproj
+scripts/build-app.sh
+open build/Build/Products/Debug/Wholdit.app
 ```
 
-Run the tests with:
+Look for the plunger in your menu bar. If the menu bar is full and you can't see it, open Wholdit again and its window appears.
 
-```bash
-scripts/test.sh
-```
+## Good to know
 
-## Limits
+- Wholdit has to be running to notice an eject that you started in Finder. You can let it open when you log in, in its Settings.
+- Without admin access, macOS hides what other users and some system processes have open. Wholdit says so when that happens.
+- It can't be on the Mac App Store, because the App Store's sandbox doesn't let apps look at or quit other apps.
 
-- Without admin access, macOS hides some processes. Wholdit says so when that happens.
-- It isn't on the Mac App Store, because the App Store sandbox prevents inspecting and quitting other apps.
+## Questions
+
+<details>
+<summary>Why not just use <code>lsof</code>?</summary>
+
+You can, and Wholdit uses it too. But then you have to read its output, know that "Google Chrome Helper" means Chrome, tell a locked file from an open one, and pick the right process to quit. Wholdit does that part.
+</details>
+
+<details>
+<summary>Will I lose unsaved work?</summary>
+
+Not from a normal quit: the app asks you to save, just as if you had quit it yourself, and Wholdit waits. A force quit can lose work. That's why it comes last, and why it says so.
+</details>
+
+<details>
+<summary>What if Wholdit names the wrong thing?</summary>
+
+That's the most important kind of bug. Please <a href="https://github.com/shreyascode11/Wholdit/issues/new/choose">report it</a>.
+</details>
+
+## Help out
+
+Bug reports from real Macs help the most. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report one, build the app and find your way around the code. Security problems go through [SECURITY.md](SECURITY.md).
 
 ## Thanks
 
-Wholdit uses `lsof`, which ships with macOS. If you want to see every open file on your Mac, try [Sloth](https://github.com/sveinbjornt/Sloth).
+To `lsof`, which ships with macOS and does the looking. If you want to see every open file on your Mac, try [Sloth](https://github.com/sveinbjornt/Sloth).
 
 ## License
 
-MIT
+[MIT](LICENSE)

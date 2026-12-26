@@ -1,0 +1,14 @@
+name: An idea
+description: Something Wholdit should explain or do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What were you stuck on?
+      description: The problem, more than the solution. When did your Mac leave you guessing?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would have helped?

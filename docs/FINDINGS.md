@@ -169,6 +169,13 @@ The first hand test ended in Finder's own message: "one or more programs may be 
 - Fixed on the way: if Finder's retry was faster than Wholdit's, Wholdit said that the drive "was disconnected before macOS finished with it".
 - Not tested: a drive that is really pulled out, and Finder's own message next to our window.
 
+## Milestone 6 (26 December 2026)
+
+- A normal Release build only ran on Apple Silicon, and it carried `get-task-allow`, which notarization rejects. Both are fixed in `project.yml`, and `scripts/release.sh` checks them.
+- The README's GIF is the real app: a disk image called USB STICK, a video held open by QuickTime Player, and an eject from another program. The frames come from Wholdit's own window at true speed. The dot that shows the click was added afterwards. The two still pictures show sample data.
+- With one app running twice, Wholdit asks only the copy that has the item open, because it follows the parents of that process.
+- Not tested: running on a real Intel Mac, signing and notarizing.
+
 ## Hand tests still open
 
 Results go here.

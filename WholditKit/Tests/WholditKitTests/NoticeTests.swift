@@ -9,7 +9,7 @@ import Testing
     let row = OpenFileProcess(pid: 50, command: "VLC", user: "user", files: [OpenFile(descriptor: .open("3"), access: "r", name: "/Volumes/USB/lecture.mp4")])
     let usb = drive("USB")
 
-    func make(_ disks: FakeDisks, rows: [OpenFileProcess], quitter: FakeQuitter = FakeQuitter(), quiet: Duration = .milliseconds(300)) -> (DriveModel, Shown) {
+    func make(_ disks: FakeDisks, rows: [OpenFileProcess], quitter: FakeQuitter = FakeQuitter(), quiet: Duration = .seconds(30)) -> (DriveModel, Shown) {
         let vlc = "/Applications/VLC.app"
         let resolver = ProcessResolver(processes: FakeProcesses([snap("\(vlc)/Contents/MacOS/VLC", pid: 50)]),
                                        apps: FakeApps([50: AppInfo(name: "VLC", bundlePath: vlc, isRegular: true)]), guard: ProcessGuard(userID: 501, ownPID: 999))
@@ -38,12 +38,12 @@ import Testing
     }
     /// Finder asks again every two seconds while its own message is open.
     @Test func retriesDontBringBackAWindowThatWasClosed() async throws {
-        let (m, shown) = make(FakeDisks([usb], [.ejected]), rows: [row])
+        let (m, shown) = make(FakeDisks([usb], [.ejected]), rows: [row], quiet: .milliseconds(1500))
         m.noticed(.asked("/Volumes/USB")); try await settle(m) { $0.problem != nil }
         m.reset()
         for _ in 0..<5 { m.noticed(.asked("/Volumes/USB")); try await pause(60) }
         #expect(m.state.isIdle); #expect(shown.count == 1)
-        try await pause(400)
+        try await pause(1600)
         m.noticed(.asked("/Volumes/USB")); try await settle(m) { $0.problem != nil } // a new try, much later
         #expect(shown.count == 2)
     }
