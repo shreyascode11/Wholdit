@@ -138,7 +138,7 @@ Use `@MainActor @Observable` models with an enum for state: one each for drives,
 
 | Permission | Used for | Plan |
 |---|---|---|
-| Accessibility | Optional. Naming and stopping a single browser tab, and the play/pause key | Ask only when the user presses **Stop…** and then **Give permission…**. Never at launch |
+| Accessibility | Optional. Naming and stopping a single browser tab, and the play/pause key | Ask only when the user opens the card of a playing browser and presses **Give Permission…**. Never at launch |
 | Full Disk Access | Not used in v1 | Don't ask |
 | Automation | Not used in v1 | Don't ask |
 | Removable volumes | macOS may ask when reading a drive | Add `NSRemovableVolumesUsageDescription` with a clear reason |

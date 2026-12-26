@@ -4,7 +4,7 @@
 
 **Your Mac says it's "in use". Wholdit tells you by what.**
 
-<img src="docs/images/demo.gif" width="560" alt="Wholdit says that QuickTime Player is holding USB STICK because lecture.mp4 is open. One click quits QuickTime Player, and Wholdit says: Safe to unplug.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.webp"><img src="docs/images/demo-light.webp" width="640" alt="A click on Eject in Wholdit. It says: Preview is holding SANDISK 64, it has Notes.pdf open. A click on Quit Preview and Eject, and Plunk the plunger pulls the Preview icon off the drive. Wholdit says: Safe to unplug."></picture>
 
 ![macOS 14 or later](https://img.shields.io/badge/macOS-14_or_later-0F766E)
 ![Apple Silicon and Intel](https://img.shields.io/badge/Apple_Silicon_%2B_Intel-0F766E)
@@ -25,21 +25,42 @@ Wholdit is a free, open-source menu bar app. Give it the thing that's stuck. It 
 
 | When… | macOS says | Wholdit says | And offers |
 |---|---|---|---|
-| **a drive won't eject** | "One or more programs may be using it" | "VLC is holding SANDISK 64" and the open file | **Quit VLC and eject** |
+| **a drive won't eject** | "One or more programs may be using it" | "VLC is holding SANDISK 64" and the open file | **Quit VLC and Eject** |
 | **a file won't delete** | "The item is in use" or nothing useful | Open in an app, locked, no permission, or protected by macOS | **Quit**, **Unlock**, or an explanation |
 | **the Trash won't empty** | "It's in use" | The app that has something in it open | **Quit** that app |
-| **a port is taken** | `EADDRINUSE` | "Port 3000 is held by Node, from `jewellery-app`" | **Free port 3000** |
+| **a port is taken** | `EADDRINUSE` | "Node is using port 3000", from `jewellery-app` | **Free Port 3000** |
 | **your Mac won't sleep** | Nothing | Every app that keeps it awake, and for how long | **Quit** the one you choose |
-| **something made a sound** | Nothing | The app, and in Brave and Chrome the tab | **Pause**, **Mute**, **Close tab**, or its notification settings |
+| **something made a sound** | Nothing | The app, and in Brave and Chrome the tab | **Pause**, **Mute**, **Close Tab**, or its notification settings |
 | **something stole your cursor** | Nothing | The app that jumped to the front, and how often | **Quit** or **Show** |
+
+Every answer looks the same: the stuck thing, the icon of what is holding it, and Plunk the plunger, who pulls it off. One headline names the holder. One main button fixes it. Everything else is in the **…** menu.
+
+### One small window
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/start-dark.png"><img src="docs/images/start-light.png" alt="The start screen of Wholdit. It lists a drive with an Eject button, an app that keeps the Mac awake, an app that uses the speakers, a notification, and the ports in use."></picture>
+</td>
+<td width="50%" valign="middle">
+
+**It shows only what is happening now.** Drives you can eject, apps that keep your Mac awake, sounds, apps that jumped to the front, and ports in use. Nothing going on? Then there's nothing to read.
+
+**Drop anything on it.** A drive, a file or a folder. Or press **choose…**, if you don't like dragging.
+
+**It feels at home.** It follows light and dark mode, and on macOS 26 and later the window is real Liquid Glass. It respects Reduce Motion and Increase Contrast.
+
+</td>
+</tr>
+</table>
 
 ### Drives that won't eject
 
-Click **Eject** in Wholdit, or eject in Finder like you always do. If macOS refuses, Wholdit opens by itself and tells you who is holding the drive and which file is open. "Safe to unplug" appears only after macOS has confirmed it.
+Press **Eject** in Wholdit, or eject in Finder like you always do. If macOS refuses, Wholdit opens by itself and tells you who is holding the drive and which file is open. "Safe to unplug" appears only after macOS has confirmed it.
 
 ### Files, and the Trash
 
-Drop a file on Wholdit, or right-click it in Finder and choose **Check with Wholdit**. It finds the real reason, because each one needs a different fix. Wholdit removes what's in the way. It never deletes the file for you.
+Drop a file on Wholdit, or right-click it in Finder and choose **Check with Wholdit**. It finds the real reason, because each one needs a different fix. For the Trash, choose **Check the Trash** in the **…** menu. Wholdit removes what's in the way. It never deletes the file for you.
 
 ### Ports in use
 
@@ -48,10 +69,10 @@ See which project is using a port and free it without a Terminal command. If som
 <table>
 <tr>
 <td width="50%" valign="top">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/file-dark.png"><img src="docs/images/file-light.png" alt="Wholdit says that a file is locked and offers to unlock it."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/file-dark.png"><img src="docs/images/file-light.png" alt="Wholdit says that Notes.pdf is locked, and offers to unlock it."></picture>
 </td>
 <td width="50%" valign="top">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/port-dark.png"><img src="docs/images/port-light.png" alt="Wholdit says that port 3000 is held by Node, from jewellery-app, and offers to free it."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/port-dark.png"><img src="docs/images/port-light.png" alt="Wholdit says that Node is using port 3000, from the project jewellery-app, and offers to free the port."></picture>
 </td>
 </tr>
 </table>
@@ -60,11 +81,20 @@ See which project is using a port and free it without a Terminal command. If som
 
 Battery empty in the morning? Wholdit lists every app that is keeping your Mac awake and for how long, and lets you quit it.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/awake-dark.png"><img src="docs/images/awake-light.png" width="340" alt="Wholdit says that Photo Booth has kept the Mac awake for 5 days, and offers to quit it."></picture>
-
 ### A sound from nowhere
 
 *Ding.* What was that? Wholdit lists which app just made a sound, and takes you straight to its notification settings if it was a notification. Is it one of your forty browser tabs? In Brave and Chrome, Wholdit names the tab, so you can pause, mute or close just that one.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/awake-dark.png"><img src="docs/images/awake-light.png" alt="Wholdit says that Photo Booth has kept the Mac awake for 5 days, and offers to quit it."></picture>
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tab-dark.png"><img src="docs/images/tab-light.png" alt="Wholdit names the tab in Google Chrome that is playing, and offers to pause it."></picture>
+</td>
+</tr>
+</table>
 
 ### Something stole your cursor
 
@@ -115,7 +145,7 @@ sequenceDiagram
     Wholdit->>macOS: Who has files open on it?
     macOS-->>Wholdit: VLC, lecture.mp4
     Wholdit->>You: VLC is holding SANDISK 64
-    You->>Wholdit: Quit VLC and eject
+    You->>Wholdit: Quit VLC and Eject
     Wholdit->>VLC: Please quit
     VLC-->>Wholdit: Closed
     Wholdit->>macOS: Eject this disk
@@ -150,7 +180,7 @@ stateDiagram-v2
     state "Check that it's still the same program" as Same
     state "Ask it to quit, the normal way" as Asked
     state "It may be asking you to save" as Saving
-    state "Offer force quit, as a separate choice" as Offer
+    state "Offer Force Quit…, as a separate choice" as Offer
     state "Are you sure? Unsaved changes will be lost" as Sure
     state "Force quit" as Force
     state "Look again" as Again
@@ -163,8 +193,8 @@ stateDiagram-v2
     Saving --> Again: You saved, and it closed
     Saving --> Offer: Still open after about 10 seconds
     Offer --> Again: It closed after all
-    Offer --> Sure: You choose Force quit
-    Sure --> Offer: Keep waiting
+    Offer --> Sure: You choose Force Quit…
+    Sure --> Offer: Keep Waiting
     Sure --> Force: You confirm
     Force --> Again
     Again --> [*]
@@ -185,7 +215,7 @@ Wholdit works without any permission. One feature asks for one, and only when yo
 
 | Permission | Needed? | What for |
 |---|---|---|
-| Accessibility | Optional | Naming and stopping a single browser tab. Asked for when you press **Stop…**, never at launch |
+| Accessibility | Optional | Naming and stopping a single browser tab. Asked for when you open the card of a browser that is playing, never at launch |
 | Full Disk Access | No | Never asked for |
 | Microphone | No | It learns **who** used the speakers, never what was played |
 | Input Monitoring | No | It learns **when** you last pressed a key, never which one |
@@ -206,7 +236,9 @@ scripts/build-app.sh
 open build/Build/Products/Debug/Wholdit.app
 ```
 
-Look for the plunger in your menu bar. If the menu bar is full and you can't see it, open Wholdit again and its window appears.
+Look for the plunger in your menu bar. Click it to open the window. Right-click it for **Settings…** and **Quit Wholdit**. If the menu bar is full and you can't see the plunger, open Wholdit again and its window appears.
+
+On its first start, Wholdit offers a practice file, so you can try it when nothing is stuck.
 
 ### Good to know
 
@@ -224,7 +256,7 @@ All decisions live in `WholditKit`, a package without any windows. The app only 
 
 ```mermaid
 flowchart TD
-    UI["<b>Wholdit</b>, the app<br>Menu bar icon, window and Plunk"]
+    UI["<b>Wholdit</b>, the app<br>Menu bar icon, cards and Plunk"]
     subgraph Kit["WholditKit: all the logic, no windows"]
         Copy["<b>Copy</b><br>Every word people read"]
         Flow["<b>Flow</b><br>What the screen shows next"]
@@ -260,6 +292,7 @@ flowchart TD
 | `scripts/build-app.sh` | Builds the app and prints where it is |
 | `scripts/release.sh --check` | Builds for both chip types and runs every release check |
 | `<app>/Contents/MacOS/Wholdit --snapshots <folder>` | Draws every screen in light and dark, in a debug build |
+| `<app>/Contents/MacOS/Wholdit --photos <folder>` | Photographs a few cards with real glass, in a debug build |
 
 | Read | To learn |
 |---|---|

@@ -15,8 +15,8 @@ Always start at the lowest step that could work.
 | 4 | Force quit: `forceTerminate()` or `SIGKILL` | Steps 2–3 tried, 10 seconds passed, and a second confirmation |
 
 - `terminate()` returning `true` means the request was sent, not that the app quit. Watch for the real exit.
-- An app that hasn't quit may be showing "Save changes?". Say: "Word may be asking you to save. Check its window." Offer **Show Word** before Force quit.
-- Never force automatically, and never put Force quit on the default button or the Return key.
+- An app that hasn't quit may be showing "Save changes?". Say: "Word may be asking you to save. Check its window." Offer **Show Word** before **Force Quit…**.
+- Never force automatically, and never put **Force Quit…** on the default button or the Return key.
 - Force quit text: "Force quit Word? Unsaved changes will be lost."
 
 ## Check identity before every signal
