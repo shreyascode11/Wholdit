@@ -121,14 +121,15 @@ private struct FakeFacts: DiskFacts {
     }
 
     @Test func stoppingLeavesAnUnfinishedFolder() async throws {
-        let v = try usb(files: Dictionary(uniqueKeysWithValues: (0..<400).map { ("\($0)", String(repeating: "x", count: 20_000)) }))
-        let m = FormatModel(disks: FakeDisks([v], [.ejected]), facts: FakeFacts())
+        let v = try usb(files: Dictionary(uniqueKeysWithValues: (0..<20).map { ("\($0)", "x") }))
+        // The copy waits in the middle of its first file, so the stop always arrives half-way.
+        let gate = DispatchSemaphore(value: 0), isStopped = OSAllocatedUnfairLock(initialState: false)
+        let m = FormatModel(disks: FakeDisks([v], [.ejected]), facts: FakeFacts()) { if !isStopped.withLock({ $0 }) { _ = gate.wait(timeout: .now() + 20) } }
         m.open(v); m.save(in: mac); try await settle(m) { if case .copying = $0 { true } else { false } }
         m.stop(); #expect(m.state == .shown(v))
+        isStopped.withLock { $0 = true }; gate.signal()
         try await Task.sleep(for: .milliseconds(300))
-        #expect(m.state == .shown(v)); let made = names(mac)
-        // On a busy Mac, the copy can be whole before the stop arrives. Then it may have its normal name.
-        #expect(made.first == "USB copy (not finished)" || made.count == 401); #expect(names(v.url).count == 400)
+        #expect(m.state == .shown(v)); #expect(names(mac) == ["USB copy (not finished)"], "and no half-written file"); #expect(names(v.url).count == 20)
     }
 
     @Test func neverCopiesOntoADriveWithFiles() async throws {

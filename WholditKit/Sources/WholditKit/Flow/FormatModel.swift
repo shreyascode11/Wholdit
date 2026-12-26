@@ -52,11 +52,13 @@ public enum FormatState: Sendable, Hashable {
     private let disks: any VolumeHandling
     private let facts: any DiskFacts
     private let copier = DriveCopier()
+    /// Lets a test hold a copy half-way.
+    private let whileCopying: @Sendable () -> Void
     @ObservationIgnored private var turn = 0
     @ObservationIgnored private var task: Task<Void, Never>?
 
     public convenience init() { self.init(disks: VolumeActions(), facts: RealDiskFacts()) }
-    init(disks: any VolumeHandling, facts: any DiskFacts) { self.disks = disks; self.facts = facts }
+    init(disks: any VolumeHandling, facts: any DiskFacts, whileCopying: @escaping @Sendable () -> Void = {}) { self.disks = disks; self.facts = facts; self.whileCopying = whileCopying }
 
     /// There is a copy, or one is being made. It must not be forgotten by accident.
     public var hasJob: Bool {
@@ -80,7 +82,7 @@ public enum FormatState: Sendable, Hashable {
     /// Copies everything on the drive into a new folder in `parent`.
     public func save(in parent: URL) {
         guard case .shown(let volume) = state else { return }
-        let all = disks.mounted(), copier = copier, facts = facts
+        let all = disks.mounted(), copier = copier, facts = facts, whileCopying = whileCopying
         if let trouble = Self.refusal(volume, all, facts) { return become(.failed(volume, trouble, copy: nil, unfinished: nil)) }
         run(volume, .measuring(volume)) { tell in
             let tally = try copier.measure(volume.url)
@@ -95,7 +97,7 @@ public enum FormatState: Sendable, Hashable {
 
             let folder = try copier.newFolder(named: volume.name, in: parent, unfinished: true)
             do {
-                let report = try copier.copy(from: volume.url, to: folder, expecting: tally) { tell(.copying(volume, $0, isBack: false)) }
+                let report = try copier.copy(from: volume.url, to: folder, expecting: tally) { tell(.copying(volume, $0, isBack: false)); whileCopying() }
                 if !report.problems.isEmpty { throw FormatTrouble.incomplete(report.problems.map(\.path)) }
                 if report.hasChanged { throw FormatTrouble.changedMeanwhile }
                 let final = try copier.finish(folder, named: volume.name)
