@@ -22,7 +22,7 @@ Tested on macOS 27.2.1 (26B131), Mac16,12, Apple M4, lsof 4.91. Nothing here was
 
 `DETECTION.md` has been corrected for each of these.
 
-1. **lsof can't see other users' processes at all.** It listed none of the 120 root processes, and none owned by `postgres`. Port 5432 was in use by `postgres`, but lsof returned exit 1, empty stdout and empty stderr: the same as "nothing found". Trusting lsof alone would call a busy port free. `/usr/sbin/netstat -anv -p tcp` named it (`postgres:629`) without admin rights, in under 0.01 s.
+1. **lsof can't see other users' processes at all.** It listed none of the 120 root processes, and none owned by `postgres`. Port 5432 was in use by `postgres`, but lsof returned exit 1, empty stdout and empty stderr: the same as "nothing found". Trusting lsof alone would call a busy port free. `/usr/sbin/netstat -anv -p tcp` named it (`postgres:629`) when run from a terminal. **It does not work for our own builds: see Milestone 1.**
 2. **NUL-separated output (`-F0`) does not give raw file names.** lsof still escapes them: a newline is printed as `\n` and a backslash as `\\`. With no locale set, Hindi, accents and emoji become `\xe0\xa4…`. Set `LC_ALL=en_US.UTF-8` for lsof, and still decode the escapes.
 3. **Exit code 1 can come with good results.** `lsof +D` on a folder with open files returned exit 1, correct output and empty stderr. So did two mount points when only one was busy. The old rule would have reported "couldn't check".
 4. **The naming order could quit the wrong app.** Walking up the parents of a Python server started from an editor's terminal reaches the regular app `Code` (VS Code). The old rule 2 would show "Quit Code" for a Python server. The Python binary also sits inside a `Python.app`, so rule 3 matches it too. Shells and developer tools must be recognised first.
@@ -73,10 +73,41 @@ A slow pendrive was not measured, so keep the timeouts and Cancel.
 
 ### Setup problems
 
-- **Xcode and XcodeGen are not installed**, only the Command Line Tools. M0 didn't need them. The app target does. `swift test` was not tried.
+- **Xcode and XcodeGen are not installed**, only the Command Line Tools. M0 didn't need them. The app target does. `swift test` can't find its testing plugin without Xcode, so `scripts/test.sh` points it there.
 - About 7.5 GB of disk was free. Xcode needs more than that.
 - `hdiutil create` and `attach` still work but print a deprecation warning in favour of `diskutil image`.
 - A 20 MB APFS image can't hold a second volume. Use a sparse image (1500 MB worked) for sibling tests.
+
+## Milestone 1 (26 December 2026)
+
+Same Mac and macOS version.
+
+### netstat returns nothing for some apps
+
+`netstat -anv -p tcp` printed **0 bytes with exit code 0** when an ad hoc signed program started it. That covers every development build of Wholdit. The first version of the port check then said "Port 5432 is free" while `postgres` held it.
+
+| Started by | Signature | netstat output |
+|---|---|---|
+| Our command-line tool, also through `/bin/sh` | Ad hoc | Empty |
+| The same with Hardened Runtime | Ad hoc | Empty |
+| A small app opened with `open` | Ad hoc | Empty |
+| Apple's Python, and a script run with `swift` | Apple tools | Full |
+| Python from python.org, Node | Developer signed | Full |
+
+It looks as if the signature of the calling program decides, but Apple's reason was not found. A Developer ID build of Wholdit **may** get full output. Check that in Milestone 6.
+
+What the code does now:
+
+- Only a trial `bind` (`PortProbe`) may call a port free. It was right for all eight ports checked by hand.
+- netstat may add a name. An empty answer proves nothing.
+- If the port is taken and nobody can be named: "Something is using port 5432, but macOS won't show me what."
+
+### Other notes
+
+- A binary's name can't identify a system process on its own, because anyone can name a file `mds`. The known-names table applies only to paths in macOS's own folders.
+- Safari really runs from `/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app`, as `SAFETY.md` says.
+- lsof prints a control byte (0x01) and the plain text `^A` the same way. Such a name can't be recovered exactly.
+- Building with only the Command Line Tools prints linker warnings about a missing search path. They come from the tools, not from our code.
 
 ## Hand tests still open
 
@@ -90,3 +121,4 @@ Results go here.
 | Drag a drive onto the window, from the desktop, then from the Finder sidebar | | |
 | Drop a file from the Trash on the window | 27.2.1 / Mac16,12 | Works, file readable (from the spike's log) |
 | Eject a real pendrive with VLC or Preview holding a file | | |
+| M1: a PDF open in Preview, then `wholdit-cli inspect` on it | | |

@@ -143,7 +143,9 @@ Asking for almost nothing is a feature. Say so in the README.
 | Decision | Why |
 |---|---|
 | No sandbox | It prevents inspecting and quitting other apps |
-| lsof, not libproc | Apple marks the path-search header as private and subject to change |
+| lsof, not libproc | Apple marks the path-search header as private and subject to change. The one exception is `proc_pidpath`, because the safety check needs a process's path and nothing else gives it for every process |
+| `WholditKit` imports one AppKit class, `NSRunningApplication` | It is the only polite way to ask an app to quit. No UI types |
+| `AppControlling` is internal | The app target can end a process only through `ProcessActions`, which checks first |
 | No admin helper in v1 | Large security risk for a small gain |
 | XcodeGen | A readable project file that Claude Code can edit safely |
 | macOS 14 minimum | Modern SwiftUI and `@Observable` |

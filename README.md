@@ -41,7 +41,7 @@ open Wholdit.xcodeproj
 Run the tests with:
 
 ```bash
-swift test --package-path WholditKit
+scripts/test.sh
 ```
 
 ## Limits

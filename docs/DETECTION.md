@@ -111,7 +111,8 @@ Notes:
 For each listener, collect: port, address, process name, PID, user, working folder, start time.
 
 - Merge IPv4 and IPv6 rows for the same process and port.
-- lsof misses ports held by root or another user (seen with `postgres` on 5432). If lsof finds nothing, check `/usr/sbin/netstat -anv -p tcp` before calling a port free. It gives the PID. Its names are cut short and can contain spaces, so look the name up from the PID.
+- lsof misses ports held by root or another user (seen with `postgres` on 5432). `/usr/sbin/netstat -anv -p tcp` can give the PID, but for ad hoc signed builds it prints nothing and reports success. Use it to add a name, never as proof. Its names are cut short, so look the name up from the PID.
+- **Only a trial `bind` may call a port free.** If the port is taken and nobody can be named, say so.
 - Project name = last part of the working folder. If the folder is `/` or the home folder, leave the name out.
 - Validate typed ports: 1 to 65535.
 - Default list: ports held by the user's own processes, developer tools first. Put system ones under "Show system ports".
@@ -133,7 +134,7 @@ Raw names such as `Google Chrome Helper (Renderer)` mean nothing to most people.
 
 0. If the executable is a shell or a developer tool (`zsh`, `node`, `python`, `java`…), name it as that and **stop**. Its parent app is only its host. Otherwise a server started in an editor's terminal would offer to quit the editor.
 1. `NSRunningApplication(processIdentifier:)` has a normal bundle → use its name and icon.
-2. Walk up the parents until one is a regular app. Stop at PID 1.
+2. Walk up the parents to find the app's main process. Accept a parent only if this process lives inside that app's bundle. Any other parent is just where it was started. Stop at PID 1.
 3. The executable path contains `.app` → use the **outermost** `.app`.
 4. The process is in the known-names table (`mds` → Spotlight, `backupd` → Time Machine).
 5. Fall back to the command name.

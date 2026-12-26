@@ -72,11 +72,11 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 
 ## Required tests
 
-- [ ] Every protected name and path is refused by `ProcessActions` directly
-- [ ] Safari and Preview are allowed
-- [ ] Another user's process is refused
-- [ ] A changed start time, path or user blocks the signal
-- [ ] Force without an earlier polite attempt is refused
-- [ ] Force before 10 seconds is refused
+- [x] Every protected name and path is refused by `ProcessActions` directly
+- [x] Safari and Preview are allowed
+- [x] Another user's process is refused
+- [x] A changed start time, path or user blocks the signal
+- [x] Force without an earlier polite attempt is refused
+- [x] Force before 10 seconds is refused
 - [ ] Unlocking a symlink never changes its target
 - [ ] A failed eject can never lead to the "safe" state
