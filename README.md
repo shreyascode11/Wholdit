@@ -13,7 +13,7 @@ A free, open-source menu bar app for Mac.
 ![No network calls](https://img.shields.io/badge/network_calls-none-0F766E)
 [![MIT license](https://img.shields.io/badge/license-MIT-0F766E)](LICENSE)
 
-[What it does](#what-it-does) · [Safety](#careful-by-design) · [Privacy](#private-by-design) · [Install](#install) · [How it works](#how-it-works) · [Questions](#questions)
+[Website](https://shreyascode11.github.io/Wholdit/) · [Download](#install) · [What it does](#what-it-does) · [Safety](#careful-by-design) · [Privacy](#private-by-design) · [Install](#install) · [How it works](#how-it-works) · [Questions](#questions)
 
 </div>
 
@@ -137,10 +137,18 @@ It needs no permission to start. macOS may ask once before Wholdit looks at a dr
 
 ## Install
 
-> [!NOTE]
-> **There is no download yet.** The app works, and you can build it yourself in a few minutes. To hear about the first release, choose **Watch → Custom → Releases** at the top of this page.
+You need macOS 14 or later. It runs on Apple Silicon and Intel.
 
-You need macOS 14 or later, [Xcode](https://apps.apple.com/app/xcode/id497799835) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+1. [Download **Wholdit.zip**](https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip), open it, and drag Wholdit into **Applications**.
+2. Open Wholdit. macOS says that it can't verify the app. Click **Done**.
+3. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. The button is there for about an hour after step 2.
+
+You do this only once. macOS warns you because Wholdit isn't registered with Apple, which costs $99 a year.
+
+<details>
+<summary>Don't want to trust a download? Build it yourself</summary>
+
+You need [Xcode](https://apps.apple.com/app/xcode/id497799835) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```bash
 git clone https://github.com/shreyascode11/Wholdit.git
@@ -148,7 +156,9 @@ cd Wholdit
 open "$(scripts/build-app.sh | tail -1)"
 ```
 
-Look for the plunger in your menu bar, and click it. On its first start, Wholdit offers a practice file, so you can try it when nothing is stuck.
+</details>
+
+Look for the plunger in your menu bar, and click it. On its first start, a short tour shows you around and offers a practice file, so you can try it when nothing is stuck.
 
 - **Can't see the plunger?** The menu bar may be full. Open Wholdit again and its window appears.
 - **To quit:** right-click the plunger and choose **Quit Wholdit**. To start it again, open the app like any other.

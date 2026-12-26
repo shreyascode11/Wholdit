@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.5.0 (not released)
+## 0.5.0 (27 December 2026)
+
+The first version you can download.
 
 **New**
 - A new look. Every answer shows the stuck thing, the icon of what is holding it, and Plunk pulling it off. On macOS 26 and later, the window is real Liquid Glass.

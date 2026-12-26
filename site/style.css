@@ -149,6 +149,15 @@ pre { margin: 0; padding: 20px; padding-bottom: 72px; overflow-x: auto; border-r
 .copy:hover { background: var(--teal); }
 .copy:active { background: var(--teal-deep); }
 .copy:focus-visible { outline-color: var(--ink); border-radius: 22px; }
+.get-grid .actions { margin-top: 28px; }
+.paper .button { background: #06302C; color: #fff; }
+.paper .button:hover { background: var(--teal); }
+.steps { margin-top: 20px; padding-left: 1.4em; max-width: 34em; list-style: decimal; }
+.steps li { padding-left: 6px; }
+.steps li + li { margin-top: 8px; }
+.steps li::marker { font: 700 1.1em var(--display); }
+.build { margin-top: 28px; border-top: 1px solid var(--line); }
+.build .code { margin-bottom: 20px; }
 details { border-bottom: 1px solid var(--line); }
 .questions h2 + details { margin-top: 16px; }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 8px 0; font: 700 1.2rem/1.2 var(--display); cursor: pointer; list-style: none; }
@@ -180,8 +189,8 @@ details p { margin: 0 0 20px !important; color: var(--soft); }
 @media (prefers-color-scheme: dark) {
   .tabs button:hover { background: rgb(255 255 255 / .12); }
   .tabs button[aria-selected="true"] { background: #EAF7F4; color: #06302C; }
-  .copy { background: #EAF7F4; color: #06302C; }
-  .copy:hover { background: #fff; }
+  .copy, .paper .button { background: #EAF7F4; color: #06302C; }
+  .copy:hover, .paper .button:hover { background: #fff; }
   .copy:active { background: #B9D0CC; }
 }
 @media (max-width: 560px) {

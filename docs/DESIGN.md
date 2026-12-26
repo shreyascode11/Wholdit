@@ -238,4 +238,5 @@ One page in `site/`, in plain HTML, CSS and JavaScript. Open `site/index.html` t
 - It keeps the promise of the app: no cookies, no tracking, no request to another server. Its Content Security Policy enforces that.
 - Headlines are in Baloo 2 (Open Font License, in `site/fonts`), text is in the system font.
 - It works with the keyboard, with a screen reader, without JavaScript, and with Reduce Motion.
-- It says only what is true today. When the first download is there, change the section "Get Wholdit".
+- It says only what is true today, also about the warning that macOS shows for a download.
+- GitHub publishes `site/` after every change on `main` (`.github/workflows/website.yml`). The address is https://shreyascode11.github.io/Wholdit/

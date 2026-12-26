@@ -9,6 +9,12 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0F766E">
 <meta property="og:title" content="Wholdit">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shreyascode11.github.io/Wholdit/">
+<meta property="og:image" content="https://shreyascode11.github.io/Wholdit/images/share.png">
+<meta property="og:image:alt" content="In use. By what? Plunk the plunger stands on a message from macOS.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://shreyascode11.github.io/Wholdit/">
 <meta property="og:description" content="Your Mac says it's “in use”. Wholdit tells you by what.">
 <link rel="icon" href="images/icon-64.png">
 <link rel="apple-touch-icon" href="images/icon-180.png">
@@ -161,16 +167,24 @@
 
 <section class="card paper" id="get">
   <div class="wrap get-grid">
-    <!-- When there is a release, this becomes a download button. -->
     <div>
       <h2>Get Wholdit</h2>
-      <p class="lead">There's no download yet. The app works, and you can build it yourself in a few minutes.</p>
-      <p>You need macOS 14 or later, <a href="https://apps.apple.com/app/xcode/id497799835">Xcode</a> and <a href="https://brew.sh">Homebrew</a>. Paste this into Terminal:</p>
-      <div class="code"><pre tabindex="0" aria-label="Commands for Terminal"><code>brew install xcodegen
+      <p class="lead">Free, for macOS 14 or later, on Apple Silicon and Intel.</p>
+      <p class="actions"><a class="button" href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip">Download Wholdit</a></p>
+      <p>The first time, macOS says that it can't verify the app. That's because Wholdit isn't registered with Apple, which costs $99 a year. You do this once:</p>
+      <ol class="steps">
+        <li>Open the download, and drag Wholdit into Applications.</li>
+        <li>Open Wholdit. When macOS warns you, click Done.</li>
+        <li>Open System Settings, then Privacy &amp; Security. Scroll down and click Open Anyway. The button is there for about an hour.</li>
+      </ol>
+      <p>Then look for the plunger in your menu bar. A short tour shows you around.</p>
+      <details class="build"><summary>I'd rather build it myself</summary>
+        <p>You need <a href="https://apps.apple.com/app/xcode/id497799835">Xcode</a> and <a href="https://brew.sh">Homebrew</a>. Paste this into Terminal:</p>
+        <div class="code"><pre tabindex="0" aria-label="Commands for Terminal"><code>brew install xcodegen
 git clone https://github.com/shreyascode11/Wholdit.git
 cd Wholdit
 open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="button" hidden>Copy</button></div>
-      <p>Then look for the plunger in your menu bar. A short tour shows you around.</p>
+      </details>
     </div>
     <div class="questions">
       <h2>Questions</h2>
