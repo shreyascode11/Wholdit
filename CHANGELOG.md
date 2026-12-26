@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 (not released yet)
+## 0.6.0 (27 December 2026)
 
 **New**
 - Wholdit tells you when there is a new version, with a line at the bottom of the window. **Get It** opens the website. It never downloads or installs anything by itself.
