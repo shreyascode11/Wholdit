@@ -40,13 +40,15 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private let sleep: SleepModel
     private let sounds: SoundModel
     private let focus: FocusModel
+    private let format: FormatModel
     private var freshness: Task<Void, Never>?
     private let host: FirstClickHost
     private var heightBeforeDrag: CGFloat = 0
     /// The window opened or closed.
     var onShown: (Bool) -> Void = { _ in }
 
-    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences) {
+    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, format: FormatModel = FormatModel()) {
+        self.format = format
         self.model = model
         self.ports = ports
         self.files = files
@@ -56,7 +58,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         self.preferences = preferences
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: preferences.width, height: 200),
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
-        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, scrolls: true))
+        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, format: format, scrolls: true))
         host.sizingOptions = [] // the window decides, see `fit`
         host.safeAreaRegions = [] // our own bar goes beside the close button
         super.init()
@@ -222,6 +224,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     func drop(_ urls: [URL], asksFirst: Bool = false) {
         (state.showsSettings, state.showsPorts) = (false, false)
         preferences.hasSeenWelcome = true
+        format.hide() // a copy goes on by itself
         if !ports.state.isIdle { ports.reset() }
         if !files.state.isIdle { files.reset() }
         if !sleep.state.isIdle { sleep.reset() }
@@ -265,6 +268,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if case .released = sleep.state { sleep.reset() }
         if case .stopped = sounds.state { sounds.reset() }
         if focus.state.isClosed { focus.reset() }
+        if case .finished = format.state { format.hide() }
         if case .free = ports.state { ports.reset() }
         if ports.state.isIdle { state.showsPorts = false }
     }
@@ -282,6 +286,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         forgetOldResults()
         SceneIcons.forget()
         model.refresh()
+        format.disksChanged()
         ports.refresh()
         sleep.refresh()
         preferences.refreshLoginItem()

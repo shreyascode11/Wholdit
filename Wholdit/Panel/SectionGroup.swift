@@ -54,6 +54,7 @@ struct GroupRow<Leading: View, Trailing: View>: View {
     let name: String
     var detail: String?
     var nameLines = 1
+    var isLined = true
     @ViewBuilder let leading: Leading
     @ViewBuilder let trailing: Trailing
 
@@ -68,7 +69,7 @@ struct GroupRow<Leading: View, Trailing: View>: View {
             Spacer(minLength: Theme.tight)
             trailing
         }
-        .frame(minHeight: Theme.row).lined()
+        .frame(minHeight: Theme.row).overlay(alignment: .top) { if isLined { Color.clear.lined() } }
     }
 }
 
@@ -90,6 +91,28 @@ struct RowButton<Leading: View>: View {
             }
         }
         .buttonStyle(RowButtonStyle()).help(hint ?? "").accessibilityLabel([name, detail].compactMap { $0 }.joined(separator: ". ")).accessibilityHint(hint ?? "")
+    }
+}
+
+/// Two buttons in one row: the drive itself, which shows where it works, and Eject.
+struct DriveRow<Icon: View>: View {
+    let name: String
+    let detail: String?
+    let canOpen: Bool
+    let isBusy: Bool
+    @ViewBuilder let icon: Icon
+    let onOpen: () -> Void
+    let onEject: () -> Void
+
+    var body: some View {
+        HStack(spacing: Theme.tight * 2) {
+            if canOpen {
+                Button(action: onOpen) { GroupRow(name: name, detail: detail, isLined: false) { icon } trailing: { EmptyView() } }
+                    .buttonStyle(RowButtonStyle()).help(Labels.formatHint).accessibilityLabel([name, detail].compactMap { $0 }.joined(separator: ". ")).accessibilityHint(Labels.formatHint)
+            } else { GroupRow(name: name, detail: detail, isLined: false) { icon } trailing: { EmptyView() } }
+            Button(Labels.eject, action: onEject).buttonStyle(PanelButtonStyle()).disabled(isBusy).accessibilityLabel(Labels.ejectName(name))
+        }
+        .lined()
     }
 }
 

@@ -26,7 +26,7 @@ targets:
         CFBundleVersion: "5"
         LSMinimumSystemVersion: "14.0"
         LSUIElement: true
-        NSRemovableVolumesUsageDescription: Wholdit looks at a drive to find out what is stopping it from ejecting. It never deletes or moves your files.
+        NSRemovableVolumesUsageDescription: Wholdit looks at a drive to find out what is stopping it from ejecting, and copies its files only when you ask for that. It never deletes or moves your files.
         NSDesktopFolderUsageDescription: &files Wholdit looks at the file or folder you gave it, to find out what is stopping you from deleting it. It never deletes or moves your files.
         NSDocumentsFolderUsageDescription: *files
         NSDownloadsFolderUsageDescription: *files

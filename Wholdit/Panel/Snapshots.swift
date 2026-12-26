@@ -31,6 +31,10 @@ import WholditKit
         all += sleeps.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: $0.model, sounds: heard, focus: calm, panel: PanelState(), preferences: seen))) }
         all += sounds.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: $0.model, focus: calm, panel: PanelState(), preferences: seen))) }
         all += FocusModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: $0.model, panel: PanelState(), preferences: seen))) }
+        all += FormatModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, format: $0.model))) }
+        let hidden = FormatModel.samples().first { $0.name == "format-copying" }!.model
+        hidden.hide()
+        all.append(("idle-copying", AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, format: hidden))))
         func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: panel, preferences: p)) }
         all.append(("welcome", plain(PanelState(), preferences(seen: false))))
         all.append(("settings", plain(inSettings, seen)))

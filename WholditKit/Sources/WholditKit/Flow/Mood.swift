@@ -39,6 +39,19 @@ extension FileState {
     }
 }
 
+extension FormatState {
+    public var mood: Mood {
+        switch self {
+        case .idle, .shown, .saved: .idle
+        case .measuring, .copying, .rechecking: .looking
+        case .erased: .found
+        case .finished: .popped
+        case .failed(_, .nothingOnIt, _, _): .idle
+        case .failed: .sorry
+        }
+    }
+}
+
 extension PortModel {
     public var mood: Mood {
         switch state {

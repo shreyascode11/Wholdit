@@ -9,7 +9,8 @@ extension DriveModel {
         func blocker(_ name: String, _ kind: Blocker.Kind, _ path: String, _ e: [Evidence], quit: Bool = true, host: HostApp? = nil, bundle: String? = nil) -> Blocker {
             let i = id(4242, path); return Blocker(id: UUID(), displayName: name, kind: kind, processes: [i], evidence: e, quitTarget: quit ? i : nil, host: host, bundlePath: bundle)
         }
-        let usb = volume("SANDISK 64")
+        var usb = volume("SANDISK 64"), long64 = volume("A drive with a really long name for testing")
+        (usb.format, long64.format) = (.exFAT, .apfs)
         let preview = blocker("Preview", .app, "/System/Applications/Preview.app/Contents/MacOS/Preview", [.openFile("/Volumes/SANDISK 64/Notes.pdf")], bundle: "/System/Applications/Preview.app")
         let shell = blocker("zsh", .shell, "/bin/zsh", [.workingFolder("/Volumes/SANDISK 64/Projects")], quit: false, host: HostApp(name: "Terminal", identity: id(1, "/x")))
         let spotlight = blocker("Spotlight", .system, "/System/Library/mds", [], quit: false)
@@ -27,7 +28,7 @@ extension DriveModel {
         ]
         return states.map { name, state in
             let m = DriveModel(); m.state = state
-            if name != "idle-empty" { m.drives = [usb, volume("A drive with a really long name for testing"), volume("Photos")]; m.companions = [m.drives[2].id: ["Backup"]] }
+            if name != "idle-empty" { m.drives = [usb, long64, volume("Photos")]; m.companions = [m.drives[2].id: ["Backup"]] }
             return (name, m)
         }
     }
@@ -36,6 +37,30 @@ extension DriveModel {
 extension DriveModel {
     /// Jumps to a made-up state, to film the window. Nothing is ejected or quit.
     public func pretend(_ state: DriveState, drives: Int? = nil) { self.state = state; if let drives { self.drives = Array(self.drives.prefix(drives)) } }
+}
+
+extension FormatModel {
+    public static func samples() -> [(name: String, model: FormatModel)] {
+        func usb(_ format: DriveFormat, readOnly: Bool = false) -> Volume {
+            var v = Volume(url: URL(fileURLWithPath: "/Volumes/SANDISK 64"), name: "SANDISK 64", disk: "disk9", isInternal: false, isRoot: false, isVisible: true)
+            (v.format, v.isReadOnly, v.device, v.diskBytes) = (format, readOnly, "disk9s1", 64_023_257_088)
+            return v
+        }
+        var tally = DriveTally(); (tally.files, tally.bytes) = (1_204, 12_400_000_000)
+        var odd = tally; odd.oddNames = ["What is this?.pdf", "b:c"]
+        let folder = URL(fileURLWithPath: "/Users/me/Downloads/SANDISK 64 copy"), mac = usb(.apfs), both = usb(.exFAT)
+        func copy(_ t: DriveTally, trash: Bool = false) -> SavedCopy { SavedCopy(volume: mac, folder: folder, original: t, copy: t, leavesTrash: trash) }
+        func p(_ done: Int64, _ checking: Bool = false) -> CopyProgress { CopyProgress(done: done, total: tally.bytes * 2, isChecking: checking) }
+        let states: [(String, FormatState)] = [
+            ("format-mac", .shown(mac)), ("format-both", .shown(both)), ("format-fat32", .shown(usb(.fat32))), ("format-ntfs", .shown(usb(.ntfs, readOnly: true))), ("format-locked", .shown(usb(.exFAT, readOnly: true))),
+            ("format-measuring", .measuring(mac)), ("format-copying", .copying(mac, p(4_100_000_000), isBack: false)), ("format-comparing", .copying(mac, p(19_000_000_000, true), isBack: false)),
+            ("format-saved", .saved(copy(tally), wrong: nil)), ("format-saved-trash", .saved(copy(tally, trash: true), wrong: nil)), ("format-wrong", .saved(copy(tally), wrong: .apfs)), ("format-rechecking", .rechecking(copy(tally))),
+            ("format-erased", .erased(copy(tally), both)), ("format-back", .copying(both, p(9_000_000_000), isBack: true)), ("format-done", .finished(both, copy(tally))), ("format-done-names", .finished(both, copy(odd))),
+            ("format-no-room", .failed(mac, .noRoom(needed: 12_900_000_000, free: 8_100_000_000), copy: nil, unfinished: nil)), ("format-other-parts", .failed(mac, .otherParts, copy: nil, unfinished: nil)), ("format-empty", .failed(mac, .nothingOnIt, copy: nil, unfinished: nil)),
+            ("format-incomplete", .failed(mac, .incomplete(["a/lecture.mp4", "b.pdf", "c", "d"]), copy: nil, unfinished: URL(fileURLWithPath: "/Users/me/Downloads/SANDISK 64 copy (not finished)"))), ("format-changed", .failed(mac, .driveChanged, copy: copy(tally), unfinished: nil)),
+        ]
+        return states.map { name, state in let m = FormatModel(); m.state = state; m.isOpen = true; return (name, m) }
+    }
 }
 
 extension FileModel {

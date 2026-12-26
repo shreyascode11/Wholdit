@@ -63,6 +63,11 @@ public enum FormatState: Sendable, Hashable {
         switch state { case .idle, .shown, .finished: false; case .failed(_, _, let copy, _): copy != nil; default: true }
     }
 
+    /// Ejecting it now would break the copy.
+    public func isUsing(_ volume: Volume) -> Bool {
+        switch state { case .measuring(let v), .copying(let v, _, _): v.id == volume.id; case .rechecking(let c): c.volume.id == volume.id; default: false }
+    }
+
     // MARK: What the user can do
 
     public func open(_ volume: Volume) { if !hasJob { become(.shown(volume)) }; isOpen = true }

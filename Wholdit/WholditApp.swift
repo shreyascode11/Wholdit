@@ -8,6 +8,7 @@ import WholditKit
     private let sleep = SleepModel()
     private let sounds = SoundModel()
     private let focus = FocusModel()
+    private let format = FormatModel()
     private let preferences = Preferences()
     private var panel: PanelController?
     private var icon: StatusItemController?
@@ -29,7 +30,7 @@ import WholditKit
         if let folder = Snapshots.folder("--icon") { AppIconView.write(to: folder); return NSApp.terminate(nil) }
         #endif
         NSApp.mainMenu = editMenu()
-        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences)
+        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences, format: format)
         self.panel = panel
         icon = StatusItemController(
             menu: iconMenu(),
@@ -100,6 +101,6 @@ import WholditKit
     @objc private func openFromMenu() { openPanel() }
     @objc private func openSettings() { panel?.openSettings(under: icon?.frameOnScreen) }
 
-    @objc private func drivesChanged() { model.refresh() }
+    @objc private func drivesChanged() { model.refresh(); format.disksChanged() }
     private func openPanel() { panel?.open(under: icon?.frameOnScreen) }
 }

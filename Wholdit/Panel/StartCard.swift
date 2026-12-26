@@ -27,18 +27,20 @@ extension PanelView {
     private var heard: [SoundMaker] { Array((sounds.report?.makers ?? []).prefix(3)) }
     private var portsInUse: PortList? { ports.list.flatMap { $0.isReliable && $0.mine.isEmpty ? nil : $0 } }
     private var hasRows: Bool {
-        !model.drives.isEmpty || !focus.jumps.isEmpty || !awake.isEmpty || !heard.isEmpty || portsInUse != nil || isLooking
+        !model.drives.isEmpty || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || !heard.isEmpty || portsInUse != nil || isLooking
             || sleep.report.map { !$0.isReliable || Labels.sleepNote($0) != nil } == true || sounds.report?.isReliable == false
     }
 
     /// Only drives have a button. Everything else opens a card, and nothing is closed from here.
     @ViewBuilder private var startRows: some View {
         ForEach(model.drives) { drive in
-            GroupRow(name: Sentences.clean(drive.name), detail: model.companions[drive.id].flatMap { $0.isEmpty ? nil : Labels.alsoEjects($0) }) {
+            let shared = model.companions[drive.id].flatMap { $0.isEmpty ? nil : Labels.alsoEjects($0) }
+            DriveRow(name: Sentences.clean(drive.name), detail: shared ?? Labels.formatRow(drive), canOpen: drive.fit != nil, isBusy: format.state.isBusy && format.isUsing(drive)) {
                 Image(nsImage: SceneIcons.volume(drive.url)).resizable().frame(width: Theme.rowIcon, height: Theme.rowIcon)
-            } trailing: {
-                Button(Labels.eject) { model.eject(drive) }.buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.ejectName(drive.name))
-            }
+            } onOpen: { format.open(drive) } onEject: { model.eject(drive) }
+        }
+        if format.hasJob, let name = Labels.formatJobName(format.state), let detail = Labels.formatJob(format.state) {
+            RowButton(name: name, detail: detail) { SymbolTile(symbol: "arrow.triangle.2.circlepath", tint: .accent) } run: { format.open() }
         }
         ForEach(focus.jumps) { jump in
             RowButton(name: Sentences.clean(jump.blocker.displayName), detail: Labels.focusRowDetail(jump)) { BlockerIcon(blocker: jump.blocker, size: Theme.rowIcon) } run: { focus.open(jump) }

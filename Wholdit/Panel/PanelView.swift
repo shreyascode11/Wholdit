@@ -10,6 +10,7 @@ struct PanelView: View {
     let focus: FocusModel
     let panel: PanelState
     let preferences: Preferences
+    var format = FormatModel()
     /// For things picked with the button instead of dropped.
     var onChoose: ([URL]) -> Void = { _ in }
     var onNormalSize: () -> Void = {}
@@ -18,7 +19,8 @@ struct PanelView: View {
 
     @ViewState private var width = Theme.width
 
-    private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle }
+    private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle && !showsFormat }
+    private var showsFormat: Bool { format.isOpen && !format.state.isIdle }
     private var showsWelcome: Bool { !preferences.hasSeenWelcome && nothingIsOpen }
     /// It has a height of its own, and nobody misses it when a drag that opened it ends somewhere else.
     var isStartScreen: Bool { !panel.showsSettings && !showsWelcome && nothingIsOpen && !panel.showsPorts }
@@ -28,6 +30,7 @@ struct PanelView: View {
         if panel.showsSettings { return settingsCard }
         if showsWelcome { return welcomeCard }
         if !model.state.isIdle { return driveCard }
+        if showsFormat { return formatCard }
         if !files.state.isIdle { return fileCard }
         if !sleep.state.isIdle { return sleepCard }
         if !sounds.state.isIdle { return soundCard }
@@ -64,6 +67,7 @@ struct PanelView: View {
         .onChange(of: mood) { _, new in panel.onResult?(); if new == .popped { preferences.pop() } }
         .announces(card.id == CardInfo.forceID ? "\(card.headline) \(card.line ?? "")" : nil)
         .announces(Labels.announcement(model.state))
+        .announces(Labels.announcement(format.state))
         .announces(Labels.announcement(files.state))
         .announces(Labels.announcement(sleep.state))
         .announces(Labels.announcement(sounds.state))
