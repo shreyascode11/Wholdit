@@ -1,0 +1,89 @@
+# Findings
+
+What was seen on a real Mac. **This file wins over the other docs.**
+
+## Milestone 0 (26 December 2026)
+
+Tested on macOS 27.2.1 (26B131), Mac16,12, Apple M4, lsof 4.91. Nothing here was tested on macOS 14 to 26 or on Intel. All drive tests used disk images made for the test, not physical drives.
+
+### Answers
+
+| Question | Answer |
+|---|---|
+| Does the eject error include the blocking PID? | **Yes.** See "Drives" |
+| Does lsof list the same process? How fast? | **Yes**, same PID. 0.14 to 0.26 s |
+| Does the status item take a drop while clicks still work? | **Half answered.** Clicks work, tested with in-process events. The drop needs the hand test |
+| What does dragging a drive put on the pasteboard? | **Open.** Needs the hand test; the spike logs it |
+| Can a file dropped from the Trash be read without Full Disk Access? | **Open.** Without a drop it can't be read. The drop needs the hand test |
+| For `python3 -m http.server`, do we get folder and start time? | **Yes**, both |
+| lsof fixtures saved? | **Yes**, in `UnstickKit/Tests/UnstickKitTests/Fixtures/` |
+
+### What the docs had wrong
+
+`DETECTION.md` has been corrected for each of these.
+
+1. **lsof can't see other users' processes at all.** It listed none of the 120 root processes, and none owned by `postgres`. Port 5432 was in use by `postgres`, but lsof returned exit 1, empty stdout and empty stderr: the same as "nothing found". Trusting lsof alone would call a busy port free. `/usr/sbin/netstat -anv -p tcp` named it (`postgres:629`) without admin rights, in under 0.01 s.
+2. **NUL-separated output (`-F0`) does not give raw file names.** lsof still escapes them: a newline is printed as `\n` and a backslash as `\\`. With no locale set, Hindi, accents and emoji become `\xe0\xa4…`. Set `LC_ALL=en_US.UTF-8` for lsof, and still decode the escapes.
+3. **Exit code 1 can come with good results.** `lsof +D` on a folder with open files returned exit 1, correct output and empty stderr. So did two mount points when only one was busy. The old rule would have reported "couldn't check".
+4. **The naming order could quit the wrong app.** Walking up the parents of a Python server started from an editor's terminal reaches the regular app `Code` (VS Code). The old rule 2 would show "Quit Code" for a Python server. The Python binary also sits inside a `Python.app`, so rule 3 matches it too. Shells and developer tools must be recognised first.
+5. **`volumeIsInternal` is `nil` for a disk image**, not `false`. Refuse only when it is `true`.
+
+### Drives
+
+- A failed eject returns `NSCocoaErrorDomain` 769. `userInfo` holds the PID under `NSFileManagerUnmountDissentingProcessIdentifierErrorKey`, as an `NSNumber`. The underlying error is `NSMachErrorDomain` 49168 (device busy).
+- The PID was present for an open file, a memory-mapped file and a working folder (`cwd`), on APFS, HFS+, exFAT and FAT32. exFAT and FAT32 volumes are mounted through `fskit` here; lsof works on them.
+- **It names one process only.** With two holders on a volume, the error gave one PID. lsof is needed for the rest.
+- **The error can be about a sibling volume.** Ejecting volume 1 while only volume 2 was busy failed, and `NSURL` in `userInfo` pointed to volume 2. Read that key to say which volume is stuck.
+- After a failed eject, all volumes were still mounted (two APFS volumes, and two HFS+ partitions).
+- Failures took about 0.1 to 0.3 s; successes 0.1 to 0.4 s. The completion handler runs **off the main thread**.
+- lsof can check several mount points in one call.
+- A mapped file shows up under the descriptor `txt`. "Is running from this drive" is wrong for a plain data file, so check that the name is the process's own executable.
+- Not tested: a holder owned by root, such as Spotlight. lsof won't show it (item 1). The error's PID may be the only clue.
+
+### Processes
+
+- `sysctl` with `KERN_PROC_PID` gives start time (with microseconds), user ID and parent for every process tried, including root's. `proc_pidinfo` failed for other users' processes. Use `sysctl` for `ProcessIdentity`.
+- `proc_pidpath` worked for every process tried, including root's.
+- For a PID that doesn't exist, `sysctl` returns **0 with size 0**. Check the size, not only the return code.
+- `NSRunningApplication` is `nil` for editor helper processes, so rule 2 (parents) is needed for them. VS Code's `localizedName` is "Code".
+
+### Ports
+
+- lsof shows IPv4 and IPv6 listeners as two rows under one PID. Merge on PID and port.
+- Port 5000 and 7000 were held by `ControlCenter`, as `DETECTION.md` says.
+- netstat cuts names at 16 characters and they can contain spaces (`Code Helper (Plu:82884`). Don't split its lines on spaces. Take the PID and look up the name separately.
+
+### Speed
+
+| Action | Measured |
+|---|---|
+| All listening ports, lsof | 0.02 s |
+| Volume scan, lsof | 0.14 to 0.26 s |
+| `+D` on 50,000 files on the internal SSD | 0.7 s |
+
+A slow pendrive was not measured, so keep the timeouts and Cancel.
+
+### Menu bar and Trash
+
+- Two designs were built: A (`hitTest` returns `nil`) and B (takes the click and forwards it). Both pass clicks to the button.
+- **macOS reported both test icons as not visible**, right at the edge of the notch. Probably the menu bar was full, but that is not confirmed. The fallback in `ARCHITECTURE.md` (open the app again to show a window) matters.
+- Without a drop, an app without Full Disk Access can `lstat` a file in the Trash but can't open it (errno 1), and can't list the Trash. An app **can** read a file it moved to the Trash itself, so don't use that as a test.
+
+### Setup problems
+
+- **Xcode and XcodeGen are not installed**, only the Command Line Tools. M0 didn't need them. The app target does. `swift test` was not tried.
+- About 7.5 GB of disk was free. Xcode needs more than that.
+- `hdiutil create` and `attach` still work but print a deprecation warning in favour of `diskutil image`.
+- A 20 MB APFS image can't hold a second volume. Use a sparse image (1500 MB worked) for sibling tests.
+
+## Hand tests still open
+
+Results go here.
+
+| Test | macOS / Mac | Result |
+|---|---|---|
+| Click icons A and B | | |
+| Drop a file on A, B and the window | | |
+| Drag a drive from the desktop, then from the Finder sidebar | | |
+| Drop a file from the Trash | | |
+| Eject a real pendrive with VLC or Preview holding a file | | |

@@ -1,0 +1,149 @@
+# Detection
+
+How Unstick finds the blocker. Claims marked **[verify]** come from general macOS knowledge and must be tested in Milestone 0. Record the results in `FINDINGS.md`.
+
+## The main tool: lsof
+
+Use `/usr/sbin/lsof`, which ships with macOS. The faster `libproc` calls (`proc_listpidspath`) exist, but Apple's header calls them private interfaces that may change, so they are not used in v1. Keep lsof behind the `OpenFileScanning` protocol so it can be swapped later.
+
+Rules for every call:
+
+- Use `Process` with an argument array. Never `/bin/sh -c`.
+- Always pass `-n -P`, so there are no slow DNS or port-name lookups, and `-w` to silence warnings.
+- Ask for machine-readable output with `-F`, using NUL-terminated fields (`0`). File names are still escaped (`\n`, `\t`, `\\`, `\xe0`), so decode them.
+- Run lsof with `LC_ALL=en_US.UTF-8`. Without it, Hindi, accents and emoji come back as `\x` escapes.
+- Read stdout and stderr **while the process runs**. Waiting for exit first can deadlock when the pipe fills.
+- Set a timeout: 5 seconds for ports and single files, 15 for volumes and folders. Kill the lsof we started when it expires.
+- **Exit code 1 is ambiguous.** lsof returns 1 for "nothing found", for errors, and sometimes with good results. Use stdout if there is any. Treat empty stdout with clean stderr as "nothing visible to us". Treat empty stdout with an error as "couldn't check".
+
+### The commands
+
+```text
+Single file      lsof -n -P -w -F0pcLfan -- <path>
+Folder (deep)    lsof -n -P -w -F0pcLfan +D <path>
+Whole volume     lsof -n -P -w -F0pcLfan -- <mount point>
+One port         lsof -n -P -w -F0pcLfn -iTCP:<port> -sTCP:LISTEN
+All listeners    lsof -n -P -w -F0pcLfn -iTCP -sTCP:LISTEN
+Working folder   lsof -n -P -w -a -p <pid> -d cwd -F0n
+```
+
+Field letters: `p` PID, `c` command, `L` user, `f` descriptor, `a` access mode, `n` name. Output is grouped: a `p` line starts a process, and `f` lines under it are its files.
+
+Descriptor meaning, for wording:
+
+| Descriptor | Meaning | Wording |
+|---|---|---|
+| number | An open file | "has `file` open" |
+| `cwd` | Current folder | "is working inside this folder" |
+| `txt` | Program code or a mapped file | "is running from this drive" only if the name is the process's own executable on the drive. Otherwise "has `file` open" |
+
+Notes:
+- `+D` walks the entire tree and can be very slow on big folders. Run it in the background with Cancel.
+- Without admin rights, lsof shows only the user's own processes. Processes of root and other users are missing without any error. If we find nothing and macOS still refuses, say: "Something is using this, but macOS won't show me what."
+
+## Case 1: drives
+
+### Step 1: identify the volume
+
+From the dropped URL, read `volumeURLKey`, `volumeNameKey`, `volumeIsEjectableKey`, `volumeIsRemovableKey`, `volumeIsInternalKey`, `volumeIsLocalKey`.
+
+- Refuse the startup disk and internal volumes.
+- An external SSD can report "not ejectable" and "not removable". Accept it if it is not internal **[verify]**.
+- `volumeIsInternal` is `nil` for disk images. Refuse only when it is `true`.
+- Disk images (`.dmg`) and network drives are accepted. Test both.
+
+### Step 2: try the eject
+
+```swift
+FileManager.default.unmountVolume(
+    at: url,
+    options: [.allPartitionsAndEjectDisk, .withoutUI]
+) { error in ... }
+```
+
+If it fails, the error's `userInfo` can contain `NSFileManagerUnmountDissentingProcessIdentifierErrorKey`: the PID of a process that refused. This is our best evidence. **Merge** it with the lsof results, because it names one process and there may be more. The `NSURL` key says which volume is stuck, and it can be a sibling of the one we asked for.
+
+`.allPartitionsAndEjectDisk` unmounts every volume on the disk. Find the sibling volumes first and tell the user. Scan each of them for blockers.
+
+### Step 3: explain and retry
+
+After the user's fix, wait up to 3 seconds for the process to exit, then eject again. Show "Safe to unplug" only when the completion handler reports no error.
+
+### Known holders
+
+| Holder | What to say | Fix |
+|---|---|---|
+| Normal app | "VLC has `lecture.mp4` open." | Quit the app |
+| Shell in Terminal or iTerm | "A Terminal window is inside `Projects`." | **Show Terminal**. The user types `cd ~` |
+| Quick Look | "A preview is still open." | Ask the user to close it, then retry |
+| Finder | "Finder is still busy with this drive." | Wait and retry. Never quit Finder |
+| Spotlight (`mds`, `mds_stores`, `mdworker`) | "Spotlight is indexing this drive." | Wait and retry |
+| Time Machine (`backupd`) | "Time Machine is backing up." | Wait. Never stop it |
+
+Only claim what we know. An open file does not prove that a video is *playing*, so say "has it open".
+
+## Case 2: files
+
+A file can have several problems. Run every check and list all the results.
+
+| Check | How | Fix |
+|---|---|---|
+| Doesn't exist | `lstat` | Explain |
+| Read-only drive | `volumeIsReadOnlyKey` | Explain |
+| Locked | `isUserImmutableKey` | **Unlock** |
+| System-locked or protected | `isSystemImmutableKey`, `SF_RESTRICTED` in `st_flags` | Explain; no button |
+| Parent folder not writable | `access(parent, W_OK)` | Explain |
+| Sticky folder, different owner | `S_ISVTX` on parent, plus owner check | Explain |
+| Access rule blocks deletion | ACL has a deny-delete entry | Explain |
+| Open in an app | lsof | Quit the app |
+
+Notes:
+- Deleting depends mainly on the **parent folder's** permissions, not the file's own.
+- Unix allows an open file to be deleted, so "open" is not always the real reason. List locks and permissions **before** open apps.
+- Use `lstat`, and never follow a symlink when unlocking. Otherwise we could unlock a different file.
+- For a locked folder, check the folder itself. Search inside for locked items with a limit and a Cancel button, and show the count before unlocking more than one.
+- Unlock by setting `isUserImmutable = false`. Read it back to confirm.
+- For an app bundle, look for a running app with that bundle URL before scanning with lsof.
+- The Trash is privacy-protected. Dropping an item from the Trash should give access to that item **[verify]**. Never require Full Disk Access in v1.
+
+## Case 3: ports
+
+For each listener, collect: port, address, process name, PID, user, working folder, start time.
+
+- Merge IPv4 and IPv6 rows for the same process and port.
+- lsof misses ports held by root or another user (seen with `postgres` on 5432). If lsof finds nothing, check `/usr/sbin/netstat -anv -p tcp` before calling a port free. It gives the PID. Its names are cut short and can contain spaces, so look the name up from the PID.
+- Project name = last part of the working folder. If the folder is `/` or the home folder, leave the name out.
+- Validate typed ports: 1 to 65535.
+- Default list: ports held by the user's own processes, developer tools first. Put system ones under "Show system ports".
+
+Special holders:
+
+| Holder | Behaviour |
+|---|---|
+| Docker (`com.docker.backend`, OrbStack, Colima) | "A container is using this port. Stop it in Docker." No kill button |
+| `ControlCenter` on 5000 or 7000 | "AirPlay Receiver uses this port." Offer to open System Settings |
+| Database run by Homebrew services | It restarts if killed. Suggest `brew services stop <name>` and offer to copy the command |
+| Another user or root | Explain; no button |
+
+After freeing a port, check at 0.5 seconds and again at 2 seconds. If it is taken by a new PID, say "Something restarted it" and name the parent process if known.
+
+## From process to a name people know
+
+Raw names such as `Google Chrome Helper (Renderer)` mean nothing to most people. Resolve in this order:
+
+0. If the executable is a shell or a developer tool (`zsh`, `node`, `python`, `java`…), name it as that and **stop**. Its parent app is only its host. Otherwise a server started in an editor's terminal would offer to quit the editor.
+1. `NSRunningApplication(processIdentifier:)` has a normal bundle → use its name and icon.
+2. Walk up the parents until one is a regular app. Stop at PID 1.
+3. The executable path contains `.app` → use the **outermost** `.app`.
+4. The process is in the known-names table (`mds` → Spotlight, `backupd` → Time Machine).
+5. Fall back to the command name.
+
+Cases to handle:
+- For a shell, the shell is the blocker and Terminal is only its host. Offer **Show Terminal**, never "Quit Terminal", because that would close every window.
+- Some helpers are started by the system, so their parent is PID 1. If steps 1–3 fail, don't guess the owner.
+- Group several helpers of one app into one row.
+- `node`, `python` and `java` are tools, not apps. Name them with their project folder.
+
+## Later: what keeps the Mac awake (1.1)
+
+Use `IOPMCopyAssertionsByProcess`, which gives the same information as `pmset -g assertions`. Show assertions that stop system sleep. Audio is often reported under `coreaudiod` on behalf of another app, so look for the real owner before naming one.

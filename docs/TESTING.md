@@ -1,0 +1,72 @@
+# Testing
+
+## Three layers
+
+| Layer | Runs | Covers |
+|---|---|---|
+| Unit | Every change, in seconds | Parsing, naming, safety rules, wording, state changes |
+| Integration | Before finishing a milestone | Real lsof, a real disk image, real ports |
+| Hand | By the user | Pendrives, dragging, feel, other people's apps |
+
+## Unit tests that matter most
+
+**lsof parser**
+- One process with many files, many processes, no output
+- Names with spaces, quotes, emoji, Hindi, newlines and a leading `-`
+- Output cut off in the middle
+- Fields we don't know: skip them, don't crash
+
+**Command runner**
+- Output larger than the pipe buffer (over 64 KB) doesn't hang
+- Timeout ends the child process
+- Cancelling ends the child process
+- Exit 1 with empty stderr is "nothing found". Exit 1 with an error is "couldn't check"
+
+**Naming**
+- Chrome helper → Google Chrome
+- `node` in `~/code/shop` → Node, from `shop`
+- Shell in Terminal → shell, hosted by Terminal
+- Unknown parent → no guess
+
+**Safety**
+- The whole list at the end of `SAFETY.md`
+
+**States**
+- A late result from an old inspection is ignored
+- A failed eject can't reach "Safe to unplug"
+- A partial scan never shows "nothing is using it"
+
+## Integration tests
+
+Each test creates what it uses and cleans up, even on failure.
+
+- **Drive:** make a 20 MB disk image with a unique name, attach it, hold a file open from a child process, check that it is blocked and named, end the child, eject.
+- **Port:** listen on port 0 so macOS picks a free one, find it, free it, check.
+- **File:** make a temporary file, set the lock flag, detect, unlock, check.
+- **Symlink:** link to a locked file, try to unlock the link, check that the target is still locked.
+
+Never use a fixed port such as 3000, a real drive, or a process that the test didn't start.
+
+Tag the drive tests so they can be skipped where disk images can't be attached, such as some CI machines.
+
+## Speed targets
+
+Measure on the user's Mac and write the results in `FINDINGS.md`.
+
+| Action | Target |
+|---|---|
+| Panel opens | Under 0.2 s |
+| Ports list | Under 1 s |
+| Single file | Under 1 s |
+| Drive scan | Under 3 s for most drives |
+| Idle | About 0% CPU. No background scanning |
+
+## Reporting a hand test
+
+```text
+Case:      pendrive blocked by VLC
+macOS:     __   Mac: __
+Expected:  VLC named, quits, drive ejects
+Got:
+Pass?
+```

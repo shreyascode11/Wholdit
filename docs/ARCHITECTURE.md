@@ -1,0 +1,149 @@
+# Architecture
+
+## Shape
+
+```text
+Drop or pick → Target → Inspector → Diagnosis → Card → Remedy → Verify → Result
+                          (UnstickKit)          (app)   (UnstickKit)
+```
+
+All decisions live in `UnstickKit`, so they can be tested without a window. The app target draws the results and passes on clicks.
+
+## Folders
+
+```text
+unstick/
+├── CLAUDE.md
+├── project.yml                     XcodeGen
+├── UnstickKit/
+│   ├── Package.swift
+│   ├── Sources/UnstickKit/
+│   │   ├── Model/                  Target, Blocker, Reason, Remedy, Diagnosis
+│   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner
+│   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector
+│   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
+│   │   ├── Act/                    ProcessActions, VolumeActions, FileActions
+│   │   └── Copy/                   All user-facing sentences
+│   └── Tests/UnstickKitTests/
+│       └── Fixtures/
+├── Unstick/
+│   ├── UnstickApp.swift
+│   ├── StatusItem/                 NSStatusItem, drop target
+│   ├── Panel/                      Floating panel and SwiftUI cards
+│   ├── Character/                  Plunk and its states
+│   └── Resources/
+└── docs/
+```
+
+## Core types
+
+A sketch. Improve it if the code asks for it, but keep the separation.
+
+```swift
+public enum Target: Sendable, Hashable {
+    case volume(URL)
+    case item(URL)
+    case port(UInt16)
+}
+
+public struct ProcessIdentity: Sendable, Hashable {
+    public let pid: pid_t
+    public let startSeconds: UInt64
+    public let startMicroseconds: UInt64
+    public let executablePath: String
+    public let userID: uid_t
+}
+
+public struct Blocker: Sendable, Identifiable {
+    public let id: UUID
+    public let displayName: String        // "VLC"
+    public let kind: Kind                 // app, shell, devTool, system, unknown
+    public let processes: [ProcessIdentity]
+    public let evidence: [Evidence]       // open file, cwd, listening port, refused eject
+}
+
+public enum Reason: Sendable {
+    case heldBy(Blocker)
+    case locked(count: Int)
+    case noPermission
+    case readOnlyVolume
+    case protectedBySystem
+    case missing
+}
+
+public enum Remedy: Sendable {
+    case retry
+    case reveal(ProcessIdentity)
+    case quit(Blocker)
+    case unlock(URL)
+    case openSettings(SettingsPane)
+    case copyCommand(String)
+    case explainOnly
+}
+
+public struct Diagnosis: Sendable {
+    public let target: Target
+    public let findings: [Finding]        // Reason plus Remedy, most likely first
+    public let completeness: Completeness // complete, partial(why), blockedButUnknown
+}
+```
+
+`completeness` matters. "I checked everything and found nothing" and "I couldn't check everything" must never look the same on screen.
+
+Force quit is deliberately **not** a `Remedy`. It exists only as a follow-up that `ProcessActions` allows after a polite attempt.
+
+## Protocols for testing
+
+```swift
+public protocol CommandRunning: Sendable {
+    func run(_ executable: URL, _ arguments: [String], timeout: Duration) async throws -> CommandOutput
+}
+public protocol OpenFileScanning: Sendable { /* file, folder, volume, port */ }
+public protocol ProcessInspecting: Sendable { /* identity, parent, cwd, name */ }
+public protocol VolumeUnmounting: Sendable { /* siblings, eject */ }
+```
+
+Tests use fakes for these. Integration tests use the real versions against things they create.
+
+## App states
+
+```text
+idle → inspecting → diagnosed → fixing → verifying → fixed
+                        ↑          ↓          ↓
+                        └── waitingForApp ← stillStuck
+any state → failed(message) → idle
+```
+
+Use one `@MainActor @Observable` model with an enum for state. Avoid several booleans that can contradict each other.
+
+- A new drop cancels the running inspection.
+- Every result carries the ID of its inspection. Ignore late results from an old one.
+
+## Status item and panel
+
+- Use `NSStatusItem`, because SwiftUI's `MenuBarExtra` gives no reliable control over drops on its icon.
+- For the drop target, try a transparent `NSView` subview on the button that registers for `.fileURL` and passes clicks through. Setting the button window's delegate has been reported not to work. M0 decides.
+- Use a borderless, non-activating `NSPanel` under the icon, so the user's app keeps focus.
+- `LSUIElement = YES`: no Dock icon.
+- The menu bar icon can be hidden behind the notch or crowded out. Opening the app again from Finder must show the panel as a normal window that also accepts drops.
+
+## Permissions
+
+| Permission | Used for | Plan |
+|---|---|---|
+| Accessibility | Not used | Don't ask |
+| Full Disk Access | Not used in v1 | Don't ask |
+| Automation | Not used in v1 | Don't ask |
+| Removable volumes | macOS may ask when reading a drive | Add `NSRemovableVolumesUsageDescription` with a clear reason |
+
+Asking for almost nothing is a feature. Say so in the README.
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| No sandbox | It prevents inspecting and quitting other apps |
+| lsof, not libproc | Apple marks the path-search header as private and subject to change |
+| No admin helper in v1 | Large security risk for a small gain |
+| XcodeGen | A readable project file that Claude Code can edit safely |
+| macOS 14 minimum | Modern SwiftUI and `@Observable` |
