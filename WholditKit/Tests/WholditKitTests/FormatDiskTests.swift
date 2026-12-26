@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import WholditKit
 
-/// The whole way on a real disk image that the test makes, erases and removes itself. Needs about 20 seconds:
+/// The whole way on a real disk image that the test makes, erases and removes itself. Needs about 20 seconds, and alone, because other tests measure time:
 /// `WHOLDIT_DISK_TESTS=1 scripts/test.sh --filter FormatDiskTests`
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["WHOLDIT_DISK_TESTS"] == "1"), .serialized, .timeLimit(.minutes(2))) struct FormatDiskTests {
     @discardableResult private func run(_ tool: String, _ arguments: [String]) throws -> (status: Int32, output: String) {

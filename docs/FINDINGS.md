@@ -304,6 +304,17 @@ Tried with small test apps of our own.
 | Does glass show up in a drawing of the view (`cacheDisplay`)? | **No**, macOS draws it on screen. An app can photograph its own windows without a permission, and `--film` and `--photos` do that in debug builds |
 | Does `icon(for: .volume)` give a drive? | **No**, a folder. The real icon of a connected drive is right. For a drive that is gone, `External.icns` from `IOStorageFamily.kext` is used |
 
+## Where a drive works, and changing it (26 December 2026, macOS 27.2.1)
+
+- `statfs` on images made with `hdiutil`: `exfat` 0, `msdos` 2 for FAT32, `hfs` 0, `apfs` 1. Not seen on a real drive: `ntfs`, and `msdos` with another subtype.
+- New exFAT drives get `.fseventsd` and more within a second, so "empty" can't mean "no files at all".
+- On exFAT, almost every file has a `._` twin, because macOS notes which app made it (`com.apple.provenance`). `getxattr` on the file reads the twin.
+- exFAT can hold symlinks that a Mac understands, and names with `?`. Windows can't open those names.
+- `IOMedia` lists parts that aren't mounted. An image with two parts was seen as such after one was unmounted.
+- `diskutil eraseDisk ExFAT` on an image gives a new volume number, and the size of the whole disk stays the same to the byte.
+- The whole way was done in the real app with a 73 MB image: copy, Disk Utility opened with the window still in front, erase, noticed by itself, copied back, ejected. The checksum of the file was the same on all three.
+- Not tested: a real pendrive, NTFS, a drive over 2 TB, a full Mac, a cable pulled half-way, and the files in Windows itself.
+
 ## Hand tests still open
 
 Results go here.

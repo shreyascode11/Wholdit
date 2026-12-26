@@ -157,6 +157,7 @@ public struct DriveCopier: Sendable {
             _ = Self.copyExtras(from + e.path, to + e.path)
             Self.setDate(to + e.path, e.modified)
         }
+        // Once for everything. After every file, a slow pendrive with many small files would take forever.
         _ = sync_volume_np(target.path, SYNC_VOLUME_FULLSYNC | SYNC_VOLUME_WAIT)
 
         for e in copied {
@@ -205,7 +206,6 @@ public struct DriveCopier: Sendable {
         fchmod(output, mode)
         var times = [modified, modified]
         futimens(output, &times)
-        guard fsync(output) == 0 else { throw Trouble() }
         isWhole = true
     }
     private static func setDate(_ path: String, _ date: timespec) { var times = [date, date]; utimensat(AT_FDCWD, path, &times, AT_SYMLINK_NOFOLLOW) }

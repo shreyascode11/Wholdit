@@ -227,6 +227,25 @@ For Brave, Chrome, Edge and Chromium. All tabs of a browser play through one hel
 - Not listed: the lock screen and what follows it, the next app after one closed, an app that returns within a minute because the other one stepped back, and Wholdit.
 - **What can't be seen:** a small floating panel can take the keyboard without coming forward, and macOS says nothing about that. Nor does it say who asked an app to come forward. So never say "nothing did it", and never "it did this on purpose".
 
+## Case 7: where a drive works
+
+`statfs` names the format. It costs nothing, because the list of drives reads it anyway.
+
+| `f_fstypename` | Subtype | Shown as | Mac | Windows |
+|---|---|---|---|---|
+| `exfat` | 0 | exFAT | Yes | Yes |
+| `msdos` | 2 | FAT32, files up to 4 GB | Yes | Yes |
+| `msdos` | other | FAT, files up to 2 GB | Yes | Yes |
+| `apfs`, `hfs` | any | APFS, Mac OS Extended | Yes | No |
+| `ntfs` | any | NTFS | Only reads, without an extra driver | Yes |
+| Anything else | | Nothing. We don't guess | | |
+
+- `MNT_RDONLY` says whether this Mac can write to it right now.
+- **Other parts of the disk:** every `IOMedia` with `Leaf` set whose top disk is this one, mounted or not. The small EFI and Microsoft Reserved parts don't count, because every erase makes them again.
+- **Time Machine:** the APFS role `Backup`, or a folder `Backups.backupdb`.
+- **The drive after the erase** can have a new name and a new number. It's the only empty one with exactly the same number of bytes, once the original is gone.
+- On exFAT and FAT, macOS keeps the tags of `x` in a second file, `._x`. The copier brings them along with `x`, and copies a `._x` on its own only when it doesn't belong to anything.
+
 ## Web pages inside apps
 
 Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

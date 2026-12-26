@@ -37,7 +37,7 @@ import WholditKit
         return unsafeBitCast(function, to: Take.self)(CGRect(x: back.frame.minX, y: top, width: back.frame.width, height: back.frame.height), list, 0)?.takeRetainedValue()
     }
 
-    private static func set(_ model: DriveModel, isDark: Bool, ports: PortModel? = nil, files: FileModel? = nil, sleep: SleepModel? = nil, sounds: SoundModel? = nil) -> (windows: [NSWindow], controller: PanelController) {
+    private static func set(_ model: DriveModel, isDark: Bool, ports: PortModel? = nil, files: FileModel? = nil, sleep: SleepModel? = nil, sounds: SoundModel? = nil, format: FormatModel? = nil) -> (windows: [NSWindow], controller: PanelController) {
         let corner = NSScreen.main?.visibleFrame.origin ?? .zero
         let back = NSWindow(contentRect: NSRect(origin: NSPoint(x: corner.x + 20, y: corner.y + 20), size: size), styleMask: .borderless, backing: .buffered, defer: false)
         back.contentView = NSHostingView(rootView: Backdrop(isDark: isDark))
@@ -45,7 +45,7 @@ import WholditKit
         back.level = .floating
         back.ignoresMouseEvents = true
         let calm = SleepModel.samples().first { $0.name == "sleep-none" }!.model
-        let controller = PanelController(model: model, ports: ports ?? PortModel.samples()[0].model, files: files ?? FileModel(), sleep: sleep ?? calm, sounds: sounds ?? SoundModel.samples()[0].model, focus: FocusModel(), preferences: Snapshots.preferences(seen: true))
+        let controller = PanelController(model: model, ports: ports ?? PortModel.samples()[0].model, files: files ?? FileModel(), sleep: sleep ?? calm, sounds: sounds ?? SoundModel.samples()[0].model, focus: FocusModel(), preferences: Snapshots.preferences(seen: true), format: format ?? FormatModel())
         let window = controller.windowForSnapshots
         window.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
         window.ignoresMouseEvents = true
@@ -152,6 +152,7 @@ import WholditKit
                     ("file-locked", { set(drive("idle"), isDark: isDark, files: file("file-locked")) }), ("file-open", { set(drive("idle"), isDark: isDark, files: file("file-open")) }),
                     ("port-held", { set(drive("idle"), isDark: isDark, ports: PortModel.samples().first { $0.name == "port-held" }!.model) }),
                     ("sleep-app", { set(drive("idle"), isDark: isDark, sleep: SleepModel.samples().first { $0.name == "sleep-app" }!.model) }),
+                    ("format-mac", { set(drive("idle"), isDark: isDark, format: FormatModel.samples().first { $0.name == "format-mac" }!.model) }), ("format-saved", { set(drive("idle"), isDark: isDark, format: FormatModel.samples().first { $0.name == "format-saved" }!.model) }),
                     ("tab-one", { set(drive("idle"), isDark: isDark, sounds: SoundModel.samples().first { $0.name == "tab-one" }!.model) }),
                 ]
                 for (name, make) in cards where Snapshots.folder("--only").map({ $0.lastPathComponent == name }) ?? true {

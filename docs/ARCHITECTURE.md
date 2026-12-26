@@ -22,8 +22,8 @@ wholdit/
 │   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner, TreeWalk
 │   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, BrowserTabs, and the watchers for ejects, sound and the front app
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
-│   │   ├── Flow/                   DriveModel, PortModel and FileModel: the states of each screen
-│   │   ├── Act/                    ProcessActions, VolumeActions, FileActions
+│   │   ├── Flow/                   DriveModel, PortModel, FileModel, FormatModel and others: the states of each screen
+│   │   ├── Act/                    ProcessActions, VolumeActions, FileActions, DriveCopier
 │   │   └── Copy/                   All user-facing sentences
 │   └── Tests/WholditKitTests/
 │       └── Fixtures/
@@ -31,6 +31,7 @@ wholdit/
 │   ├── WholditApp.swift
 │   ├── StatusItem/                 NSStatusItem, drop target
 │   ├── Panel/                      Floating panel and SwiftUI cards
+│   ├── Scene/                      The picture on top of every card
 │   ├── Character/                  Plunk, its poses, and the drawing of the app icon
 │   ├── Preferences.swift           Open at login, sound, welcome seen
 │   └── Resources/                  AppIcon.icns, made by scripts/make-icon.sh

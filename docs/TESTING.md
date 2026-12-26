@@ -43,6 +43,7 @@ Each test creates what it uses and cleans up, even on failure.
 - **Drive:** make a 20 MB disk image with a unique name, attach it, hold a file open from a child process, check that it is blocked and named, end the child, eject.
 - **Port:** listen on port 0 so macOS picks a free one, find it, free it, check.
 - **File:** make a temporary file, set the lock flag, detect, unlock, check.
+- **Format:** `WHOLDIT_DISK_TESTS=1 scripts/test.sh --filter FormatDiskTests` makes disk images, copies them, erases them with `diskutil` and copies back. It takes 20 seconds, so it runs only when asked. Run it after every change to `DriveCopier` or `FormatModel`.
 - **Symlink:** link to a locked file, try to unlock the link, check that the target is still locked.
 
 Never use a fixed port such as 3000, a real drive, or a process that the test didn't start.

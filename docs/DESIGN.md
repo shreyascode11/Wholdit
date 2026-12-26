@@ -142,6 +142,12 @@ With several holders, the first one's icon is shown with "+2" on it.
 - **Check the Trash**, **Settings** and **Quit Wholdit** are in the menu.
 - During a drag the whole window lights up.
 
+A drive's row has two buttons: the drive itself, which shows where it works, and **Eject**. Under its name stands where it works, or what ejects along with it. While a copy runs, a row "Copy of SANDISK 64" leads back to it.
+
+### Changing where a drive works
+
+The same card as everywhere, with numbered steps in the group. The progress bar is ours, because the one from macOS turns grey as soon as another app is in front. Plunk looks through the magnifying glass while copying, and pops only after everything is back and compared.
+
 ### Blocked, and done
 
 ```text

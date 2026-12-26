@@ -76,7 +76,7 @@ import WholditKit
     @ObservationIgnored var onResult: (() -> Void)?
     /// The app that is about to come forward has something to drag onto this window.
     @ObservationIgnored private var staysUntil: TimeInterval = 0
-    func stayInFront() { staysUntil = ProcessInfo.processInfo.systemUptime + 3 }
+    func stayInFront(for seconds: TimeInterval = 3) { staysUntil = ProcessInfo.processInfo.systemUptime + seconds }
     var staysInFront: Bool { ProcessInfo.processInfo.systemUptime < staysUntil }
 
     func greet() { greets = true; opened += 1 }

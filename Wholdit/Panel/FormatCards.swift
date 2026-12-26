@@ -58,7 +58,7 @@ extension PanelView {
     private func show(_ folder: URL) -> CardAction { CardAction(Labels.showCopy) { NSWorkspace.shared.activateFileViewerSelecting([folder]) } }
     /// The steps have to stay readable beside it.
     private func openDiskUtility() {
-        panel.stayInFront()
+        panel.stayInFront(for: 20) // it can take long to open
         NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Disk Utility.app"))
     }
     private func chooseCopyPlace() {

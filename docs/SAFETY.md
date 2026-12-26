@@ -52,11 +52,25 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 
 ## Files
 
-- Wholdit never deletes, moves or renames a user's file.
+- Wholdit never deletes, moves or renames a user's file. It copies files only for "Make It Work on Both", see below.
 - Unlock changes only the user lock flag. No `chmod`, `chown` or ACL edits.
 - Never follow symlinks when changing a flag.
 - Unlocking more than one item needs a confirmation with the count. `FileActions` refuses without it.
 - Check that the same item (device and inode) is still at that path before unlocking.
+
+## Changing the format of a drive
+
+Erasing is the one step that can lose everything. Wholdit never does it, and has no code for it. It only decides when the user may be sent to Disk Utility.
+
+- Copy first. Then read both sides again and compare every byte, every link and every tag. One difference, and there is no way on to the erase.
+- Refuse before the copy: the startup disk, internal disks, network drives, Time Machine, and any disk with a second part, mounted or not.
+- Refuse a folder on the same disk. The copy would be erased, too.
+- Right before opening Disk Utility, compare the drive and the copy with what was copied. Anything new means a new copy.
+- Copy back only to an empty drive with exactly the same size, when the original is gone, and only after a click.
+- Every file is made with `O_EXCL`, so nothing can be written over. The only thing the copier removes is its own half-written file.
+- Until the copy is whole, its folder is called "(not finished)".
+- The copy on the Mac stays, always. The user deletes it.
+- Say what is not in the copy: what lies in the drive's Trash.
 
 ## Honest wording
 
@@ -103,7 +117,11 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | "Safe to unplug" only after macOS confirms | `DriveModel.tryEject`, `EjectWatcher` | `failuresNeverLookSafe`, `pulledOutIsNeverCalledSafe` |
 | Ejects started elsewhere are only looked at | `DriveModel.look` | `failedEjectElsewhereNamesTheHolder` |
 | Every volume that ejects is named | `VolumeRules.sharing` | `siblingsAreNamedBeforeAnythingEjects`, `namesTheVolumeThatIsStuckAndTheOnesThatEjectToo` |
-| Never delete, move or rename | No code for it: `lchflags` in `FileActions` is the only change to a file | Review |
+| Never delete, move or rename a user's file | `lchflags` in `FileActions` is the only change to one. `DriveCopier` removes and renames only what it made itself | `leavesTheOriginalAlone`, `neverWritesOverSomething` |
+| No erase before a whole, compared copy | `FormatModel.save`, `prepareToErase` | `anIncompleteCopyNeverLeadsToErasing`, `noticesNewFilesBeforeErasing`, `noticesThatTheCopyIsGone`, `saysWhatItCouldNotRead`, `noticesACopyThatIsDifferent`, `warnsBeforeAnythingCanGetLost` |
+| Disks that hold more are refused | `FormatModel.refusal`, `RealDiskFacts` | `refusesDisksThatHoldMore`, `seesASecondPart` |
+| Copy back only to the same, empty drive | `FormatModel.erased`, `copyBack` | `anotherEmptyDriveIsNotIt`, `neverCopiesOntoADriveWithFiles` |
+| Erasing | No code for it: Wholdit only opens Disk Utility | Review |
 | Unlock changes one flag, on the same item, never through a link | `FileActions` | `otherFlagsAndPermissionsStay`, `somethingElseAtThatPathIsLeftAlone`, `unlockingALinkNeverChangesItsTarget` |
 | Several unlocks need a confirmation | `FileActions` | `severalUnlocksAskFirst` |
 | "Your Mac can sleep again" only when nothing is left | `SleepReport.canSleep`, `SleepModel.verify` | `othersThatStillKeepItAwakeAreNamed`, `comingBackIsNotSuccess`, `noAnswerAfterwardsIsNotSuccess`, `noAnswerIsNotNobody` |

@@ -32,6 +32,7 @@ Wholdit is a free, open-source menu bar app. Give it the thing that's stuck. It 
 | **your Mac won't sleep** | Nothing | Every app that keeps it awake, and for how long | **Quit** the one you choose |
 | **something made a sound** | Nothing | The app, and in Brave and Chrome the tab | **Pause**, **Mute**, **Close Tab**, or its notification settings |
 | **something stole your cursor** | Nothing | The app that jumped to the front, and how often | **Quit** or **Show** |
+| **a drive works only on Mac, or only on Windows** | "The disk is read-only", or nothing | Where it works, and why | **Make It Work on Both…**, without losing your files |
 
 Every answer looks the same: the stuck thing, the icon of what is holding it, and Plunk the plunger, who pulls it off. One headline names the holder. One main button fixes it. Everything else is in the **…** menu.
 
@@ -57,6 +58,43 @@ Every answer looks the same: the stuck thing, the icon of what is holding it, an
 ### Drives that won't eject
 
 Press **Eject** in Wholdit, or eject in Finder like you always do. If macOS refuses, Wholdit opens by itself and tells you who is holding the drive and which file is open. "Safe to unplug" appears only after macOS has confirmed it.
+
+### Drives that work on Mac, but not on Windows
+
+A drive made for the Mac looks broken on a Windows PC, and a Mac can only read a drive made for Windows. The cure is another format, but changing it erases everything. So Wholdit saves your files first:
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/format-dark.png"><img src="docs/images/format-light.png" alt="Wholdit says that Windows can't open SANDISK 64, and shows the plan: copy everything to the Mac, erase the drive in Disk Utility, copy everything back."></picture>
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/erase-dark.png"><img src="docs/images/erase-light.png" alt="Wholdit says that 1,204 files are safe on this Mac, and shows the steps for erasing the drive in Disk Utility."></picture>
+</td>
+</tr>
+</table>
+
+```mermaid
+flowchart TD
+    A["Copy everything to your Mac"] --> B{"Is every byte<br>the same?"}
+    B -->|No| X["Stop. The drive<br>stays as it is"]
+    B -->|Yes| C["Look once more:<br>did anything change?"]
+    C -->|"Something new"| A
+    C -->|No| D["<b>You</b> erase the drive<br>in Disk Utility"]
+    D --> E["Copy everything back"]
+    E --> F{"Is every byte<br>the same?"}
+    F -->|Yes| G(["Works on Mac and Windows"])
+    F -->|No| H["Say what is missing.<br>The copy is still there"]
+
+    classDef good fill:#0F766E,stroke:#0F766E,color:#FFFFFF
+    classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef care fill:#FFEDD5,stroke:#C2410C,color:#431407
+    class G good
+    class A,B,C,E,F step
+    class D,X,H care
+```
+
+Wholdit never erases a drive itself, and it never deletes the copy on your Mac. It refuses Time Machine drives, and disks that hold more than one volume.
 
 ### Files, and the Trash
 
@@ -165,6 +203,7 @@ Wholdit uses only what macOS already knows, and reads it from the original sourc
 | Who keeps the Mac awake? | The power management list in IOKit |
 | Who used the speakers? | Core Audio, and the system log for beeps and notifications |
 | Which tab is playing? | The tab's own label, as VoiceOver would read it |
+| Where does a drive work? | Its format, as macOS reports it |
 | Who jumped to the front? | macOS's news about the front app, and the time of your last click and key press |
 
 What we learned about each of these on a real Mac, including what didn't work, is in [docs/FINDINGS.md](docs/FINDINGS.md).
@@ -202,7 +241,7 @@ stateDiagram-v2
 
 - **It asks first.** Apps quit the normal way, so you can still save your work.
 - **Force quit is a last resort.** It never happens by itself, and it's never what the Return key does.
-- **It never deletes your files.** The deleting is up to you.
+- **It never deletes your files, and never erases a drive.** That is up to you.
 - **It leaves macOS alone.** Finder, system processes, containers and other users' programs are off limits.
 - **It doesn't guess.** If it can't find the answer, it tells you. A wrong name is worse than no name.
 - **It checks twice.** Numbers of closed programs get reused, so Wholdit reads again who it is right before it acts.
@@ -211,11 +250,12 @@ Every one of these rules is written down and tied to code and tests in [docs/SAF
 
 ## Permissions and privacy
 
-Wholdit works without any permission. One feature asks for one, and only when you use it.
+Wholdit needs nothing from you to start. macOS may ask before it looks at a drive or file you gave it, and one feature needs a permission, only when you use it.
 
 | Permission | Needed? | What for |
 |---|---|---|
 | Accessibility | Optional | Naming and stopping a single browser tab. Asked for when you open the card of a browser that is playing, never at launch |
+| Removable drives, Desktop, Documents, Downloads | macOS may ask once | Looking at the drive or file you gave it, and copying a drive when you ask for that |
 | Full Disk Access | No | Never asked for |
 | Microphone | No | It learns **who** used the speakers, never what was played |
 | Input Monitoring | No | It learns **when** you last pressed a key, never which one |
@@ -244,6 +284,7 @@ On its first start, Wholdit offers a practice file, so you can try it when nothi
 
 - Wholdit has to be running to notice an eject that you started in Finder. You can let it open when you log in, in its Settings.
 - Without admin access, macOS hides what other users and some system processes have open. Wholdit says so when that happens.
+- Changing where a drive works needs as much free space on your Mac as the files on the drive take. What lies in the drive's own Trash isn't copied.
 - Tabs are named in Brave, Chrome, Edge and Chromium. Safari and Firefox are named as apps.
 - A small floating panel can take your keyboard without macOS telling anyone. Wholdit can't see those.
 - It can't be on the Mac App Store, because the App Store's sandbox doesn't let apps look at or quit other apps.
@@ -261,7 +302,7 @@ flowchart TD
         Copy["<b>Copy</b><br>Every word people read"]
         Flow["<b>Flow</b><br>What the screen shows next"]
         Inspect["<b>Inspect</b><br>Turns facts into a reason"]
-        Act["<b>Act</b><br>Quit, unlock, eject"]
+        Act["<b>Act</b><br>Quit, unlock, eject, copy"]
         Scan["<b>Scan</b><br>Runs lsof, walks folders"]
         Process["<b>Process</b><br>Names a program and<br>guards protected ones"]
     end
@@ -289,6 +330,7 @@ flowchart TD
 | Command | What it does |
 |---|---|
 | `scripts/test.sh` | Runs all tests in a few seconds, also without full Xcode |
+| `WHOLDIT_DISK_TESTS=1 scripts/test.sh --filter FormatDiskTests` | Copies, erases and refills disk images that it makes itself |
 | `scripts/build-app.sh` | Builds the app and prints where it is |
 | `scripts/release.sh --check` | Builds for both chip types and runs every release check |
 | `<app>/Contents/MacOS/Wholdit --snapshots <folder>` | Draws every screen in light and dark, in a debug build |
