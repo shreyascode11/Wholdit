@@ -15,11 +15,22 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: website
+  group: website-${{ github.ref }}
 jobs:
+  # A release runs from its tag, but GitHub publishes websites only from main. So it starts this again, there.
+  hand-over:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run website.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
   publish:
     # Anyone can write a report. Only confirmed ones are on the website.
-    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'confirmed') || github.event.label.name == 'confirmed'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'confirmed') || github.event.label.name == 'confirmed')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
