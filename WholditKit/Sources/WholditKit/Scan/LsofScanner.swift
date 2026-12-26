@@ -1,0 +1,58 @@
+import Foundation
+
+public enum ScanStatus: Sendable, Hashable {
+    /// We saw all that macOS shows us. Processes of other users are left out without a warning.
+    case finished
+    case timedOut
+    case cancelled
+    case failed(String)
+}
+
+public struct ScanResult: Sendable {
+    public let processes: [OpenFileProcess]
+    public let status: ScanStatus
+}
+
+public protocol OpenFileScanning: Sendable {
+    func file(_ url: URL) async -> ScanResult
+    func folder(_ url: URL) async -> ScanResult
+    func volumes(_ mountPoints: [URL]) async -> ScanResult
+    func port(_ port: UInt16) async -> ScanResult
+    func workingFolder(of pid: pid_t) async -> String?
+}
+
+public struct LsofScanner: OpenFileScanning {
+    private let runner: any CommandRunning
+    public init(runner: any CommandRunning = CommandRunner()) { self.runner = runner }
+
+    public func file(_ url: URL) async -> ScanResult { await scan(["-F0pcLfan", "--", url.path], .seconds(5)) }
+    public func folder(_ url: URL) async -> ScanResult { await scan(["-F0pcLfan", "+D", url.path], .seconds(15)) }
+    public func volumes(_ mountPoints: [URL]) async -> ScanResult { await scan(["-F0pcLfan", "--"] + mountPoints.map(\.path), .seconds(15)) }
+    public func port(_ port: UInt16) async -> ScanResult { await scan(["-F0pcLfn", "-iTCP:\(port)", "-sTCP:LISTEN"], .seconds(5)) }
+
+    public func workingFolder(of pid: pid_t) async -> String? {
+        await scan(["-a", "-p", "\(pid)", "-d", "cwd", "-F0n"], .seconds(5)).processes.first { $0.pid == pid }?.files.first?.name
+    }
+
+    private func scan(_ arguments: [String], _ timeout: Duration) async -> ScanResult {
+        do {
+            return Self.interpret(try await runner.run(URL(fileURLWithPath: "/usr/sbin/lsof"), ["-n", "-P", "-w"] + arguments, timeout: timeout))
+        } catch is CancellationError {
+            return ScanResult(processes: [], status: .cancelled)
+        } catch {
+            return ScanResult(processes: [], status: .failed("\(error)"))
+        }
+    }
+
+    /// lsof exits with 1 for "nothing found", for errors, and sometimes with good results. So the output decides, not the code.
+    static func interpret(_ output: CommandOutput) -> ScanResult {
+        let parsed = LsofParser.parse(output.stdout)
+        let firstError = String(decoding: output.stderr, as: UTF8.self).split(separator: "\n").first.map(String.init)
+        let status: ScanStatus = switch output.outcome {
+        case .timedOut: .timedOut
+        case .signalled(let n): .failed("lsof was stopped by signal \(n)")
+        case .exited: firstError.map(ScanStatus.failed) ?? (parsed.isTruncated ? .failed("lsof output was cut off") : .finished)
+        }
+        return ScanResult(processes: parsed.processes, status: status)
+    }
+}

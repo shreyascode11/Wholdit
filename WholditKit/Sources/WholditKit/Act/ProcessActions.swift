@@ -1,0 +1,72 @@
+import Darwin
+import Foundation
+
+public enum ProcessActionError: Error, Hashable, Sendable {
+    case refused(Refusal)
+    /// The PID now belongs to something else. Scan again.
+    case changed
+    case alreadyGone
+    case notAskedFirst
+    case tooSoon
+    case notConfirmed
+    case requestNotSent
+}
+
+/// The only way Wholdit ends anything. Ask, wait, then force, and every step checks who it is talking to.
+public actor ProcessActions {
+    public static let waitBeforeForce: Duration = .seconds(10)
+
+    private let processes: any ProcessInspecting
+    private let apps: any AppControlling
+    private let safety: ProcessGuard
+    private let now: @Sendable () -> Duration
+    private var askedAt: [ProcessIdentity: Duration] = [:]
+
+    public init() {
+        let start = ContinuousClock.now
+        self.init(processes: SystemProcesses(), apps: RunningApps(), guard: ProcessGuard(), now: { ContinuousClock.now - start })
+    }
+    init(processes: any ProcessInspecting, apps: any AppControlling, guard safety: ProcessGuard, now: @escaping @Sendable () -> Duration) {
+        self.processes = processes; self.apps = apps; self.safety = safety; self.now = now
+    }
+
+    /// Returning means the request was sent, not that it worked. Use `waitForExit`.
+    public func askToQuit(_ id: ProcessIdentity) throws {
+        let isApp = try check(id)
+        guard isApp ? apps.terminate(id.pid) : apps.signal(id.pid, SIGTERM) else { throw ProcessActionError.requestNotSent }
+        if askedAt[id] == nil { askedAt[id] = now() }
+    }
+
+    public func forceQuit(_ id: ProcessIdentity, userConfirmed: Bool) throws {
+        let isApp = try check(id)
+        guard let asked = askedAt[id] else { throw ProcessActionError.notAskedFirst }
+        guard now() - asked >= Self.waitBeforeForce else { throw ProcessActionError.tooSoon }
+        guard userConfirmed else { throw ProcessActionError.notConfirmed }
+        guard isApp ? apps.forceTerminate(id.pid) : apps.signal(id.pid, SIGKILL) else { throw ProcessActionError.requestNotSent }
+    }
+
+    /// `true` only when that exact process is gone.
+    public func waitForExit(_ id: ProcessIdentity, timeout: Duration) async -> Bool {
+        let end = now() + timeout
+        while processes.snapshot(of: id.pid)?.identity == id {
+            guard now() < end, (try? await Task.sleep(for: .milliseconds(100))) != nil else { return false }
+        }
+        return true
+    }
+
+    /// Throws unless `id` may be signalled right now. Returns whether to talk to it as an app.
+    private func check(_ id: ProcessIdentity) throws -> Bool {
+        if let refusal = safety.refusal(for: id) { throw ProcessActionError.refused(refusal) }
+        if ProcessNames.isShell(id.executablePath) { throw ProcessActionError.refused(.shell) }
+        let bundle = AppPath.outermostApp(in: id.executablePath)
+        let app = apps.app(for: id.pid)
+        let isMainApp = app.map { !($0.bundlePath.map(AppPath.isNested) ?? false) } ?? false
+        if !isMainApp, let bundle, ProcessNames.devTool(id.executablePath) == nil {
+            throw ProcessActionError.refused(.partOfApp(AppPath.appName(bundle)))
+        }
+        // Last, so nothing comes between this and the signal.
+        guard let current = processes.snapshot(of: id.pid)?.identity else { throw ProcessActionError.alreadyGone }
+        guard current == id else { throw ProcessActionError.changed }
+        return isMainApp
+    }
+}

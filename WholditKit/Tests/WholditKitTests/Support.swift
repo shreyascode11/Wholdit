@@ -1,0 +1,43 @@
+import Foundation
+import os
+@testable import WholditKit
+
+func fixture(_ name: String) throws -> Data {
+    let url = Bundle.module.resourceURL!.appendingPathComponent("Fixtures/\(name)")
+    return try Data(contentsOf: url)
+}
+
+func identity(_ path: String, pid: pid_t = 4242, start: UInt64 = 1000, micro: UInt64 = 5, uid: uid_t = 501) -> ProcessIdentity {
+    ProcessIdentity(pid: pid, startSeconds: start, startMicroseconds: micro, executablePath: path, userID: uid)
+}
+
+final class FakeProcesses: ProcessInspecting {
+    private let table: OSAllocatedUnfairLock<[pid_t: ProcessSnapshot]>
+    init(_ snapshots: [ProcessSnapshot]) {
+        table = .init(initialState: Dictionary(uniqueKeysWithValues: snapshots.map { ($0.identity.pid, $0) }))
+    }
+    func snapshot(of pid: pid_t) -> ProcessSnapshot? { table.withLock { $0[pid] } }
+    func set(_ pid: pid_t, _ s: ProcessSnapshot?) { table.withLock { $0[pid] = s } }
+}
+
+func snap(_ path: String, pid: pid_t, parent: pid_t = 1, uid: uid_t = 501) -> ProcessSnapshot {
+    ProcessSnapshot(identity: identity(path, pid: pid, uid: uid), parentPID: parent)
+}
+
+/// Records what would have been sent. Never touches a real process.
+final class FakeApps: AppControlling {
+    enum Sent: Equatable { case terminate(pid_t), forceTerminate(pid_t), signal(pid_t, Int32) }
+    let apps: [pid_t: AppInfo]
+    private let log = OSAllocatedUnfairLock<[Sent]>(initialState: [])
+    init(_ apps: [pid_t: AppInfo] = [:]) { self.apps = apps }
+    var sent: [Sent] { log.withLock { $0 } }
+    func app(for pid: pid_t) -> AppInfo? { apps[pid] }
+    func terminate(_ pid: pid_t) -> Bool { log.withLock { $0.append(.terminate(pid)) }; return true }
+    func forceTerminate(_ pid: pid_t) -> Bool { log.withLock { $0.append(.forceTerminate(pid)) }; return true }
+    func signal(_ pid: pid_t, _ number: Int32) -> Bool { log.withLock { $0.append(.signal(pid, number)) }; return true }
+}
+
+struct FakeRunner: CommandRunning {
+    var reply: @Sendable (URL, [String]) -> CommandOutput
+    func run(_ executable: URL, _ arguments: [String], timeout: Duration) async throws -> CommandOutput { reply(executable, arguments) }
+}
