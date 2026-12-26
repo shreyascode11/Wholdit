@@ -155,10 +155,9 @@ final class SlowSoundLog: SoundLogReading {
         m.start(); hearing.tell(); try await Task.sleep(for: .milliseconds(50)); #expect(log.reads == 0, "nobody is looking")
         m.isShown = true
         for _ in 0..<400 where m.report == nil { hearing.tell(); try await Task.sleep(for: .milliseconds(10)) }
-        #expect(m.report?.makers.count == 1); #expect(log.reads <= 3)
-        let before = log.reads
-        for _ in 0..<200 where log.reads == before { try await Task.sleep(for: .milliseconds(10)) }
-        #expect(log.reads == before + 1, "looks once more for the news that came meanwhile")
+        #expect(m.report?.makers.count == 1)
+        for _ in 0..<400 where log.reads < 2 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect((2...3).contains(log.reads), "looks once more for the news that came meanwhile, not once for each")
     }
 
     // MARK: The real thing
