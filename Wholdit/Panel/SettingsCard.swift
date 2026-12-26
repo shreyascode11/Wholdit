@@ -3,23 +3,14 @@ import WholditKit
 
 extension PanelView {
     var settingsCard: CardInfo {
-        CardInfo(id: CardInfo.settingsID, scene: SceneSpec(), headline: Labels.settings, list: AnyView(SettingsList(preferences: preferences, onNormalSize: onNormalSize)), main: CardAction(Labels.done) { panel.showsSettings = false })
-    }
-    /// Shown once, the first time Wholdit opens.
-    var welcomeCard: CardInfo {
-        CardInfo(id: "welcome", scene: SceneSpec(), headline: Labels.welcome, line: panel.practiceFailed ? Labels.practiceFailed : Labels.welcomeText, list: AnyView(WelcomeList(preferences: preferences)),
-                 quiet: CardAction(Labels.skip, cancels: true) { preferences.hasSeenWelcome = true },
-                 main: CardAction(Labels.tryPractice, isEnabled: !panel.practiceFailed) {
-                     guard let file = Practice.make() else { panel.practiceFailed = true; return }
-                     preferences.hasSeenWelcome = true
-                     files.check([file])
-                 })
+        CardInfo(id: CardInfo.settingsID, scene: SceneSpec(), headline: Labels.settings, list: AnyView(SettingsList(preferences: preferences, onNormalSize: onNormalSize, onTour: onTour)), main: CardAction(Labels.done) { panel.showsSettings = false })
     }
 }
 
 private struct SettingsList: View {
     @Bindable var preferences: Preferences
     let onNormalSize: () -> Void
+    let onTour: () -> Void
 
     var body: some View {
         VStack(spacing: Theme.gap) {
@@ -34,7 +25,11 @@ private struct SettingsList: View {
                 VStack(alignment: .leading, spacing: Theme.tight) {
                     Text(Labels.version(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")).font(Theme.bodyStrong)
                     Text(Labels.about).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
-                    Link(Labels.sourceCode, destination: Labels.sourceURL).foregroundStyle(Theme.link).padding(.top, Theme.tight)
+                    HStack(spacing: Theme.padding) {
+                        Button(Labels.showTour, action: onTour).buttonStyle(LinkButtonStyle())
+                        Link(Labels.sourceCode, destination: Labels.sourceURL).font(Theme.bodyStrong).foregroundStyle(Theme.link)
+                    }
+                    .padding(.top, Theme.tight)
                 }
                 .padding(.vertical, Theme.gap)
             }
@@ -42,13 +37,8 @@ private struct SettingsList: View {
     }
 }
 
-private struct WelcomeList: View {
-    let preferences: Preferences
-    var body: some View { GroupSurface { LoginRows(preferences: preferences) } }
-}
-
 /// The switch for opening at login, and what macOS says about it.
-private struct LoginRows: View {
+struct LoginRows: View {
     let preferences: Preferences
 
     var body: some View {

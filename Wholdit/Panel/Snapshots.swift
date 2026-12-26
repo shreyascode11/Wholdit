@@ -36,11 +36,19 @@ import WholditKit
         hidden.hide()
         all.append(("idle-copying", AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, format: hidden))))
         func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: panel, preferences: p)) }
-        all.append(("welcome", plain(PanelState(), preferences(seen: false))))
+        func tour(_ name: String, _ state: TourState, _ p: Preferences? = nil) { all.append(("tour-\(name)", AnyView(TourView(tour: state, preferences: p ?? seen, panel: PanelState())))) }
+        for step in TourStep.allCases where step != .more { tour("\(step.rawValue + 1)-\(step)", TourState(step)) }
+        tour("2-pulling", TourState(.pull, pull: .pulling)); tour("2-free", TourState(.pull, pull: .free))
+        for topic in TourTopic.allCases { tour("4-\(topic)", TourState(.more, topic: topic)) }
         all.append(("settings", plain(inSettings, seen)))
         let asks = preferences(seen: false)
         asks.loginItem = .needsApproval
-        all.append(("welcome-approval", plain(PanelState(), asks)))
+        tour("5-approval", TourState(.ready), asks)
+        let failed = TourState(.ready)
+        failed.practiceFailed = true
+        tour("5-failed", failed)
+        let noIcon = TourState(.ready); noIcon.isIconHidden = true
+        tour("5-hidden", noIcon)
         let waiting = preferences(seen: true)
         waiting.loginItem = .needsApproval
         all.append(("settings-approval", plain(inSettings, waiting)))
@@ -88,7 +96,7 @@ import WholditKit
 
     static func write(to folder: URL) {
         Task {
-            let few = ["idle", "blocked", "ports", "settings", "force-question"] // with Increase Contrast
+            let few = ["idle", "tour-3-ways", "blocked", "ports", "settings", "force-question"] // with Increase Contrast
             let only = CommandLine.arguments.firstIndex(of: "--only").map { CommandLine.arguments[$0 + 1] }
             for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua), ("light-contrast", .aqua), ("dark-contrast", .darkAqua)] where only == nil || mode.hasPrefix(only!) {
                 for sample in screens() where !mode.hasSuffix("contrast") || few.contains(sample.name) {

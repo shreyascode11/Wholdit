@@ -13,8 +13,6 @@ import WholditKit
     var showsPorts = false
     /// Whether the numbers and paths are unfolded under the card.
     var showsDetails = false
-    /// The practice file could not be made.
-    var practiceFailed = false
     /// The blocker that the user is asked about before it is forced to quit.
     var forceQuestion: UUID?
     /// The button appears where "Force Quit…" was, so a double-click must not press it.

@@ -62,9 +62,10 @@ wholdit/
 │   ├── WholditApp.swift
 │   ├── StatusItem/                 NSStatusItem, drop target
 │   ├── Panel/                      Floating panel and SwiftUI cards
+│   ├── Tour/                       The first minute: its window, and the stack of cards
 │   ├── Scene/                      The picture on top of every card
 │   ├── Character/                  Plunk, its poses, and the drawing of the app icon
-│   ├── Preferences.swift           Open at login, sound, welcome seen
+│   ├── Preferences.swift           Open at login, sound, tour seen
 │   └── Resources/                  AppIcon.icns, made by scripts/make-icon.sh
 └── docs/
 ```

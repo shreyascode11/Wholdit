@@ -95,8 +95,6 @@ public enum Labels {
 
     // MARK: Welcome and settings
 
-    public static let welcome = "Hi, I'm Plunk"
-    public static let welcomeText = "Drop something stuck in here, and I'll tell you what's holding it."
     public static let tryPractice = "Try It with a Practice File"
     public static let skip = "Skip"
     public static let welcomeLogin = "So it can tell you who is holding a drive when Finder can't eject it."

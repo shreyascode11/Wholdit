@@ -137,6 +137,36 @@ import WholditKit
         }
     }
 
+    /// Walks through the tour in its real window.
+    static func tour(to folder: URL) {
+        Task {
+            let controller = TourController(preferences: Snapshots.preferences(seen: false)), corner = NSScreen.main?.visibleFrame.origin ?? .zero
+            controller.show()
+            guard let (window, tour) = controller.filmed else { return finish() }
+            let back = NSWindow(contentRect: NSRect(origin: NSPoint(x: corner.x + 20, y: corner.y + 20), size: TourView.size), styleMask: .borderless, backing: .buffered, defer: false)
+            back.contentView = NSHostingView(rootView: Backdrop(isDark: CommandLine.arguments.contains("dark")))
+            back.isReleasedWhenClosed = false
+            for w in [window, back] { w.level = .floating; w.ignoresMouseEvents = true }
+            window.setFrameOrigin(back.frame.origin)
+            back.orderFrontRegardless()
+            window.orderFrontRegardless()
+            let start = ProcessInfo.processInfo.systemUptime
+            var steps: [(Double, @MainActor () -> Void)] = [(4, { tour.letGo() }), (5, { tour.drag(200) }), (6.8, { tour.pullOff() }), (9.6, { tour.pullCard() }), (10.8, { tour.pullCard() }), (12, { tour.topic = .sound }), (13, { tour.pullCard() }), (14.4, { tour.go(to: .more) }), (15.6, { controller.home = { NSRect(x: back.frame.maxX - 120, y: back.frame.maxY - 26, width: 24, height: 22) }; window.performClose(nil) })]
+            var frames: [(Int, CGImage)] = []
+            while ProcessInfo.processInfo.systemUptime - start < 16.8 {
+                let now = ProcessInfo.processInfo.systemUptime - start
+                if (2.6..<3.8).contains(now) { tour.drag((now - 2.6) * 90) } // someone pulls, but lets go again
+                if let step = steps.first, now >= step.0 { step.1(); steps.removeFirst() }
+                if let image = photo(of: [controller.flying, controller.isShown ? window : nil, back].compactMap { $0 }) { frames.append((Int(now * 1000), image)) }
+                if frames.count >= 40 { let done = frames; frames = []; save(done, to: folder) }
+                try? await Task.sleep(for: .milliseconds(30))
+            }
+            save(frames, to: folder)
+            await writing?.value
+            finish()
+        }
+    }
+
     static func photograph(to folder: URL) {
         Task {
             SceneView.standsStill = true

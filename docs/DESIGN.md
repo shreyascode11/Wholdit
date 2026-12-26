@@ -119,6 +119,27 @@ When something is stuck, the whole picture is moved 6 pt to the left, and while 
 
 ## Screens
 
+### The tour
+
+New people see it once. Settings, **Show the Tour** opens it again.
+
+It is a stack of cards that are stuck to each other, and the plunger takes them off. That is the whole idea of Wholdit, felt before it is read. So there are no page dots: the cards that are still to come can be seen below the top one.
+
+| Card | Colour | What happens |
+|---|---|---|
+| Hi, I'm Plunk | Teal | Pull the handle, which sticks out of the card, and the card comes off |
+| Preview is holding your drive | Night | Pull Preview off the drive. Then it says that this was an example |
+| Three ways to ask me | Mint | Drop, right-click in Finder, or just eject |
+| I notice other things, too | Paper | Sleep, sounds, files, Windows, ports |
+| You'll find me up here | Teal | Open at login, and a practice file |
+
+- **A pull is never the only way.** Every card has a button, Return presses it, the left arrow goes back, and Escape leaves.
+- Plunk stretches as far as he is pulled, and snaps back when he is let go too early. A card comes off after 120 points.
+- A card stays solid while it flies off, or its words would mix with those of the next one.
+- At the end Plunk flies to his icon in the menu bar. When the icon can't be seen there, he doesn't, and the last card says how to open Wholdit instead.
+- With Reduce Motion on, the cards fade and nobody flies.
+- The colours are the same in light and in dark mode. They are in `Theme.swift`, like all others.
+
 ### Start screen
 
 ```text

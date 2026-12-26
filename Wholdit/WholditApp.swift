@@ -11,6 +11,7 @@ import WholditKit
     private let format = FormatModel()
     private let preferences = Preferences()
     private var panel: PanelController?
+    private lazy var tour = TourController(preferences: preferences)
     private var icon: StatusItemController?
     private var watcher: EjectWatcher?
 
@@ -26,6 +27,7 @@ import WholditKit
         #if DEBUG
         if let folder = Snapshots.folder { return Snapshots.write(to: folder) }
         if let folder = Snapshots.folder("--film") { return Film.record(to: folder, isDark: CommandLine.arguments.contains("dark")) }
+        if let folder = Snapshots.folder("--tour") { return Film.tour(to: folder) }
         if let folder = Snapshots.folder("--photos") { return Film.photograph(to: folder) }
         if let folder = Snapshots.folder("--icon") { AppIconView.write(to: folder); return NSApp.terminate(nil) }
         #endif
@@ -36,8 +38,15 @@ import WholditKit
             menu: iconMenu(),
             onClick: { [weak self] in panel.isInFront ? panel.close() : self?.openPanel() },
             // Opens on hover, so there is a big target when the icon is hard to hit.
-            onHover: { [weak self] isOver in if isOver, !panel.isInFront { self?.openPanel(); panel.closeUnlessSomethingIsDropped() } },
-            onDrop: { [weak self] urls in self?.openPanel(); panel.drop(urls) })
+            onHover: { [weak self] isOver in if isOver, !panel.isInFront { self?.openPanel(forDrop: true); panel.closeUnlessSomethingIsDropped() } },
+            onDrop: { [weak self] urls in self?.openPanel(forDrop: true); panel.drop(urls) })
+        tour.home = { [weak self] in self?.icon?.frameOnScreen }
+        tour.onHome = { [weak self] in
+            self?.icon?.highlight(true)
+            Task { try? await Task.sleep(for: .milliseconds(450)); if !panel.isInFront { self?.icon?.highlight(false) } }
+        }
+        panel.onTour = { [weak self] in self?.tour.show() }
+        tour.onPractice = { [weak self] file in self?.openPanel(forDrop: true); panel.drop([file]) }
         panel.onShown = { [weak self] in self?.icon?.highlight($0) }
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(drivesChanged), name: name, object: nil)
@@ -57,7 +66,7 @@ import WholditKit
     @objc func checkWithWholdit(_ pasteboard: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
         let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
         guard !urls.isEmpty else { return }
-        openPanel()
+        openPanel(forDrop: true)
         panel?.drop(urls, asksFirst: true)
     }
 
@@ -102,5 +111,10 @@ import WholditKit
     @objc private func openSettings() { panel?.openSettings(under: icon?.frameOnScreen) }
 
     @objc private func drivesChanged() { model.refresh(); format.disksChanged() }
-    private func openPanel() { panel?.open(under: icon?.frameOnScreen) }
+    /// New people get the tour first, unless they already have something for Wholdit.
+    private func openPanel(forDrop: Bool = false) {
+        if !forDrop, tour.isShown || !preferences.hasSeenWelcome { return tour.show() }
+        tour.close()
+        panel?.open(under: icon?.frameOnScreen)
+    }
 }

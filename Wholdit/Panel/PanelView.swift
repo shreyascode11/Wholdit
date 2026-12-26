@@ -14,6 +14,7 @@ struct PanelView: View {
     /// For things picked with the button instead of dropped.
     var onChoose: ([URL]) -> Void = { _ in }
     var onNormalSize: () -> Void = {}
+    var onTour: () -> Void = {}
     var onClose: () -> Void = {}
     /// In the real window the card scrolls when the window is too low for it. The scene stays in place.
     var scrolls = false
@@ -22,16 +23,14 @@ struct PanelView: View {
 
     private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle && !showsFormat }
     private var showsFormat: Bool { format.isOpen && !format.state.isIdle }
-    private var showsWelcome: Bool { !preferences.hasSeenWelcome && nothingIsOpen }
     /// It has a height of its own, and nobody misses it when a drag that opened it ends somewhere else.
-    var isStartScreen: Bool { !panel.showsSettings && !showsWelcome && nothingIsOpen && !panel.showsPorts }
+    var isStartScreen: Bool { !panel.showsSettings && nothingIsOpen && !panel.showsPorts }
 
     var isBrief: Bool { card.isBrief }
 
     /// What is on screen now. A drive wins, because it is what the user wants to unplug.
     private var card: CardInfo {
         if panel.showsSettings { return settingsCard }
-        if showsWelcome { return welcomeCard }
         if !model.state.isIdle { return driveCard }
         if showsFormat { return formatCard }
         if !files.state.isIdle { return fileCard }

@@ -56,6 +56,17 @@ enum Theme {
     static let mono = Font.system(size: 11, design: .monospaced)
     static let monoBody = Font.system(size: 13, design: .monospaced)
 
+    /// The cards of the tour look the same in light and in dark mode.
+    static let tourTeal = [fixed(0x0F766E), fixed(0x0A4A45)], tourTealGlow = fixed(0x23A699)
+    static let tourNight = [fixed(0x202A33), fixed(0x10161B)], tourNightGlow = fixed(0x3E5563)
+    static let tourMint = [fixed(0xA9EBDF), fixed(0x74D8C8)], tourMintGlow = fixed(0xE3FBF6)
+    static let tourPaper = [fixed(0xFAFBFC), fixed(0xE3EDEB)], tourPaperGlow = fixed(0xFFFFFF)
+    static let tourInk = fixed(0x06302C)
+    static let tourTitle = Font.system(size: 36, weight: .heavy, design: .rounded)
+    static let tourText = Font.system(size: 16)
+    static let tourStrong = Font.system(size: 15, weight: .semibold, design: .rounded)
+    static let tourCorner: CGFloat = 44
+
     /// The normal window. People can drag it to any width in the range.
     static let width: CGFloat = 340
     static let widths: ClosedRange<CGFloat> = 320...640
@@ -79,6 +90,7 @@ enum Theme {
     /// How long the window takes to change its height.
     static let resize = 0.32
 
+    private static func fixed(_ hex: Int) -> Color { dynamic(light: hex, dark: hex) }
     private static func dynamic(light: Int, dark: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
             let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light

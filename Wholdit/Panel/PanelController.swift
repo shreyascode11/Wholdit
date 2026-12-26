@@ -48,6 +48,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private var heightBeforeDrag: CGFloat = 0
     /// The window opened or closed.
     var onShown: (Bool) -> Void = { _ in }
+    var onTour: () -> Void = {}
 
     init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, format: FormatModel = FormatModel()) {
         self.format = format
@@ -90,6 +91,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         panel.backgroundColor = .clear // or its own corners would show behind ours
         host.rootView.onChoose = { [weak self] in self?.drop($0) }
         host.rootView.onClose = { [weak self] in self?.close() }
+        host.rootView.onTour = { [weak self] in self?.close(); self?.state.showsSettings = false; self?.onTour() }
         host.rootView.onNormalSize = { [weak self] in self?.useNormalSize() }
         for view in [material, host] {
             view.translatesAutoresizingMaskIntoConstraints = false

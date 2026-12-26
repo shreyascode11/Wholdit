@@ -8,6 +8,8 @@ struct SceneView: View {
     let mood: Mood
     var panel: PanelState?
     var scale: CGFloat = 1
+    /// How far someone pulls on Plunk with the mouse, from 0 to 1. `nil` while nobody does. Only in the tour.
+    var hand: Double?
 
     /// Where Plunk stands: the middle of its foot, and how it's turned around that point.
     struct Place: Equatable {
@@ -44,8 +46,8 @@ struct SceneView: View {
     static var standsStill = false
     static let move = Animation.spring(response: 0.45, dampingFraction: 0.72)
 
-    init(spec: SceneSpec, mood: Mood, panel: PanelState? = nil, scale: CGFloat = 1) {
-        self.spec = spec; self.mood = mood; self.panel = panel; self.scale = scale
+    init(spec: SceneSpec, mood: Mood, panel: PanelState? = nil, scale: CGFloat = 1, hand: Double? = nil) {
+        self.spec = spec; self.mood = mood; self.panel = panel; self.scale = scale; self.hand = hand
         _pose = ViewState(initialValue: .rest(mood))
         _place = ViewState(initialValue: Place(spec, mood))
         _held = ViewState(initialValue: spec)
@@ -59,7 +61,8 @@ struct SceneView: View {
                 stage(pose: .rest(mood), place: Place(spec, mood), held: spec, flight: 0, pull: 0, isTicked: mood == .popped).id(Act(spec: spec, mood: mood)).transition(.opacity)
             } else {
                 stage(pose: pose, place: place, held: held, flight: flight, pull: pull, isTicked: isTicked)
-                    .task(id: Act(spec: spec, mood: mood, opened: panel?.opened ?? 0, isShown: panel?.isShown ?? true)) { await act() }
+                    .task(id: Act(spec: spec, mood: mood, opened: panel?.opened ?? 0, isShown: panel?.isShown ?? true, isHeld: hand != nil)) { await act() }
+                    .onChange(of: hand) { _, new in if let new { stretch(new) } }
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : nil, value: Act(spec: spec, mood: mood))
@@ -95,7 +98,7 @@ struct SceneView: View {
     private var size: CGFloat { Theme.plunk / PlunkGrid.size.height }
 
     /// What starts a new act. So does opening the window again. Nothing moves while it is closed.
-    private struct Act: Hashable { let spec: SceneSpec, mood: Mood; var opened = 0, isShown = true }
+    private struct Act: Hashable { let spec: SceneSpec, mood: Mood; var opened = 0, isShown = true, isHeld = false }
 
     private func act() async {
         let rest = PlunkPose.rest(mood), there = Place(spec, mood)
@@ -104,6 +107,7 @@ struct SceneView: View {
             (held, flight, pull, isTicked) = (spec, 0, 0, false)
             place = there
         }
+        if hand != nil { return withAnimation(Self.move) { pose = rest } }
         switch mood {
         case .looking:
             // Goes on for as long as the check does, and ends with it.
@@ -134,6 +138,14 @@ struct SceneView: View {
             _ = await move(.easeOut(duration: 0.1), 0, { $0.lids = 1 })
         case .eager, .found, .sorry, .popped:
             _ = await move(Self.move, 0, { $0 = rest })
+        }
+    }
+
+    /// Rubber gets longer and thinner the harder it is pulled.
+    private func stretch(_ hand: Double) {
+        withAnimation(.interactiveSpring(response: 0.18, dampingFraction: 0.7)) {
+            pose.squash = -hand * 0.7
+            if mood == .working { pull = hand * 2.2 } else { (pose.eyes, pose.brows, pose.laugh, pose.lift) = (1 + hand * 0.25, hand, hand, hand * 5) }
         }
     }
 
@@ -177,6 +189,6 @@ private extension SceneSpec.Stuck {
 private struct Tick: View {
     var body: some View {
         Circle().fill(Theme.accent).gloss(.circle, shine: 0.8, shadow: 0.2).overlay { Image(systemName: "checkmark").font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.onAccent) }
-            .frame(width: 34, height: 34)
+            .frame(width: 34, height: 34).accessibilityHidden(true)
     }
 }
