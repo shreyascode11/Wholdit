@@ -13,9 +13,11 @@ private final class FloatingPanel: NSPanel {
     private let panel: FloatingPanel
     private let hover = HoverState()
     private let model: DriveModel
+    private let ports: PortModel
 
-    init(model: DriveModel) {
+    init(model: DriveModel, ports: PortModel) {
         self.model = model
+        self.ports = ports
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: Theme.width, height: 200),
                               styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
         panel.title = "Wholdit"
@@ -30,11 +32,11 @@ private final class FloatingPanel: NSPanel {
 
         let drop = DropView(frame: .zero)
         drop.onHover = { [hover] in hover.isOver = $0 }
-        drop.onDrop = { [model] in model.drop($0) }
+        drop.onDrop = { [weak self] in self?.drop($0) }
         let material = NSVisualEffectView()
         material.material = .popover
         material.state = .active
-        let host = NSHostingView(rootView: PanelView(model: model, hover: hover))
+        let host = NSHostingView(rootView: PanelView(model: model, ports: ports, hover: hover))
         for view in [material, host] {
             view.translatesAutoresizingMaskIntoConstraints = false
             drop.addSubview(view)
@@ -51,17 +53,21 @@ private final class FloatingPanel: NSPanel {
 
     var isOpen: Bool { panel.isVisible }
     func close() { panel.close() }
+    /// A drop always wins over a port that was being looked at.
+    func drop(_ urls: [URL]) { if !ports.state.isIdle { ports.reset() }; model.drop(urls) }
 
     /// Under the menu bar icon, or near the top right when the icon is hidden.
     func open(under icon: NSRect?) {
         guard !panel.isVisible else { return panel.makeKeyAndOrderFront(nil) }
         model.refresh()
+        ports.refresh()
         panel.layoutIfNeeded()
         let size = panel.frame.size
         let screen = (icon.flatMap { i in NSScreen.screens.first { $0.frame.intersects(i) } } ?? NSScreen.main)?.visibleFrame ?? .zero
         let x = icon.map { $0.midX - size.width / 2 } ?? screen.maxX - size.width - Theme.padding
         panel.setFrameTopLeftPoint(NSPoint(x: min(max(x, screen.minX + 8), screen.maxX - size.width - 8), y: (icon?.minY ?? screen.maxY) - 8))
         panel.makeKeyAndOrderFront(nil)
+        panel.makeFirstResponder(nil) // or the port field would take whatever is being typed
     }
 }
 

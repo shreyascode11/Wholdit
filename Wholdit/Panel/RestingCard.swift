@@ -3,6 +3,7 @@ import WholditKit
 
 struct RestingCard: View {
     let model: DriveModel
+    let ports: PortModel
     let isOver: Bool
 
     var body: some View {
@@ -14,15 +15,16 @@ struct RestingCard: View {
             Text(Labels.drives).font(Theme.detail.weight(.semibold)).foregroundStyle(Theme.quiet).accessibilityAddTraits(.isHeader)
             if model.drives.isEmpty {
                 Text(Labels.noDrives).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.vertical, Theme.tight)
-            } else if model.drives.count > 6 {
-                ScrollView { rows }.frame(height: 264)
+            } else if model.drives.count > 5 {
+                ScrollView { rows }.frame(height: Theme.row * 5.5)
             } else {
                 rows
             }
         }
+        PortsSection(ports: ports)
         HStack {
             Spacer()
-            Button(Labels.quitWholdit) { NSApp.terminate(nil) }.buttonStyle(.plain).font(Theme.detail).foregroundStyle(Theme.quiet).keyboardShortcut("q")
+            Button(Labels.quitWholdit) { NSApp.terminate(nil) }.buttonStyle(QuietButtonStyle()).keyboardShortcut("q")
         }
     }
 
@@ -40,7 +42,7 @@ struct RestingCard: View {
                     Spacer(minLength: Theme.gap)
                     Button(Labels.eject) { model.eject(drive) }.buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.ejectName(drive.name))
                 }
-                .frame(minHeight: 40)
+                .frame(minHeight: Theme.row)
             }
         }
     }

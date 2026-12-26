@@ -121,9 +121,9 @@ Special holders:
 
 | Holder | Behaviour |
 |---|---|
-| Docker (`com.docker.backend`, OrbStack, Colima) | "A container is using this port. Stop it in Docker." No kill button |
+| Docker (`com.docker.backend`, OrbStack, or Colima's `ssh` tunnel) | "A container is using this port. Stop it in Docker." No kill button |
 | `ControlCenter` on 5000 or 7000 | "AirPlay Receiver uses this port." Offer to open System Settings |
-| Database run by Homebrew services | It restarts if killed. Suggest `brew services stop <name>` and offer to copy the command |
+| Anything run by Homebrew services (`homebrew.mxcl.<name>.plist` or `sh.brew.<name>.plist` in a LaunchAgents folder) | It restarts if killed. Suggest `brew services stop <name>` and offer to copy the command |
 | Another user or root | Explain; no button |
 
 After freeing a port, check at 0.5 seconds and again at 2 seconds. If it is taken by a new PID, say "Something restarted it" and name the parent process if known.

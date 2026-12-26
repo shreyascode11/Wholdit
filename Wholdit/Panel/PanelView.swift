@@ -3,6 +3,7 @@ import WholditKit
 
 struct PanelView: View {
     let model: DriveModel
+    let ports: PortModel
     let hover: HoverState
 
     var body: some View {
@@ -20,11 +21,15 @@ struct PanelView: View {
             .onChange(of: Labels.announcement(model.state)) { _, text in
                 if let text { AccessibilityNotification.Announcement(text).post() }
             }
+            .onChange(of: Labels.announcement(ports.state) ?? ports.typedError) { _, text in
+                if let text { AccessibilityNotification.Announcement(text).post() }
+            }
     }
 
     @ViewBuilder private var card: some View {
         switch model.state {
-        case .idle: RestingCard(model: model, isOver: hover.isOver)
+        case .idle:
+            if ports.state.isIdle { RestingCard(model: model, ports: ports, isOver: hover.isOver) } else { PortCard(ports: ports) }
         case .confirming(let volume, let others):
             Message(symbol: "externaldrive.fill", title: "\(Labels.ejectName(volume.name))?", text: Labels.confirm(volume, others))
             Actions { Button(Labels.cancel) { model.reset() }.keyboardShortcut(.cancelAction) } main: { Button(Labels.ejectAll) { model.eject(volume) } }
@@ -37,7 +42,9 @@ struct PanelView: View {
                 }
             }
         case .blocked(let problem): BlockedCard(model: model, problem: problem)
-        case .waiting(_, let blocker, let stage): WaitingCard(model: model, blocker: blocker, stage: stage).id(blocker.id)
+        case .waiting(_, let blocker, let stage):
+            WaitingCard(blocker: blocker, stage: stage, text: Labels.waiting(blocker, stage),
+                        onShow: { model.show($0) }, onStop: { model.stopWaiting() }, onForce: { model.forceQuit(blocker, userConfirmed: true) }).id(blocker.id)
         case .done(let names):
             Message(symbol: "checkmark.circle.fill", tint: Theme.accent, title: Labels.safe, text: Labels.out(names))
             Actions { EmptyView() } main: { Button(Labels.done) { model.reset() } }
@@ -48,19 +55,19 @@ struct PanelView: View {
     }
 }
 
-/// A headline with one sentence under it.
+/// A headline, usually with one sentence under it.
 struct Message: View {
     let symbol: String
     var tint: Color = .secondary
     let title: String
-    let text: String
+    var text: String?
 
     var body: some View {
-        HStack(alignment: .top, spacing: Theme.gap) {
+        HStack(alignment: text == nil ? .center : .top, spacing: Theme.gap) {
             Image(systemName: symbol).font(.system(size: 24)).foregroundStyle(tint).frame(width: Theme.icon).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Theme.tight) {
                 Text(title).font(Theme.headline).accessibilityAddTraits(.isHeader)
-                Text(text).foregroundStyle(Theme.quiet)
+                if let text { Text(text).foregroundStyle(Theme.quiet) }
             }
             .fixedSize(horizontal: false, vertical: true)
         }

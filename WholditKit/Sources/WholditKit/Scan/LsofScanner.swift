@@ -18,7 +18,9 @@ public protocol OpenFileScanning: Sendable {
     func folder(_ url: URL) async -> ScanResult
     func volumes(_ mountPoints: [URL]) async -> ScanResult
     func port(_ port: UInt16) async -> ScanResult
-    func workingFolder(of pid: pid_t) async -> String?
+    /// Every listening port we are allowed to see.
+    func listeners() async -> ScanResult
+    func workingFolders(of pids: [pid_t]) async -> [pid_t: String]
 }
 
 public struct LsofScanner: OpenFileScanning {
@@ -30,8 +32,13 @@ public struct LsofScanner: OpenFileScanning {
     public func volumes(_ mountPoints: [URL]) async -> ScanResult { await scan(["-F0pcLfan", "--"] + mountPoints.map(\.path), .seconds(15)) }
     public func port(_ port: UInt16) async -> ScanResult { await scan(["-F0pcLfn", "-iTCP:\(port)", "-sTCP:LISTEN"], .seconds(5)) }
 
-    public func workingFolder(of pid: pid_t) async -> String? {
-        await scan(["-a", "-p", "\(pid)", "-d", "cwd", "-F0n"], .seconds(5)).processes.first { $0.pid == pid }?.files.first?.name
+    public func listeners() async -> ScanResult { await scan(["-F0pcLfn", "-iTCP", "-sTCP:LISTEN"], .seconds(5)) }
+
+    public func workingFolders(of pids: [pid_t]) async -> [pid_t: String] {
+        guard !pids.isEmpty else { return [:] } // without -p, lsof would list everyone
+        let list = pids.map(String.init).joined(separator: ",")
+        let found = await scan(["-a", "-p", list, "-d", "cwd", "-F0n"], .seconds(5)).processes
+        return Dictionary(found.compactMap { p in p.files.first.map { (p.pid, $0.name) } }, uniquingKeysWith: { first, _ in first })
     }
 
     private func scan(_ arguments: [String], _ timeout: Duration) async -> ScanResult {

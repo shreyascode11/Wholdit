@@ -53,14 +53,12 @@ import Observation
             do { try await model.quitter.askToQuit(target) } catch ProcessActionError.alreadyGone {} catch {
                 return await model.explain(error, problem, turn)
             }
-            // Together these are the ten seconds that `ProcessActions` wants before a force quit.
-            var exited = await model.quitter.waitForExit(target, timeout: .seconds(3))
-            for (stage, wait) in [(DriveState.WaitStage.mayBeSaving, Duration.seconds(8)), (.canForce, .seconds(5))] where !exited {
-                guard model.isCurrent(turn) else { return }
-                model.state = .waiting(problem, for: blocker, stage: stage)
-                exited = await model.quitter.waitForExit(target, timeout: wait)
+            let exited = await model.quitter.waitThroughStages(target) { stage in
+                guard model.isCurrent(turn) else { return false }
+                if model.state.waitStage != stage { model.state = .waiting(problem, for: blocker, stage: stage) }
+                return true
             }
-            while !exited, model.isCurrent(turn) { exited = await model.quitter.waitForExit(target, timeout: .seconds(5)) }
+            guard exited else { return }
             await model.tryEject(problem.volume, attempts: 6, turn)
         }
     }

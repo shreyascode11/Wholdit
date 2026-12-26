@@ -30,4 +30,40 @@ extension DriveModel {
         }
     }
 }
+
+extension PortModel {
+    public static func samples() -> [(name: String, model: PortModel)] {
+        func holder(_ name: String, _ kind: Blocker.Kind, _ path: String, _ advice: PortAdvice, project: String? = nil, age: TimeInterval = 7300, bundle: String? = nil) -> PortHolder {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path, userID: 501)
+            var b = Blocker(id: UUID(), displayName: name, kind: kind, processes: [i], evidence: [], quitTarget: advice == .quit ? i : nil, host: nil, bundlePath: bundle)
+            b.project = project
+            return PortHolder(blocker: b, advice: advice, startedAt: nil, age: age)
+        }
+        func report(_ port: UInt16, _ h: [PortHolder], note: String? = nil) -> PortReport { PortReport(port: port, holders: h, availability: .taken, note: note, pids: [4242]) }
+        let node = holder("Node", .devTool, "/opt/homebrew/bin/node", .quit, project: "jewellery-app")
+        let python = holder("Python", .devTool, "/opt/homebrew/bin/python3", .quit, project: "a-project-with-a-really-long-folder-name")
+        let app = holder("Music", .app, "/System/Applications/Music.app/Contents/MacOS/Music", .quit, bundle: "/System/Applications/Music.app")
+        let mysql = holder("mysqld", .unknown, "/opt/homebrew/Cellar/mysql/9/bin/mysqld", .brewService("mysql"), age: 950_000)
+        let docker = holder("Docker", .app, "/Applications/Docker.app/Contents/MacOS/com.docker.backend", .container, bundle: "/Applications/Docker.app")
+        let airPlay = holder("Control Center", .system, "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter", .airPlay)
+        let mine = [report(3000, [node]), report(8000, [python]), report(3306, [mysql]), report(8080, [docker])]
+        let short = PortList(mine: mine, system: [report(5000, [airPlay]), report(7000, [airPlay])], isReliable: true)
+        let long = PortList(mine: mine + (49152..<49160).map { report($0, [app]) }, system: short.system, isReliable: true)
+        let states: [(String, PortState, PortList?)] = [
+            ("ports", .idle, short), ("ports-long", .idle, long), ("ports-loading", .idle, nil), ("ports-empty", .idle, PortList(mine: [], system: short.system, isReliable: true)),
+            ("ports-failed", .idle, PortList(mine: [], system: [], isReliable: false)), ("ports-typo", .idle, short),
+            ("port-checking", .checking(3000), nil), ("port-held", .held(report(3000, [node])), nil), ("port-app", .held(report(49152, [app])), nil),
+            ("port-brew", .held(report(3306, [mysql])), nil), ("port-docker", .held(report(8080, [docker])), nil), ("port-airplay", .held(report(5000, [airPlay])), nil),
+            ("port-unknown", .held(report(5432, [])), nil), ("port-two", .held(report(8000, [node, python])), nil),
+            ("port-restarted", .held(report(3000, [node], note: Sentences.restarted(3000, by: "nodemon"))), nil),
+            ("port-waiting", .waiting(report(3000, [node]), for: node, stage: .asked), nil), ("port-waiting-force", .waiting(report(3000, [node]), for: node, stage: .canForce), nil),
+            ("port-free", .free(3000), nil), ("port-clearing", .clearing(3000), nil),
+        ]
+        return states.map { name, state, list in
+            let m = PortModel(); m.state = state; m.list = list
+            if name == "ports-typo" { m.typedError = Sentences.notAPort }
+            return (name, m)
+        }
+    }
+}
 #endif

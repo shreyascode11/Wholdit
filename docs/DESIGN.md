@@ -59,10 +59,12 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 │  Drives                          │
 │   SANDISK 64            [Eject]  │
 │  Ports                           │
-│   3000  jewellery-app    [Free]  │
+│   3000  jewellery-app   [Free…]  │
 │   Check another port…            │
 └──────────────────────────────────┘
 ```
+
+**Free…** opens a card and closes nothing. Ports that Wholdit can't free say **Details** instead.
 
 ### Blocked
 

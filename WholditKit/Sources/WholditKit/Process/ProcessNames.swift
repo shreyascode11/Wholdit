@@ -15,6 +15,13 @@ enum AppPath {
     static func baseName(_ path: String) -> String { path.split(separator: "/").last.map(String.init) ?? "" }
 }
 
+/// Colima forwards container ports with a plain `ssh`. Ending it would cut off every container.
+enum ContainerTunnel {
+    static func matches(_ id: ProcessIdentity, _ processes: any ProcessInspecting) -> Bool {
+        AppPath.baseName(id.executablePath) == "ssh" && processes.arguments(of: id.pid).contains { $0.contains("/.colima/") || $0.contains("/.lima/") }
+    }
+}
+
 enum ProcessNames {
     static let shells: Set<String> = ["zsh", "bash", "sh", "dash", "fish", "tcsh", "csh", "ksh", "nu", "pwsh"]
 

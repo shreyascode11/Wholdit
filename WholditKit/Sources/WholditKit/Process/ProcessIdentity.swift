@@ -19,6 +19,8 @@ public struct ProcessSnapshot: Sendable, Hashable {
 public protocol ProcessInspecting: Sendable {
     /// `nil` means the process is gone.
     func snapshot(of pid: pid_t) -> ProcessSnapshot?
+    /// How it was started. Can contain passwords, so never show or log it.
+    func arguments(of pid: pid_t) -> [String]
 }
 
 /// Uses `sysctl`, because `proc_pidinfo` fails for other users' processes (see FINDINGS.md).
@@ -44,5 +46,17 @@ public struct SystemProcesses: ProcessInspecting {
                 executablePath: length > 0 ? String(decoding: buffer.prefix(Int(length)), as: UTF8.self) : "",
                 userID: info.kp_eproc.e_ucred.cr_uid),
             parentPID: info.kp_eproc.e_ppid)
+    }
+
+    public func arguments(of pid: pid_t) -> [String] {
+        var mib: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+        var size = 0
+        guard sysctl(&mib, 3, nil, &size, nil, 0) == 0, size > 4 else { return [] }
+        var bytes = [UInt8](repeating: 0, count: size)
+        guard sysctl(&mib, 3, &bytes, &size, nil, 0) == 0, size > 4 else { return [] }
+        // Layout: count, program path, padding zeros, then the arguments, then the environment.
+        let count = Int(bytes.withUnsafeBytes { $0.loadUnaligned(as: Int32.self) })
+        let rest = bytes[4..<size].drop { $0 != 0 }.drop { $0 == 0 }
+        return rest.split(separator: 0, omittingEmptySubsequences: false).prefix(max(0, count)).map { String(decoding: $0, as: UTF8.self) }
     }
 }

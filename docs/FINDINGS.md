@@ -117,7 +117,18 @@ What the code does now:
 - In the macOS 27 SDK, `@State` is a macro that only full Xcode can expand. The app uses an alias, `ViewState`, so it also builds with the Command Line Tools.
 - `Process.waitUntilExit()` hung for minutes when called from an async test. Don't use it in async code.
 - While the screen is locked, macOS reports windows at about 90% of their size. Don't measure layout then.
-- Not tested: a real pendrive, network drives, SD card slots, and the build made by Xcode.
+- The app also builds with Xcode 27.3, with no warnings.
+- Not tested: a real pendrive, network drives and SD card slots.
+
+## Milestone 3 (26 December 2026)
+
+- **Homebrew has two names for its service files**: `homebrew.mxcl.<name>.plist` and the newer `sh.brew.<name>.plist`. Both were in `~/Library/LaunchAgents` on this Mac. Checking only the first would miss MySQL, and then Wholdit would close it and Homebrew would start it again.
+- `ControlCenter` holds ports 5000 and 7000 while AirPlay Receiver is on. The settings page exists, but the button that opens it waits for the hand test.
+- Listing all ports with their project folders took 0.46 s, with 24 ports in use.
+- An app can have a second, invisible copy. A headless Chrome held port 9483 beside the normal Chrome. macOS doesn't treat it as a normal app, so Wholdit doesn't offer to quit it.
+- Colima's ports are held by a plain `ssh`. It is recognised by its arguments, and never closed.
+- Not tested with the real thing: Docker, OrbStack and Colima. No container was running, so those tests use made-up processes.
+- Debug builds have no Hardened Runtime flag, because they are ad hoc signed. Check the flag on the release build in Milestone 6.
 
 ## Hand tests still open
 

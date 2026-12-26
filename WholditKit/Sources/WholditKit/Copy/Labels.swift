@@ -1,6 +1,6 @@
 import Foundation
 
-/// Headlines, buttons and hints for the drive screen.
+/// Headlines, buttons and hints.
 public enum Labels {
     public static let whatsStuck = "What's stuck?"
     public static let dropHint = "Drop a drive here, or pick one below."
@@ -51,7 +51,7 @@ public enum Labels {
     public static func show(_ name: String) -> String { "Show \(Sentences.clean(name))" }
 
     public static func waitingHeadline(_ b: Blocker) -> String { "Asked \(Sentences.clean(b.displayName)) to quit…" }
-    public static func waiting(_ b: Blocker, _ stage: DriveState.WaitStage) -> String {
+    public static func waiting(_ b: Blocker, _ stage: WaitStage) -> String {
         stage == .asked ? "I'll eject the drive as soon as it closes." : "\(Sentences.clean(b.displayName)) may be asking you to save. Check its window."
     }
     public static func forceQuestion(_ b: Blocker) -> String { "Force quit \(Sentences.clean(b.displayName))? Unsaved changes will be lost." }
@@ -60,6 +60,82 @@ public enum Labels {
     public static let safe = "Safe to unplug"
     public static func out(_ names: [String]) -> String { "\(list(names)) \(names.count == 1 ? "is" : "are") out." }
     public static let couldNot = "That didn't work"
+
+    // MARK: Ports
+
+    public static let ports = "Ports"
+    public static let refresh = "Look again"
+    public static let checkAnother = "Check another port"
+    public static let portExample = "3000"
+    public static let check = "Check"
+    public static let lookingForPorts = "Looking for ports in use…"
+    public static let noPorts = "None of your apps are using a port."
+    public static let portsFailed = "I couldn't get the list of ports."
+    public static let hiddenPorts = "macOS hides ports that belong to other users. Type a number to check one."
+    public static let copyCommand = "Copy command"
+    public static let copied = "Copied"
+    public static let openSettings = "Open System Settings"
+    public static let checkAgain = "Check again"
+    public static let notSureYet = "Not sure yet"
+    public static let edit = "Edit", cut = "Cut", copy = "Copy", paste = "Paste", selectAll = "Select All"
+
+    public static func systemPorts(_ count: Int, isShown: Bool) -> String { isShown ? "Hide system ports" : "Show system ports (\(count))" }
+    public static func checking(_ port: UInt16) -> String { "Checking port \(port)…" }
+    public static func portRow(_ r: PortReport) -> String {
+        guard let h = r.holders.first else { return "" }
+        let more = r.holders.count > 1 ? " and \(r.holders.count - 1) more" : ""
+        return Sentences.clean(h.blocker.project ?? h.blocker.displayName) + more
+    }
+    /// The tool, when the row already shows the project.
+    public static func portRowDetail(_ r: PortReport) -> String? {
+        r.holders.first.flatMap { $0.blocker.project == nil ? nil : Sentences.clean($0.blocker.displayName) }
+    }
+    /// Only offers to free what can be freed.
+    public static func portRowButton(_ r: PortReport) -> String { r.holders.allSatisfy { $0.advice == .quit } ? "Free…" : details }
+    public static func portRowSpoken(_ r: PortReport) -> String { "Port \(r.port), \(portRow(r)). \(portRowButton(r))" }
+    public static func portHeadline(_ r: PortReport) -> String {
+        r.holders.count > 1 ? "\(r.holders.count) things hold port \(r.port)" : "Port \(r.port) is in use"
+    }
+    /// "Free port 3000" is only promised when nothing else holds it, and never for an app, because the whole app closes.
+    public static func free(_ h: PortHolder, port: UInt16, isOnlyOne: Bool) -> String {
+        h.blocker.kind == .app || !isOnlyOne ? "Quit \(Sentences.clean(h.blocker.displayName))" : "Free port \(port)"
+    }
+    public static func explain(_ h: PortHolder) -> String? {
+        switch h.advice {
+        case .quit: h.blocker.kind == .app ? "To free the port, the whole app has to quit." : nil
+        case .container: nil
+        case .airPlay: "This is AirPlay Receiver. You can turn it off in System Settings, under AirDrop & Handoff."
+        case .brewService: "Homebrew keeps this running and starts it again if it's closed. To stop it, run this in Terminal:"
+        case .otherUser: "It belongs to another user, so I can't close it."
+        case .system: "It's part of macOS, so I can't close it."
+        case .closeYourself: "It runs in the background, so I can't quit it safely. Close whatever started it, then check again."
+        }
+    }
+    public static func command(_ advice: PortAdvice) -> String? {
+        if case .brewService(let name) = advice { "brew services stop \(name)" } else { nil }
+    }
+    static func containerApp(_ h: PortHolder) -> String {
+        h.blocker.bundlePath.map { AppPath.appName($0) } ?? "Colima"
+    }
+    public static func waiting(_ h: PortHolder, _ stage: WaitStage) -> String {
+        if stage == .asked { return "I'll check the port as soon as it closes." }
+        let name = Sentences.clean(h.blocker.displayName)
+        return h.blocker.kind == .app ? "\(name) may be asking you to save. Check its window." : "\(name) hasn't closed yet."
+    }
+
+    public static func announcement(_ s: PortState) -> String? {
+        switch s {
+        case .idle: nil
+        case .checking(let port): checking(port)
+        case .held(let r): r.note ?? r.holders.first.map { Sentences.describe($0, port: r.port) } ?? Sentences.completeness(r)
+        case .waiting(_, let h, let stage): stage == .asked ? waitingHeadline(h.blocker) : waiting(h, stage)
+        case .free(let port): Sentences.free(port)
+        case .clearing(let port): Sentences.clearing(port)
+        }
+    }
+
+    /// For AirPlay Receiver.
+    public static let airPlaySettings = URL(string: "x-apple.systempreferences:com.apple.AirDrop-Handoff-Settings.extension")!
 
     static func list(_ names: [String]) -> String { names.map(Sentences.clean).formatted(.list(type: .and).locale(Locale(identifier: "en_US"))) }
 

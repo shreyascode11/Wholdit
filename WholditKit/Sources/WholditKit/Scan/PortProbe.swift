@@ -1,15 +1,15 @@
 import Darwin
 
-public enum PortState: Sendable, Hashable { case free, taken, unsure }
+public enum PortAvailability: Sendable, Hashable { case free, taken, unsure }
 
-public protocol PortProbing: Sendable { func state(of port: UInt16) -> PortState }
+public protocol PortProbing: Sendable { func state(of port: UInt16) -> PortAvailability }
 
 /// Tries to reserve the port for a moment, and lets go. Nothing is sent and nothing listens.
 /// This is the only proof that a port is free: lsof and netstat can both come back empty for a busy one.
 public struct PortProbe: PortProbing {
     public init() {}
 
-    public func state(of port: UInt16) -> PortState {
+    public func state(of port: UInt16) -> PortAvailability {
         // A strict attempt on every address clashes with any holder, even one on a single address.
         let strict = [bindError(port, v6: false, anyAddress: true, reuse: false), bindError(port, v6: true, anyAddress: true, reuse: false)]
         if !strict.contains(EADDRINUSE) { return strict[0] == 0 ? .free : .unsure }

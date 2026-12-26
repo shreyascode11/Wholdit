@@ -4,7 +4,6 @@ import WholditKit
 struct BlockedCard: View {
     let model: DriveModel
     let problem: DriveProblem
-    @ViewState private var showsDetails = false
 
     /// With a single quittable blocker its button is the main one. Otherwise "Try again" is.
     private var onlyOne: Blocker? { problem.blockers.count == 1 && problem.blockers[0].quitTarget != nil ? problem.blockers[0] : nil }
@@ -22,7 +21,7 @@ struct BlockedCard: View {
         } main: {
             if let onlyOne { Button(Labels.quit(onlyOne, isOnlyOne: true)) { model.quit(onlyOne) } } else { Button(Labels.tryAgain) { model.retry() } }
         }
-        if !problem.blockers.isEmpty { details }
+        if !problem.blockers.isEmpty { ProcessDetails(processes: problem.blockers.flatMap(\.processes)) }
     }
 
     private var list: some View {
@@ -44,11 +43,17 @@ struct BlockedCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
 
-    private var details: some View {
-        DisclosureGroup(isExpanded: $showsDetails) {
+/// The only place that shows numbers and paths.
+struct ProcessDetails: View {
+    let processes: [ProcessIdentity]
+    @ViewState private var isOpen = false
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $isOpen) {
             VStack(alignment: .leading, spacing: Theme.tight) {
-                ForEach(problem.blockers.flatMap(\.processes), id: \.self) { p in
+                ForEach(processes, id: \.self) { p in
                     Text("\(String(p.pid))  \(Sentences.clean(p.executablePath))").font(Theme.mono).textSelection(.enabled).lineLimit(3).truncationMode(.middle)
                 }
             }
@@ -72,14 +77,20 @@ struct BlockerIcon: View {
     }
 }
 
+/// Shown for drives and ports while something was asked to quit.
 struct WaitingCard: View {
-    let model: DriveModel
     let blocker: Blocker
-    let stage: DriveState.WaitStage
+    let stage: WaitStage
+    let text: String
+    let onShow: (ProcessIdentity) -> Void
+    let onStop: () -> Void
+    let onForce: () -> Void
     @ViewState private var asksAboutForce: Bool
 
-    init(model: DriveModel, blocker: Blocker, stage: DriveState.WaitStage, asksAboutForce: Bool = false) {
-        self.model = model; self.blocker = blocker; self.stage = stage
+    init(blocker: Blocker, stage: WaitStage, text: String, asksAboutForce: Bool = false,
+         onShow: @escaping (ProcessIdentity) -> Void, onStop: @escaping () -> Void, onForce: @escaping () -> Void) {
+        self.blocker = blocker; self.stage = stage; self.text = text
+        self.onShow = onShow; self.onStop = onStop; self.onForce = onForce
         _asksAboutForce = ViewState(initialValue: asksAboutForce)
     }
 
@@ -88,7 +99,7 @@ struct WaitingCard: View {
             BlockerIcon(blocker: blocker)
             VStack(alignment: .leading, spacing: Theme.tight) {
                 Text(asksAboutForce ? Labels.forceQuestion(blocker) : Labels.waitingHeadline(blocker)).font(Theme.headline).accessibilityAddTraits(.isHeader)
-                if !asksAboutForce { Text(Labels.waiting(blocker, stage)).foregroundStyle(Theme.quiet) }
+                if !asksAboutForce { Text(text).foregroundStyle(Theme.quiet) }
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -96,13 +107,13 @@ struct WaitingCard: View {
         }
         if asksAboutForce {
             // Waiting is the main button and what Return does. Force quit is never the default.
-            Actions { Button(Labels.forceConfirm(blocker)) { model.forceQuit(blocker, userConfirmed: true) } } main: { Button(Labels.keepWaiting) { asksAboutForce = false } }
+            Actions { Button(Labels.forceConfirm(blocker)) { onForce() } } main: { Button(Labels.keepWaiting) { asksAboutForce = false } }
         } else {
             Actions {
-                Button(Labels.stopWaiting) { model.stopWaiting() }
+                Button(Labels.stopWaiting) { onStop() }
                 if stage == .canForce { Button(Labels.forceQuit) { asksAboutForce = true } }
             } main: {
-                if stage != .asked, blocker.kind == .app, let app = blocker.quitTarget { Button(Labels.show(blocker.displayName)) { model.show(app) } }
+                if stage != .asked, blocker.kind == .app, let app = blocker.quitTarget { Button(Labels.show(blocker.displayName)) { onShow(app) } }
             }
         }
     }

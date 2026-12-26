@@ -11,8 +11,6 @@ public struct DriveProblem: Sendable {
 }
 
 public enum DriveState: Sendable {
-    public enum WaitStage: Sendable, Hashable { case asked, mayBeSaving, canForce }
-
     case idle
     /// Ejecting this one also ejects the others.
     case confirming(Volume, others: [String])

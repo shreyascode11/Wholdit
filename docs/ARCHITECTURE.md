@@ -22,7 +22,7 @@ wholdit/
 │   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner
 │   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
-│   │   ├── Flow/                   DriveModel: the states of the drive screen
+│   │   ├── Flow/                   DriveModel and PortModel: the states of each screen
 │   │   ├── Act/                    ProcessActions, VolumeActions, FileActions
 │   │   └── Copy/                   All user-facing sentences
 │   └── Tests/WholditKitTests/
@@ -115,7 +115,7 @@ idle → inspecting → diagnosed → fixing → verifying → fixed
 any state → failed(message) → idle
 ```
 
-Use one `@MainActor @Observable` model with an enum for state. Avoid several booleans that can contradict each other.
+Use `@MainActor @Observable` models with an enum for state: one for drives, one for ports. Only one is active at a time, and a drop resets the port one. Avoid several booleans that can contradict each other.
 
 - A new drop cancels the running inspection.
 - Every result carries the ID of its inspection. Ignore late results from an old one.

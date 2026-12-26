@@ -8,6 +8,8 @@ public struct ResolvedProcess: Sendable {
     public let bundlePath: String?
     public let host: HostApp?
     public let quitTarget: ProcessIdentity?
+    /// Why this very process may not be ended, if so.
+    public let refusal: Refusal?
 }
 
 /// Turns a PID into a name people know. Never guesses: a parent is only used when the process lives inside that app.
@@ -29,8 +31,9 @@ public struct ProcessResolver: Sendable {
         let base = AppPath.baseName(path)
 
         func result(_ name: String, _ kind: Blocker.Kind, bundle: String? = nil, host: HostApp? = nil, quit: ProcessIdentity?) -> ResolvedProcess {
-            let target = quit.flatMap { safety.refusal(for: $0) == nil ? $0 : nil }
-            return ResolvedProcess(identity: id, displayName: name, kind: kind, bundlePath: bundle, host: host, quitTarget: target)
+            let refusal = safety.refusal(for: id) ?? (ContainerTunnel.matches(id, processes) ? .containerEngine : nil)
+            let target = quit.flatMap { refusal != .containerEngine && safety.refusal(for: $0) == nil ? $0 : nil }
+            return ResolvedProcess(identity: id, displayName: name, kind: kind, bundlePath: bundle, host: host, quitTarget: target, refusal: refusal)
         }
 
         // Shells and tools first. Their parent app only hosts them.
@@ -43,6 +46,11 @@ public struct ProcessResolver: Sendable {
         }
         if let bundle { return result(AppPath.appName(bundle), .app, bundle: bundle, quit: owner(of: snapshot, bundle: bundle)) }
         return result(base, .unknown, host: host(of: snapshot), quit: id)
+    }
+
+    /// The processes that started this one, nearest first.
+    func ancestors(of pid: pid_t) -> [pid_t] {
+        processes.snapshot(of: pid).map { chain(from: $0).dropFirst().map(\.identity.pid) } ?? []
     }
 
     /// The app's main process: this one, or a parent from the same bundle.

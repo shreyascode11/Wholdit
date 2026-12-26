@@ -3,6 +3,7 @@ import WholditKit
 
 @main @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = DriveModel()
+    private let ports = PortModel()
     private var panel: PanelController?
     private var icon: StatusItemController?
 
@@ -18,13 +19,14 @@ import WholditKit
         #if DEBUG
         if let folder = Snapshots.folder { return Snapshots.write(to: folder) }
         #endif
-        let panel = PanelController(model: model)
+        NSApp.mainMenu = editMenu()
+        let panel = PanelController(model: model, ports: ports)
         self.panel = panel
         icon = StatusItemController(
             onClick: { [weak self] in panel.isOpen ? panel.close() : self?.openPanel() },
             // Opens on hover, so there is a big target when the icon is hard to hit.
             onHover: { [weak self] isOver in if isOver { self?.openPanel() } },
-            onDrop: { [weak self] urls in self?.openPanel(); self?.model.drop(urls) })
+            onDrop: { [weak self] urls in self?.openPanel(); panel.drop(urls) })
         for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(drivesChanged), name: name, object: nil)
         }
@@ -34,6 +36,19 @@ import WholditKit
 
     /// Opening the app again always shows the window, even when the icon is hidden behind the notch.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { openPanel(); return false }
+
+    /// Never visible, but without it Command-V does nothing in the port field.
+    private func editMenu() -> NSMenu {
+        let edit = NSMenu(title: Labels.edit)
+        edit.addItem(withTitle: Labels.cut, action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: Labels.copy, action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: Labels.paste, action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: Labels.selectAll, action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let main = NSMenu(), item = NSMenuItem()
+        item.submenu = edit
+        main.addItem(item)
+        return main
+    }
 
     @objc private func drivesChanged() { model.refresh() }
     private func openPanel() { panel?.open(under: icon?.frameOnScreen) }

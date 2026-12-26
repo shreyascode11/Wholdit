@@ -42,11 +42,8 @@ public enum Sentences {
         switch (d.completeness, d.findings.isEmpty) {
         case (.complete, false): nil
         case (.complete, true):
-            if case .port(let port) = d.target { "Port \(port) is free." }
-            else { "I can't see anything using this. macOS doesn't show me what it or other users have open." }
-        case (.blockedButUnknown, _):
-            if case .port(let port) = d.target { "Something is using port \(port), but macOS won't show me what." }
-            else { "Something is using this, but macOS won't show me what." }
+            "I can't see anything using this. macOS doesn't show me what it or other users have open."
+        case (.blockedButUnknown, _): "Something is using this, but macOS won't show me what."
         case (.partial(let why), true): "I couldn't check this: \(clean(why))."
         case (.partial(let why), false): "I only checked part of it: \(clean(why))."
         }
@@ -68,6 +65,40 @@ public enum Sentences {
         case .blockedButUnknown: "Something is using this drive, but macOS won't show me what. Close anything that may be using it, then try again."
         case .partial(let why): "There may be more. I only checked part of it: \(clean(why))."
         }
+    }
+
+    // MARK: Ports
+
+    public static func describe(_ h: PortHolder, port: UInt16) -> String {
+        if case .container = h.advice { return "A container is using port \(port). Stop it in \(Labels.containerApp(h))." }
+        var text = "Port \(port) is held by \(clean(h.blocker.displayName))"
+        if let project = h.blocker.project { text += ", from `\(clean(project))`" }
+        if h.blocker.kind == .devTool || h.blocker.kind == .unknown, let age = h.age { text += ", running for \(duration(age))" }
+        return text + "."
+    }
+    public static func completeness(_ r: PortReport) -> String? {
+        guard r.holders.isEmpty else { return nil }
+        return switch r.availability {
+        case .free: free(r.port)
+        case .taken: "Something is using port \(r.port), but macOS won't show me what."
+        case .unsure: clearing(r.port)
+        }
+    }
+    public static func free(_ port: UInt16) -> String { "Port \(port) is free." }
+    public static func clearing(_ port: UInt16) -> String { "I don't see anything listening on port \(port), but old connections may still be closing. Give it a minute." }
+    static func restarted(_ port: UInt16, by parent: String?) -> String {
+        "Port \(port) was freed, but something restarted it." + (parent.map { " It was started by \(clean($0))." } ?? "")
+    }
+    static func taken(_ port: UInt16, by name: String) -> String { "Port \(port) was freed, but \(clean(name)) took it." }
+    static func stillHeld(_ port: UInt16, closed name: String) -> String { "\(clean(name)) is closed, but something else still holds port \(port)." }
+
+    /// Rounded down, so it never claims more than was seen.
+    static func duration(_ seconds: TimeInterval) -> String {
+        for (unit, size) in [("day", 86_400.0), ("hour", 3600), ("minute", 60)] where seconds >= size {
+            let n = Int(seconds / size)
+            return "\(n) \(unit)\(n == 1 ? "" : "s")"
+        }
+        return "less than a minute"
     }
 
     public static let notAPort = "A port is a number from 1 to 65535."

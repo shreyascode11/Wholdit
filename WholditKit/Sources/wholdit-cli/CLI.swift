@@ -10,9 +10,23 @@ import WholditKit
         case ("inspect", let path?, 2): show(await inspector.inspect(URL(fileURLWithPath: path)))
         case ("port", let text?, 2):
             guard let port = UInt16(text), port > 0 else { fail(Sentences.notAPort) }
-            show(await inspector.inspect(port: port))
-        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>")
+            show(await PortInspector().check(port))
+        case ("ports", nil, 1):
+            let list = await PortInspector().list()
+            for r in list.mine + list.system { print("\(r.port)  \([Labels.portRow(r), Labels.portRowDetail(r)].compactMap { $0 }.joined(separator: " / "))  [\(Labels.portRowButton(r))]") }
+            if !list.isReliable { print(Labels.portsFailed) }
+        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports")
         }
+    }
+
+    static func show(_ report: PortReport) {
+        for holder in report.holders {
+            print(Sentences.describe(holder, port: report.port))
+            if let hint = Labels.explain(holder) { print("    \(hint)") }
+            for p in holder.blocker.processes { print("    \(p.pid)  \(Sentences.clean(p.executablePath))") }
+            print("    may be asked to quit: \(holder.advice == .quit ? "yes" : "no")")
+        }
+        if let note = Sentences.completeness(report) { print(note) }
     }
 
     static func show(_ diagnosis: Diagnosis) {

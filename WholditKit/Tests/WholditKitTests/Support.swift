@@ -13,10 +13,13 @@ func identity(_ path: String, pid: pid_t = 4242, start: UInt64 = 1000, micro: UI
 
 final class FakeProcesses: ProcessInspecting {
     private let table: OSAllocatedUnfairLock<[pid_t: ProcessSnapshot]>
-    init(_ snapshots: [ProcessSnapshot]) {
+    private let argumentTable: [pid_t: [String]]
+    init(_ snapshots: [ProcessSnapshot], arguments: [pid_t: [String]] = [:]) {
+        argumentTable = arguments
         table = .init(initialState: Dictionary(uniqueKeysWithValues: snapshots.map { ($0.identity.pid, $0) }))
     }
     func snapshot(of pid: pid_t) -> ProcessSnapshot? { table.withLock { $0[pid] } }
+    func arguments(of pid: pid_t) -> [String] { argumentTable[pid] ?? [] }
     func set(_ pid: pid_t, _ s: ProcessSnapshot?) { table.withLock { $0[pid] = s } }
 }
 

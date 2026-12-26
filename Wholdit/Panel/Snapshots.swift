@@ -10,13 +10,17 @@ import WholditKit
     }
 
     private static func screens() -> [(name: String, view: AnyView)] {
-        var all = DriveModel.samples().map { ($0.name, AnyView(PanelView(model: $0.model, hover: HoverState()).padding(.top, 28))) }
+        let ports = PortModel.samples(), drives = DriveModel.samples()
+        var all = drives.map { ($0.name, AnyView(PanelView(model: $0.model, ports: ports[0].model, hover: HoverState()).padding(.top, 28))) }
+        all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, hover: HoverState()).padding(.top, 28))) }
+        let system = VStack(alignment: .leading, spacing: Theme.gap) { PortsSection(ports: ports[0].model, showsSystem: true, typed: "5432") }
+        all.append(("ports-system", AnyView(system.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))
         let over = HoverState()
         over.isOver = true
-        for sample in DriveModel.samples() {
-            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, hover: over)))) }
+        for sample in drives {
+            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, ports: ports[0].model, hover: over)))) }
             if case .waiting(_, let blocker, .canForce) = sample.model.state {
-                let card = VStack(alignment: .leading, spacing: Theme.gap) { WaitingCard(model: sample.model, blocker: blocker, stage: .canForce, asksAboutForce: true) }
+                let card = VStack(alignment: .leading, spacing: Theme.gap) { WaitingCard(blocker: blocker, stage: .canForce, text: "", asksAboutForce: true, onShow: { _ in }, onStop: {}, onForce: {}) }
                 all.append(("force-question", AnyView(card.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))
             }
         }
@@ -27,7 +31,7 @@ import WholditKit
     private static func writeRealWindow(to folder: URL) async {
         for name in ["idle", "blocked-many"] {
             guard let model = DriveModel.samples().first(where: { $0.name == name })?.model else { continue }
-            let controller = PanelController(model: model)
+            let controller = PanelController(model: model, ports: PortModel.samples()[0].model)
             let window = controller.windowForSnapshots
             window.makeKeyAndOrderFront(nil)
             try? await Task.sleep(for: .milliseconds(400))

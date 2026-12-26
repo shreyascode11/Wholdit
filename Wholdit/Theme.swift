@@ -20,6 +20,7 @@ enum Theme {
     static let bodyStrong = Font.system(size: 13, weight: .semibold)
     static let detail = Font.system(size: 11)
     static let mono = Font.system(size: 11, design: .monospaced)
+    static let monoBody = Font.system(size: 13, design: .monospaced)
 
     static let width: CGFloat = 340
     static let padding: CGFloat = 16
@@ -28,6 +29,7 @@ enum Theme {
     static let corner: CGFloat = 8
     static let panelCorner: CGFloat = 16
     static let icon: CGFloat = 32
+    static let row: CGFloat = 40
     static let quick = Animation.easeOut(duration: 0.15)
 
     private static func dynamic(light: Int, dark: Int) -> Color {
@@ -35,6 +37,28 @@ enum Theme {
             let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
             return NSColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: 1)
         })
+    }
+}
+
+/// Small text or icon buttons that stay in the background until they are needed.
+struct QuietButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { Face(configuration: configuration) }
+
+    private struct Face: View {
+        let configuration: Configuration
+        @ViewState private var isHovered = false
+        @Environment(\.isFocused) private var isFocused
+
+        var body: some View {
+            configuration.label
+                .font(Theme.detail)
+                .foregroundStyle(isHovered ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.quiet))
+                .frame(minWidth: 24, minHeight: 24)
+                .overlay { RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.accent, lineWidth: 2).padding(.horizontal, -Theme.tight).opacity(isFocused ? 1 : 0) }
+                .opacity(configuration.isPressed ? 0.75 : 1)
+                .contentShape(.rect)
+                .onHover { isHovered = $0 }
+        }
     }
 }
 

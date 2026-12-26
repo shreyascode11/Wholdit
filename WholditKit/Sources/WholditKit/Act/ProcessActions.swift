@@ -19,6 +19,20 @@ protocol ProcessQuitting: Sendable {
     func show(_ id: ProcessIdentity) async -> Bool
 }
 
+public enum WaitStage: Sendable, Hashable { case asked, mayBeSaving, canForce }
+
+extension ProcessQuitting {
+    /// Waits for as long as it takes. The first two stages add up to the ten seconds that a force quit needs.
+    /// `false` when `show` says nobody is interested any more.
+    @MainActor func waitThroughStages(_ id: ProcessIdentity, show: @MainActor (WaitStage) -> Bool) async -> Bool {
+        if await waitForExit(id, timeout: .seconds(3)) { return true }
+        guard show(.mayBeSaving) else { return false }
+        if await waitForExit(id, timeout: .seconds(8)) { return true }
+        while show(.canForce) { if await waitForExit(id, timeout: .seconds(5)) { return true } }
+        return false
+    }
+}
+
 /// The only way Wholdit ends anything. Ask, wait, then force, and every step checks who it is talking to.
 public actor ProcessActions: ProcessQuitting {
     public static let waitBeforeForce: Duration = .seconds(10)
@@ -69,6 +83,7 @@ public actor ProcessActions: ProcessQuitting {
     /// Throws unless `id` may be signalled right now. Returns whether to talk to it as an app.
     private func check(_ id: ProcessIdentity) throws -> Bool {
         if let refusal = safety.refusal(for: id) { throw ProcessActionError.refused(refusal) }
+        if ContainerTunnel.matches(id, processes) { throw ProcessActionError.refused(.containerEngine) }
         if ProcessNames.isShell(id.executablePath) { throw ProcessActionError.refused(.shell) }
         let bundle = AppPath.outermostApp(in: id.executablePath)
         let app = apps.app(for: id.pid)

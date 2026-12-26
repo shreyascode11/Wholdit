@@ -1,16 +1,14 @@
 import Foundation
 
-/// Answers "what has this open?" and "what holds this port?". Read-only.
+/// Answers "what has this open?". Read-only.
 /// Locks, permissions and ejecting come with their own inspectors in later milestones.
 public struct OpenFileInspector: Sendable {
     private let scanner: any OpenFileScanning
-    private let runner: any CommandRunning
     private let builder: BlockerBuilder
-    private let probe: any PortProbing
 
-    public init() { self.init(scanner: LsofScanner(), runner: CommandRunner(), resolver: ProcessResolver(), probe: PortProbe()) }
-    init(scanner: any OpenFileScanning, runner: any CommandRunning, resolver: ProcessResolver, probe: any PortProbing) {
-        self.scanner = scanner; self.runner = runner; self.builder = BlockerBuilder(resolver: resolver); self.probe = probe
+    public init() { self.init(scanner: LsofScanner(), resolver: ProcessResolver()) }
+    init(scanner: any OpenFileScanning, resolver: ProcessResolver) {
+        self.scanner = scanner; self.builder = BlockerBuilder(resolver: resolver)
     }
 
     public func inspect(_ url: URL) async -> Diagnosis {
@@ -25,32 +23,6 @@ public struct OpenFileInspector: Sendable {
         }
         let isFolder = info.st_mode & S_IFMT == S_IFDIR
         return await diagnosis(.item(url), isFolder ? scanner.folder(url) : scanner.file(url))
-    }
-
-    public func inspect(port: UInt16) async -> Diagnosis {
-        let scan = await scanner.port(port)
-        var rows = scan.processes
-        var completeness = Self.completeness(scan.status)
-        // lsof leaves out other users' ports. netstat can name them, but for some apps macOS makes it
-        // print nothing and report success (see FINDINGS.md). So it may add names, and proves nothing else.
-        if let output = try? await runner.run(URL(fileURLWithPath: "/usr/sbin/netstat"), ["-anv", "-p", "tcp"], timeout: .seconds(5)) {
-            let pids = NetstatParser.listeners(output.stdout).filter { $0.port == port }.compactMap(\.pid)
-            for pid in Set(pids).subtracting(rows.map(\.pid)).sorted() {
-                rows.append(OpenFileProcess(pid: pid, command: "", user: "", files: []))
-            }
-        }
-        var blockers = builder.blockers(from: rows, port: port)
-        if blockers.isEmpty {
-            switch probe.state(of: port) {
-            case .free: completeness = .complete
-            case .taken: completeness = .blockedButUnknown
-            case .unsure: completeness = .partial("macOS gave no clear answer")
-            }
-        }
-        for i in blockers.indices where blockers[i].kind == .devTool {
-            blockers[i].project = await scanner.workingFolder(of: blockers[i].processes[0].pid).flatMap { BlockerBuilder.projectName(workingFolder: $0) }
-        }
-        return Diagnosis(target: .port(port), findings: blockers.map(Self.finding), completeness: completeness)
     }
 
     private func diagnosis(_ target: Target, _ scan: ScanResult) -> Diagnosis {
