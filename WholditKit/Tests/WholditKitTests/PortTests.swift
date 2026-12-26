@@ -54,16 +54,29 @@ struct FakeProbe: PortProbing { let state: PortState; func state(of port: UInt16
         #expect(Sentences.clean("नमस्ते 😀 👨‍👩‍👧") == "नमस्ते 😀 👨‍👩‍👧")
     }
 
-    /// Real sockets on a port macOS picks.
-    @Test(arguments: [true, false]) func probeSeesARealListener(loopbackOnly: Bool) throws {
+    /// Real sockets on a port macOS picks. A listener must be seen every time, at once.
+    /// "Free" may take a moment: a process that other tests start can briefly hold a copy of the socket.
+    /// A port that stays "unsure" has someone else's live connection on it, so try another.
+    @Test(arguments: [true, false]) func probeSeesARealListener(loopbackOnly: Bool) async throws {
+        for _ in 0..<5 {
+            let (s, port) = try listener(loopbackOnly: loopbackOnly)
+            let during = PortProbe().state(of: port)
+            close(s)
+            #expect(during == .taken)
+            for _ in 0..<50 {
+                if PortProbe().state(of: port) == .free { return }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+        }
+        Issue.record("no port became free after its listener closed")
+    }
+
+    func listener(loopbackOnly: Bool) throws -> (Int32, UInt16) {
         let s = socket(AF_INET, SOCK_STREAM, 0)
         var a = sockaddr_in(); a.sin_len = 16; a.sin_family = UInt8(AF_INET); a.sin_addr.s_addr = loopbackOnly ? UInt32(0x7F00_0001).bigEndian : 0
         var n = socklen_t(16)
         let ok = withUnsafeMutablePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(s, $0, 16) == 0 && listen(s, 1) == 0 && getsockname(s, $0, &n) == 0 } }
         try #require(ok)
-        let port = UInt16(bigEndian: a.sin_port)
-        #expect(PortProbe().state(of: port) == .taken)
-        close(s)
-        #expect(PortProbe().state(of: port) == .free)
+        return (s, UInt16(bigEndian: a.sin_port))
     }
 }
