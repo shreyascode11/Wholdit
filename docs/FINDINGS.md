@@ -14,7 +14,7 @@ Tested on macOS 27.2.1 (26B131), Mac16,12, Apple M4, lsof 4.91. Nothing here was
 | Does lsof list the same process? How fast? | **Yes**, same PID. 0.14 to 0.26 s |
 | Does the status item take a drop while clicks still work? | **Half answered.** Clicks work, tested with in-process events. The drop needs the hand test |
 | What does dragging a drive put on the pasteboard? | **Open.** Needs the hand test; the spike logs it |
-| Can a file dropped from the Trash be read without Full Disk Access? | **Open.** Without a drop it can't be read. The drop needs the hand test |
+| Can a file dropped from the Trash be read without Full Disk Access? | **Yes.** The drop grants access to that file. Without a drop it can't be read |
 | For `python3 -m http.server`, do we get folder and start time? | **Yes**, both |
 | lsof fixtures saved? | **Yes**, in `UnstickKit/Tests/UnstickKitTests/Fixtures/` |
 
@@ -67,7 +67,9 @@ A slow pendrive was not measured, so keep the timeouts and Cancel.
 
 - Two designs were built: A (`hitTest` returns `nil`) and B (takes the click and forwards it). Both pass clicks to the button.
 - **macOS reported both test icons as not visible**, right at the edge of the notch. Probably the menu bar was full, but that is not confirmed. The fallback in `ARCHITECTURE.md` (open the app again to show a window) matters.
+- **Dropping normal files on a window works.** Three files dragged by hand (two from a folder in Documents, one from the Desktop) arrived as `public.file-url` plus `com.apple.finder.node`, and all could be opened. This was an ordinary window, not yet the non-activating `NSPanel` from `ARCHITECTURE.md`.
 - Without a drop, an app without Full Disk Access can `lstat` a file in the Trash but can't open it (errno 1), and can't list the Trash. An app **can** read a file it moved to the Trash itself, so don't use that as a test.
+- **With a drop, the same app could open a Trash file.** One file was tested, dropped on the window. Folders from the Trash were not tested.
 
 ### Setup problems
 
@@ -83,7 +85,8 @@ Results go here.
 | Test | macOS / Mac | Result |
 |---|---|---|
 | Click icons A and B | | |
-| Drop a file on A, B and the window | | |
-| Drag a drive from the desktop, then from the Finder sidebar | | |
-| Drop a file from the Trash | | |
+| Drop a file on the window | 27.2.1 / Mac16,12 | Works, 3 of 3 files readable (from the spike's log) |
+| Drop a file on icons A and B | | Not logged yet. macOS reports the icons as not visible |
+| Drag a drive onto the window, from the desktop, then from the Finder sidebar | | |
+| Drop a file from the Trash on the window | 27.2.1 / Mac16,12 | Works, file readable (from the spike's log) |
 | Eject a real pendrive with VLC or Preview holding a file | | |

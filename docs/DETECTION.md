@@ -104,7 +104,7 @@ Notes:
 - For a locked folder, check the folder itself. Search inside for locked items with a limit and a Cancel button, and show the count before unlocking more than one.
 - Unlock by setting `isUserImmutable = false`. Read it back to confirm.
 - For an app bundle, look for a running app with that bundle URL before scanning with lsof.
-- The Trash is privacy-protected. Dropping an item from the Trash should give access to that item **[verify]**. Never require Full Disk Access in v1.
+- The Trash is privacy-protected. Dropping a file from the Trash gives access to that file (seen on macOS 27.2.1). Never require Full Disk Access in v1.
 
 ## Case 3: ports
 
