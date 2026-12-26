@@ -11,6 +11,7 @@
 - When a drive shares its disk with others, the card says which ones eject too.
 
 **Fixed**
+- After Wholdit freed a drive, macOS's own message could stay on "Trying to eject" forever. Now it changes to "was ejected", and OK closes it.
 - A disk image that won't delete because it's open as a disk: Wholdit now names the disk and ejects it. It used to say "wait a moment", which never helped.
 - A Terminal that is writing to a file no longer gets advice that only fits a Terminal inside a folder.
 - Wholdit could say that a drive "was disconnected" when Finder had ejected it properly a moment earlier.

@@ -167,7 +167,20 @@ The first hand test ended in Finder's own message: "one or more programs may be 
 - After a clean release the volume path became empty 0.12 s before the hardware disappeared, so the two can be told apart.
 - Checked in the running app with a disk image: the window opened from closed with the right name, stayed as it was during retries, showed "Safe to unplug" after the release, and the front app kept its focus.
 - Fixed on the way: if Finder's retry was faster than Wholdit's, Wholdit said that the drive "was disconnected before macOS finished with it".
-- Not tested: a drive that is really pulled out, and Finder's own message next to our window.
+- Not tested: a drive that is really pulled out.
+
+### macOS's own message after we eject (macOS 27.2)
+
+The message belongs to `UnmountAssistantAgent`, not to Finder. Its texts were read through Accessibility, with throwaway disk images.
+
+| What holds the disk | Does the message keep trying? | Blocker quits, macOS ejects | Blocker quits, Wholdit ejects first |
+|---|---|---|---|
+| A mapped file, as Preview does with a PDF | Yes, every 2.2 seconds | Changes to "was ejected" with an OK button | Stuck on "Trying to eject", each try fails with error 768 |
+| A video open in QuickTime Player, or `tail` on a file | No | Can't happen | Stays until the user closes it |
+
+- So Wholdit waits for macOS's next try. Checked with the real app: the message changed about 2 seconds after the click on Quit.
+- "Was ejected" was still showing after 44 seconds, so the user has to click OK.
+- Wholdit doesn't close the message itself. The agent is a protected system process, and clicking in its window would need the Accessibility permission.
 
 ## Milestone 6 (26 December 2026)
 

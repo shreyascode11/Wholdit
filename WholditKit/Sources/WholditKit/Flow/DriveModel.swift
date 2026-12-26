@@ -15,6 +15,8 @@ import Observation
     private let retryPause: Duration
     /// How long an eject gets before we look at how it went. macOS answers within half a second.
     private let settle: Duration
+    /// macOS's own message tries again every 2.2 seconds. After this long without a try it has stopped.
+    private let retryGap: Duration
     /// Called when an eject that was started somewhere else has failed, and there is something to show.
     @ObservationIgnored public var onNoticed: (@MainActor () -> Void)?
     @ObservationIgnored private var attempts: EjectAttempts
@@ -30,9 +32,9 @@ import Observation
         self.init(disks: VolumeActions(), scanner: LsofScanner(), resolver: ProcessResolver(), quitter: ProcessActions(), retryPause: .milliseconds(500))
     }
     init(disks: any VolumeHandling, scanner: any OpenFileScanning, resolver: ProcessResolver, quitter: any ProcessQuitting, retryPause: Duration,
-         settle: Duration = .seconds(1), quiet: Duration = .seconds(4)) {
+         settle: Duration = .seconds(1), quiet: Duration = .seconds(4), retryGap: Duration = .seconds(3)) {
         self.disks = disks; self.scanner = scanner; self.builder = BlockerBuilder(resolver: resolver); self.quitter = quitter; self.retryPause = retryPause
-        self.settle = settle; attempts = EjectAttempts(quiet: quiet)
+        self.settle = settle; self.retryGap = retryGap; attempts = EjectAttempts(quiet: quiet)
     }
 
     public func refresh() {
@@ -55,7 +57,7 @@ import Observation
     }
 
     public func eject(_ volume: Volume) {
-        run(.inspecting(volume)) { model, turn in await model.tryEject(volume, attempts: 1, turn) }
+        run(.inspecting(volume)) { model, turn in await model.tryEject(volume, tries: 1, turn) }
     }
 
     public func retry() { if let volume = state.problem?.volume { eject(volume) } }
@@ -72,7 +74,7 @@ import Observation
                 return true
             }
             guard exited else { return }
-            await model.tryEject(problem.volume, attempts: 6, turn)
+            await model.tryEject(problem.volume, tries: 6, turn)
         }
     }
 
@@ -84,7 +86,7 @@ import Observation
                 return await model.explain(error, problem, turn)
             }
             _ = await model.quitter.waitForExit(target, timeout: .seconds(5))
-            await model.tryEject(problem.volume, attempts: 6, turn)
+            await model.tryEject(problem.volume, tries: 6, turn)
         }
     }
 
@@ -103,8 +105,9 @@ import Observation
             released.remove(path)
             let all = disks.mounted()
             guard let volume = all.first(where: { $0.id == path }), VolumeRules.mayEject(volume, among: all) else { return }
-            attempts.add(volume)
-            if let until = ours[volume.diskKey], until > .now { return attempts.setTold(volume) }
+            let isOurs = ours[volume.diskKey].map { $0 > .now } ?? false
+            attempts.add(volume, isOurs: isOurs)
+            if isOurs { return attempts.setTold(volume) }
             guard attempts.startLooking(volume) else { return }
             Task { [weak self, settle] in
                 try? await Task.sleep(for: settle)
@@ -138,10 +141,11 @@ import Observation
 
     // MARK: Steps
 
-    private func tryEject(_ volume: Volume, attempts: Int, _ turn: Int) async {
+    private func tryEject(_ volume: Volume, tries: Int, _ turn: Int) async {
         let all = disks.mounted()
         let names = [volume.name] + others(than: volume, among: all)
-        for attempt in 1...attempts {
+        await letMacOSFinish(volume, rounds: tries > 1 ? 2 : 1, turn)
+        for attempt in 1...tries {
             guard isCurrent(turn) else { return }
             ours[volume.diskKey] = .now + .seconds(3600)
             let result = await disks.eject(volume)
@@ -151,7 +155,7 @@ import Observation
             case .ejected: state = .done(names); return refresh()
             case .blocked(let pid, let stuck):
                 // Right after an app quits, macOS can need a moment.
-                if attempt < attempts { try? await Task.sleep(for: retryPause); continue }
+                if attempt < tries { try? await Task.sleep(for: retryPause); continue }
                 await findBlockers(volume, refusedBy: pid, stuck: stuck, note: nil, turn)
             case .vanished:
                 // Finder keeps trying too, and may have been faster. The news about that can take a moment.
@@ -164,6 +168,17 @@ import Observation
             case .failed(let why): state = .failed(Sentences.ejectFailed(volume.name, why))
             }
             return
+        }
+    }
+
+    /// While macOS shows its own "wasn't ejected" message, that message keeps trying. If we eject first, it goes on trying
+    /// forever with a drive that is gone. So it gets its turn, and we only step in when it doesn't work or has stopped.
+    private func letMacOSFinish(_ volume: Volume, rounds: Int, _ turn: Int) async {
+        guard let before = attempts.retries(volume, within: retryGap) else { return }
+        while isCurrent(turn), isStillIn(volume), let now = attempts.retries(volume, within: retryGap), now <= before + rounds {
+            // The last round needs a moment to show its result.
+            if now == before + rounds { try? await Task.sleep(for: min(settle, .milliseconds(500))); return }
+            try? await Task.sleep(for: .milliseconds(20))
         }
     }
 

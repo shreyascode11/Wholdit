@@ -75,6 +75,7 @@ After the user's fix, wait up to 3 seconds for the process to exit, then eject a
 
 - The callback comes **before** the eject and never says how it went. Wait one second. If the volume is still mounted, scan it.
 - Finder asks again every 2.2 seconds while its message is open. Requests less than 4 seconds apart are one attempt, and the user hears about it once.
+- **macOS's message gets the first turn.** After the blocker is gone, and only while that message is still trying (its last request is under 3 seconds old), wait for its next tries: up to two after quitting, one after a click on Eject. Eject ourselves only if those fail or stop. If we eject first, the message stays on "Trying to eject" forever. When there was just one request, eject at once.
 - If nobody can be named, stay silent until the same volume is asked for a second time. That proves that the first request failed and isn't just slow.
 - Ignore requests that Wholdit made itself, and don't interrupt a quit that is in progress.
 - Only look. Never eject, because the user asked another program to do that.

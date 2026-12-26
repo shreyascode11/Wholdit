@@ -14,7 +14,7 @@ import Testing
         let resolver = ProcessResolver(processes: FakeProcesses([snap("\(vlc)/Contents/MacOS/VLC", pid: 50)]),
                                        apps: FakeApps([50: AppInfo(name: "VLC", bundlePath: vlc, isRegular: true)]), guard: ProcessGuard(userID: 501, ownPID: 999))
         let m = DriveModel(disks: disks, scanner: FakeScanner(result: ScanResult(processes: rows, status: .finished)), resolver: resolver, quitter: quitter,
-                           retryPause: .milliseconds(1), settle: .milliseconds(20), quiet: quiet)
+                           retryPause: .milliseconds(1), settle: .milliseconds(20), quiet: quiet, retryGap: .milliseconds(400))
         let shown = Shown()
         m.onNoticed = { shown.count += 1 }
         return (m, shown)
@@ -97,6 +97,31 @@ import Testing
         for _ in 0..<200 where d.asked.isEmpty { try await pause(1) }
         d.state.withLock { $0.volumes = [] }; m.noticed(.released("/Volumes/USB"))
         try await settle(m) { $0.isDone }
+    }
+    /// Otherwise macOS's own message stays on screen and keeps trying a drive that is gone.
+    @Test func macOSFinishesWhenItIsAlreadyRetrying() async throws {
+        let d = FakeDisks([usb], [.ejected]); let (m, _) = make(d, rows: [row])
+        m.noticed(.asked("/Volumes/USB")); m.noticed(.asked("/Volumes/USB")); try await settle(m) { $0.problem != nil }
+        m.noticed(.asked("/Volumes/USB")); m.quit(try #require(m.state.problem?.blockers.first))
+        try await pause(150); #expect(d.asked.isEmpty, "it is macOS's turn")
+        d.state.withLock { $0.volumes = [] }; m.noticed(.asked("/Volumes/USB")); m.noticed(.released("/Volumes/USB"))
+        try await settle(m) { $0.isDone }; try await pause(); #expect(d.asked.isEmpty); #expect(m.state.isDone)
+    }
+    @Test func wholditEjectsWhenMacOSStoppedTryingOrKeepsFailing() async throws {
+        for keepsTrying in [false, true] {
+            let d = FakeDisks([usb], [.ejected]); let (m, _) = make(d, rows: [row])
+            m.noticed(.asked("/Volumes/USB")); m.noticed(.asked("/Volumes/USB")); try await settle(m) { $0.problem != nil }
+            m.noticed(.asked("/Volumes/USB")); m.quit(try #require(m.state.problem?.blockers.first))
+            if keepsTrying { for _ in 0..<3 { try await pause(60); m.noticed(.asked("/Volumes/USB")) } }
+            try await settle(m) { $0.isDone }; #expect(d.asked == ["USB"])
+        }
+    }
+    @Test func aSingleRequestIsNotWaitedFor() async throws {
+        let d = FakeDisks([usb], [.ejected]); let (m, _) = make(d, rows: [row])
+        m.noticed(.asked("/Volumes/USB")); try await settle(m) { $0.problem != nil }
+        let start = ContinuousClock.now
+        m.quit(try #require(m.state.problem?.blockers.first)); try await settle(m) { $0.isDone }
+        #expect(ContinuousClock.now - start < .milliseconds(300)); #expect(d.asked == ["USB"])
     }
     @Test func pulledOutIsNeverCalledSafe() async throws {
         let d = FakeDisks([usb], [.vanished]); let (m, _) = make(d, rows: [row])
