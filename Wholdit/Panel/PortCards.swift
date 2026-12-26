@@ -8,7 +8,7 @@ extension PanelView {
         switch ports.state {
         case .idle: return startCard
         case .checking(let port):
-            return CardInfo(id: "port-looking", scene: SceneSpec(.port(port), mood: mood), headline: Labels.checking(port), line: Labels.fileProgress(nil), back: back)
+            return CardInfo(id: "port-looking", scene: SceneSpec(.port(port), mood: mood), headline: Labels.checking(port), line: Labels.fileProgress(nil), back: back).brief
         case .held(let report): return held(report)
         case .waiting(let report, let holder, let stage):
             return .waiting(holder.blocker, stage, scene: SceneSpec(.port(report.port), [holder.blocker], mood: mood), text: Labels.waiting(holder, stage), panel: panel,

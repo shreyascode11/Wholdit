@@ -11,7 +11,7 @@ extension PanelView {
                             quiet: CardAction(Labels.cancel, cancels: true) { model.reset() }, main: CardAction(Labels.confirmEject(others)) { model.eject(volume) })
         case .inspecting(let volume):
             return CardInfo(id: "drive-looking", scene: SceneSpec(.drive(volume.url), mood: mood), headline: Labels.ejecting(volume), line: Labels.looking,
-                            late: CardAction(Labels.stopWaiting) { model.reset() })
+                            late: CardAction(Labels.stopWaiting) { model.reset() }).brief
         case .blocked(let problem): return blocked(problem)
         case .waiting(let problem, let blocker, let stage):
             return .waiting(blocker, stage, scene: SceneSpec(.drive(problem.volume.url), [blocker], mood: mood), text: Labels.waiting(blocker, stage), panel: panel,

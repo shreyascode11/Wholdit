@@ -15,7 +15,7 @@ extension PanelView {
                             list: AnyView(Text(Labels.permissionHint).font(Theme.detail).foregroundStyle(Theme.quiet).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)),
                             main: CardAction(Labels.givePermission) { sounds.givePermission() }, back: back, menu: [quit(maker)])
         case .looking(let maker):
-            return CardInfo(id: "sound-looking", scene: SceneSpec(.speaker, mood: mood), headline: Labels.lookingForTab, line: Labels.inBrowser(maker), back: back)
+            return CardInfo(id: "sound-looking", scene: SceneSpec(.speaker, mood: mood), headline: Labels.lookingForTab, line: Labels.inBrowser(maker), back: back).brief
         case .tabs(let maker, let note) where maker.tabs.isEmpty:
             return CardInfo(id: "sound-none", scene: scene(maker), headline: Labels.browserHeadline(maker), line: Labels.noTabFound, note: note, main: CardAction(Labels.checkAgain) { sounds.checkAgain() }, back: back, menu: [quit(maker)])
         case .tabs(let maker, let note):
@@ -28,7 +28,7 @@ extension PanelView {
             if sounds.canPause(maker) { card.main = CardAction(Labels.pauseTab) { sounds.stop(tab, by: .pause) } } else if tab.canMute { card.main = CardAction(Labels.muteTab) { sounds.stop(tab, by: .mute) } }
             if card.main != nil { if !tab.isPinned { card.menu.insert(close, at: 0) } } else if !tab.isPinned { card.main = close } else { (card.quiet, card.main) = (nil, show) }
             return card
-        case .working(let maker, let action): return CardInfo(id: "sound-working", scene: scene(maker), headline: Labels.working(action), line: Labels.inBrowser(maker))
+        case .working(let maker, let action): return CardInfo(id: "sound-working", scene: scene(maker), headline: Labels.working(action), line: Labels.inBrowser(maker)).brief
         case .waiting(let blocker, let stage):
             return .waiting(blocker, stage, scene: SceneSpec(.speaker, [blocker], mood: mood), text: Labels.waitingForBrowser(blocker, stage), panel: panel,
                             onShow: { sounds.show($0) }, onStop: back, onForce: { sounds.forceQuit(userConfirmed: true) })

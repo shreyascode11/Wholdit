@@ -19,7 +19,7 @@ extension PanelView {
             return .waiting(holder.blocker, stage, scene: SceneSpec(.mac, [holder.blocker], mood: mood), text: Labels.waitingForSleep(holder.blocker, stage), panel: panel,
                             onShow: { sleep.show($0) }, onStop: { sleep.stopWaiting() }, onForce: { sleep.forceQuit(userConfirmed: true) })
         case .checking(let holder):
-            return CardInfo(id: "sleep-checking", scene: SceneSpec(.mac, [holder.blocker], mood: mood), headline: Labels.checkingSleep, line: "\(Labels.sleepReleasedHeadline(holder.blocker.displayName)).")
+            return CardInfo(id: "sleep-checking", scene: SceneSpec(.mac, [holder.blocker], mood: mood), headline: Labels.checkingSleep, line: "\(Labels.sleepReleasedHeadline(holder.blocker.displayName)).").brief
         case .released(let name, let left):
             return CardInfo(id: "sleep-released", scene: SceneSpec(.mac, mood: mood), headline: Labels.sleepReleasedHeadline(name), line: Labels.sleepReleased(left), main: CardAction(Labels.done) { sleep.reset() })
         }

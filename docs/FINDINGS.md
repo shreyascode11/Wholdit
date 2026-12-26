@@ -303,6 +303,7 @@ Tried with small test apps of our own.
 | Does glass make the window slow? | No. 97 photos a second during a whole eject |
 | Does glass show up in a drawing of the view (`cacheDisplay`)? | **No**, macOS draws it on screen. An app can photograph its own windows without a permission, and `--film` and `--photos` do that in debug builds |
 | Does `icon(for: .volume)` give a drive? | **No**, a folder. The real icon of a connected drive is right. For a drive that is gone, `External.icns` from `IOStorageFamily.kext` is used |
+| Does `onGeometryChange` report again when a card comes back before it has faded out? | **No.** SwiftUI brings the old view back, and its size hasn't changed. After a quick **Check Again** the window kept the height of the short "Checking…" card: 220 instead of 268 pt, with the buttons cut off. Now the height of every card is remembered by its id. Measured after the fix: no change of height over several checks of a port and of a locked file |
 
 ## Where a drive works, and changing it (26 December 2026, macOS 27.2.1)
 

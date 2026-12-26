@@ -135,14 +135,16 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         let screen = display ?? panel.screen?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
         let isStart = host.rootView.isStartScreen, most = max(Theme.lowestHeight, screen.height - Theme.padding), needed = min(most, self.needed)
         let chosen = isStart ? state.startHeight : max(needed, (state.hasLongList ? state.cardHeight : state.shortCardHeight) ?? 0)
-        let height = min(most, chosen ?? needed)
+        // It keeps its height while it only looks, and gets a new one with the answer.
+        let isHeld = host.rootView.isBrief && panel.isVisible, now = (target ?? panel.frame).height
+        let height = min(most, isHeld ? max(now, needed) : chosen ?? needed)
         panel.minSize = NSSize(width: Theme.widths.lowerBound, height: isStart ? min(needed, Theme.lowestHeight) : needed)
         panel.maxSize = NSSize(width: Theme.widths.upperBound, height: most)
         var frame = target ?? panel.frame // where it's going, when it's still on the way
         frame.origin.y = frame.maxY - height // the top stays where it is
         frame.size = NSSize(width: preferences.width, height: height)
         if panel.isVisible, frame.minY < screen.minY, frame.maxY <= screen.maxY { frame.origin.y = min(screen.minY, screen.maxY - height) }
-        shareRoom(of: height)
+        shareRoom(of: height, keepsScene: isHeld)
         guard frame != target ?? panel.frame else { return }
         guard panel.isVisible, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { target = nil; return panel.setFrame(frame, display: true) }
         target = frame
@@ -159,8 +161,9 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     /// With a long list at its normal height.
     private var needed: CGFloat { (Theme.topBar + Theme.scene.height + state.neededHeight).rounded(.up) }
     /// Free height goes to a long list first, and what is left goes to the scene.
-    private func shareRoom(of height: CGFloat) {
-        let free = max(0, height - needed), room = min(free, max(0, (state.list?.full ?? 0) - PanelState.listHeight))
+    private func shareRoom(of height: CGFloat, keepsScene: Bool = false) {
+        let all = max(0, height - needed), room = min(all, max(0, (state.list?.full ?? 0) - PanelState.listHeight))
+        let free = keepsScene ? room + min(state.spare, all - room) : all
         if state.needsScrolling != (height < needed) { state.needsScrolling = height < needed }
         guard room != state.listRoom || free - room != state.spare else { return }
         let isInstant = isDragged || !panel.isVisible || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion

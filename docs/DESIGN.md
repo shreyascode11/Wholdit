@@ -107,6 +107,7 @@ With several holders, the first one's icon is shown with "+2" on it.
 - Every edge and corner can be dragged. The width goes from 320 to 640 pt and is remembered.
 - Until someone drags the height, the window is exactly as tall as what it shows.
 - The start screen and cards with a long list each remember their own height. Short cards can be dragged taller, but the next card fits its content again.
+- While it only looks ("Checking…"), the window never gets lower. It gets its new height with the answer. **Check Again** that leads to the same answer changes nothing, also when the user dragged the window taller.
 - The start screen may be lower than its content. Then it scrolls under the scene, which stays in place. In a window with its own height, lists are shown whole.
 - Other cards never get lower than their content, so no button is hidden. Only a very small display makes them scroll.
 - In a taller window the long list grows first. Then the scene grows into the free space, up to 1.8 times.

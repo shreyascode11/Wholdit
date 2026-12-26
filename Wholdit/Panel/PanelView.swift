@@ -25,6 +25,8 @@ struct PanelView: View {
     /// It has a height of its own, and nobody misses it when a drag that opened it ends somewhere else.
     var isStartScreen: Bool { !panel.showsSettings && !showsWelcome && nothingIsOpen && !panel.showsPorts }
 
+    var isBrief: Bool { card.isBrief }
+
     /// What is on screen now. A drive wins, because it is what the user wants to unplug.
     private var card: CardInfo {
         if panel.showsSettings { return settingsCard }
@@ -63,7 +65,7 @@ struct PanelView: View {
             }
         }
         .animation(Theme.quick, value: panel.isOver)
-        .onChange(of: card.id) { _, new in panel.cardChanged(to: new) }
+        .onChange(of: card.id) { _, new in panel.cardChanged(to: new, isBrief: card.isBrief) }
         .onChange(of: mood) { _, new in panel.onResult?(); if new == .popped { preferences.pop() } }
         .announces(card.id == CardInfo.forceID ? "\(card.headline) \(card.line ?? "")" : nil)
         .announces(Labels.announcement(model.state))
@@ -80,7 +82,7 @@ struct PanelView: View {
             CardView(card: card)
                 .fixedSize(horizontal: false, vertical: true) // or rows get squeezed
                 .padding(.top, Theme.gap).padding([.horizontal, .bottom], Theme.padding)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel.contentChanged($0) }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel.contentChanged($0, of: card.id) }
                 .id(card.id).transition(CardFade())
         }
         .animation(SceneView.standsStill ? nil : Theme.fade, value: card.id)

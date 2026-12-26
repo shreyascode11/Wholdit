@@ -8,7 +8,7 @@ extension PanelView {
         switch files.state {
         case .idle: return startCard
         case .inspecting(let url, let checked):
-            return CardInfo(id: "file-looking", scene: .file(url, mood: mood), headline: Labels.checkingFile(url), line: Labels.fileProgress(checked), quiet: CardAction(Labels.cancel, cancels: true) { files.reset() })
+            return CardInfo(id: "file-looking", scene: .file(url, mood: mood), headline: Labels.checkingFile(url), line: Labels.fileProgress(checked), quiet: CardAction(Labels.cancel, cancels: true) { files.reset() }).brief
         case .found(let problem): return found(problem)
         case .confirmingUnlock(let problem, let items):
             return CardInfo(id: "file-confirm", scene: .file(problem.url, problem.findings, mood: mood), headline: Labels.unlockQuestion(items.count), line: Labels.unlockScope(problem.url),

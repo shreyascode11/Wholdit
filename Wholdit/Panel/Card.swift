@@ -38,6 +38,8 @@ import WholditKit
     var back: (() -> Void)?
     /// Everything else that can be done here.
     var menu: [CardAction] = []
+    /// Only shown until an answer comes. The window doesn't shrink for it, or it would shrink and grow at every check.
+    var isBrief = false
     /// For Details.
     var processes: [ProcessIdentity] = []
 }
@@ -251,6 +253,7 @@ SymbolTile(symbol: blocker.kind == .system ? "gearshape.fill" : "terminal.fill",
 
 extension CardInfo {
     static let forceID = "force", settingsID = "settings"
+    var brief: CardInfo { var card = self; card.isBrief = true; return card }
     /// While something was asked to quit. The same for every kind of card, because the safety steps are the same:
     /// first only wait, then show its window, and force only as a separate choice that asks again.
     static func waiting(_ blocker: Blocker, _ stage: WaitStage, scene: SceneSpec, text: String, panel: PanelState,

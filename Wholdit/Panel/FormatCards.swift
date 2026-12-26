@@ -16,7 +16,7 @@ extension PanelView {
             if volume.fit?.worksOnBoth == true, volume.fit?.biggestFile != nil { card.menu = [CardAction(Labels.changeToExFAT, chooseCopyPlace)] }
             return card
         case .measuring(let volume):
-            var card = card("measuring", volume.url)
+            var card = card("measuring", volume.url).brief
             card.quiet = stop
             return card
         case .copying(let volume, let progress, _):
@@ -24,7 +24,7 @@ extension PanelView {
             card.list = AnyView(CopyBar(progress: progress)); card.quiet = stop
             return card
         case .rechecking(let copy):
-            var card = card("rechecking", copy.volume.url)
+            var card = card("rechecking", copy.volume.url).brief
             card.quiet = stop
             return card
         case .saved(let copy, _):

@@ -52,9 +52,13 @@ import WholditKit
     func listIsGone() { list = nil; listRoom = 0; onLayout?() }
     /// When a different card came, on the clock that counts since the Mac started.
     @ObservationIgnored private(set) var cardChangedAt: TimeInterval = 0
-    func cardChanged(to id: String) {
+    func cardChanged(to id: String, isBrief: Bool) {
         cardChangedAt = ProcessInfo.processInfo.systemUptime
-        shortCardHeight = nil
+        // Checking again leads back to the same card, so the size that the user gave it stays.
+        if !isBrief, !wasBrief { shortCardHeight = nil }
+        wasBrief = isBrief
+        cardID = id
+        if let height = heights[id] { contentHeight = height }
         showsDetails = false
         if id != CardInfo.forceID { forceQuestion = nil }
         onLayout?()
@@ -81,7 +85,16 @@ import WholditKit
 
     func greet() { greets = true; opened += 1 }
     func takeGreeting() -> Bool { defer { greets = false }; return greets }
-    func contentChanged(_ height: CGFloat? = nil) { if let height { contentHeight = height.rounded(.up) }; onLayout?() }
+    /// Every card has a height of its own. While one fades into the next, both report theirs, and a card that comes back
+    /// before it has faded out doesn't report again.
+    @ObservationIgnored private var heights: [String: CGFloat] = [:]
+    @ObservationIgnored private var cardID: String?
+    @ObservationIgnored private var wasBrief = false
+    func contentChanged(_ height: CGFloat, of id: String) {
+        heights[id] = height.rounded(.up)
+        if cardID == nil || cardID == id { contentHeight = height.rounded(.up) }
+        onLayout?()
+    }
     /// `nil` when the pointer has left. Rounded, so that small moves cost nothing.
     func look(at pointer: CGPoint?, width: CGFloat) {
         var new = CGSize.zero
