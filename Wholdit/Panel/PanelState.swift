@@ -6,6 +6,8 @@ import WholditKit
 /// What only the window knows: a drag over it, its size, and what is unfolded in it.
 @MainActor @Observable final class PanelState {
     var isOver = false
+    /// The window is open. Plunk rests while it isn't.
+    var isShown = true
     var showsSettings = false
     /// Whether the numbers and paths are unfolded under the card.
     var showsDetails = false

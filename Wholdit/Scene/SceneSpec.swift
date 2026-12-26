@@ -2,12 +2,12 @@ import Foundation
 import WholditKit
 
 /// What the picture on top of a card shows. Only things that are known: without a holder there is no icon for one.
-struct SceneSpec: Equatable {
-    enum Stuck: Equatable {
+struct SceneSpec: Hashable {
+    enum Stuck: Hashable {
         /// `nil` is the drive that was shown before. Once it's out, macOS has no icon for it any more.
         case drive(URL?), item(URL), trash, mac, speaker, port(UInt16?)
     }
-    enum Holder: Equatable { case app(String), terminal, system, lock, hand }
+    enum Holder: Hashable { case app(String), terminal, system, lock, hand }
 
     var stuck: Stuck?
     var holder: Holder?

@@ -3,6 +3,7 @@ import SwiftUI
 import WholditKit
 
 /// `Wholdit --snapshots <folder>` draws every screen with made-up data, in light and dark.
+/// With `--only light`, `dark` or `windows` it draws only those, so that all three can run at the same time.
 @MainActor enum Snapshots {
     static var folder: URL? { folder("--snapshots") }
     static func folder(_ option: String) -> URL? {
@@ -10,9 +11,10 @@ import WholditKit
         return URL(fileURLWithPath: CommandLine.arguments[i + 1])
     }
 
+    private static let suite = "wholdit.snapshots.\(ProcessInfo.processInfo.processIdentifier)"
     /// Never touches the real settings.
     private static func preferences(seen: Bool) -> Preferences {
-        let p = Preferences(store: UserDefaults(suiteName: "wholdit.snapshots")!)
+        let p = Preferences(store: UserDefaults(suiteName: suite)!)
         p.hasSeenWelcome = seen
         return p
     }
@@ -22,7 +24,7 @@ import WholditKit
         let unfolded = preferences(seen: true)
         unfolded.showsPorts = true
         seen.showsPorts = false
-        PlunkView.standsStill = true
+        SceneView.standsStill = true
         inSettings.showsSettings = true
         var all = drives.map { ($0.name, AnyView(PanelView(model: $0.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen))) }
         all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: unfolded))) }
@@ -41,7 +43,7 @@ import WholditKit
         let waiting = preferences(seen: true)
         waiting.loginItem = .needsApproval
         all.append(("settings-approval", plain(inSettings, waiting)))
-        let moods = HStack(spacing: 0) { ForEach(Mood.allCases, id: \.self) { m in VStack { PlunkView(mood: m).frame(width: 110); Text(String(describing: m)).font(Theme.detail) } } }
+        let moods = HStack(spacing: 0) { ForEach(Mood.allCases, id: \.self) { m in VStack { PlunkFigure(pose: .rest(m)).scaleEffect(0.8).frame(width: 130, height: 110); Text(String(describing: m)).font(Theme.detail) } } }
         all.append(("plunk", AnyView(moods.padding(20))))
         let icons = HStack(alignment: .bottom, spacing: 20) { ForEach([1, 2, 6], id: \.self) { n in Image(nsImage: StatusItemController.plunk()).resizable().scaledToFit().frame(height: 17 * CGFloat(n)) } }
         all.append(("menu-bar", AnyView(icons.padding(20))))
@@ -86,7 +88,8 @@ import WholditKit
 
     static func write(to folder: URL) {
         Task {
-            for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+            let only = CommandLine.arguments.firstIndex(of: "--only").map { CommandLine.arguments[$0 + 1] }
+            for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] where only == nil || only == mode {
                 for sample in screens() {
                     let host = NSHostingView(rootView: sample.view.background(Color(nsColor: .windowBackgroundColor)))
                     let window = NSWindow(contentRect: NSRect(origin: .zero, size: host.fittingSize), styleMask: .borderless, backing: .buffered, defer: false)
@@ -99,8 +102,8 @@ import WholditKit
                     try? image.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("\(sample.name)-\(mode).png"))
                 }
             }
-            await writeRealWindow(to: folder)
-            UserDefaults.standard.removePersistentDomain(forName: "wholdit.snapshots")
+            if only == nil || only == "windows" { await writeRealWindow(to: folder) }
+            UserDefaults.standard.removePersistentDomain(forName: suite)
             NSApp.terminate(nil)
         }
     }

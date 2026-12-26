@@ -18,6 +18,20 @@ enum Theme {
     static let wood = dynamic(light: 0xD6A15E, dark: 0xE0B27A)
     static let woodShade = dynamic(light: 0xB07F42, dark: 0xBD8F58)
     static let face = dynamic(light: 0x2A0610, dark: 0x3B0A17)
+    /// The Mac, the speaker and the port in the scene, and the tiles on their corner.
+    static let thingLight = dynamic(light: 0xF4F5F7, dark: 0xC9CDD3)
+    static let thing = dynamic(light: 0xD5D9DE, dark: 0x9CA2AB)
+    static let thingShade = dynamic(light: 0xAEB4BC, dark: 0x747A84)
+    static let thingDark = dynamic(light: 0x2F3339, dark: 0x202327)
+    static let thingText = dynamic(light: 0x2F3339, dark: 0x202327)
+    static let contact = dynamic(light: 0xE3B95B, dark: 0xE3B95B)
+    static let screenLight = dynamic(light: 0x8FD6CE, dark: 0x57B8AE)
+    static let screen = dynamic(light: 0x3C9A92, dark: 0x1F6F69)
+    static let tileDark = dynamic(light: 0x24272C, dark: 0x3A3E45)
+    static let tileGrey = dynamic(light: 0x6B727C, dark: 0x6B727C)
+    static let badge = dynamic(light: 0x2F3339, dark: 0xF4F5F7)
+    static let onBadge = dynamic(light: 0xFFFFFF, dark: 0x202327)
+    static let window = Color(nsColor: .windowBackgroundColor)
     /// For supporting text. The system's own grey is too faint for 4.5:1 on a light panel.
     static let quiet = Color(nsColor: .labelColor).opacity(0.72)
     static let subtle = Color(nsColor: .labelColor).opacity(0.06)
@@ -51,6 +65,8 @@ enum Theme {
     /// Where our own buttons start beside the close button.
     static let afterClose: CGFloat = 34
     static let scene = CGSize(width: 308, height: 124)
+    /// As wide as what is drawn in it, with the raised arms.
+    static let sceneNeeds: CGFloat = 228
     static let quick = Animation.easeOut(duration: 0.15)
 
     private static func dynamic(light: Int, dark: Int) -> Color {

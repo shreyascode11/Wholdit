@@ -3,6 +3,8 @@ import SwiftUI
 /// Plunk is drawn on a grid of 100 by 116 points. The cup stands on the bottom edge. Hands may reach outside.
 enum PlunkGrid {
     static let size = CGSize(width: 100, height: 116)
+    /// The middle of the cup's lower edge, as a part of the whole.
+    static let foot = UnitPoint(x: 0.5, y: 115.0 / 116)
     static let handle = CGRect(x: 43.5, y: 6, width: 13, height: 52)
     static let knob = CGRect(x: 39, y: 0, width: 22, height: 15)
     static let collars = [CGRect(x: 38, y: 45, width: 24, height: 9), CGRect(x: 34, y: 51, width: 32, height: 10)]
@@ -60,6 +62,17 @@ private struct Laugh: Shape {
     }
 }
 
+/// The left one of two eyes that are squeezed shut.
+private struct Squeeze: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: r.minX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.midY))
+            p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+        }
+    }
+}
+
 /// From the shoulder to wherever the hand is, with a soft elbow.
 private struct Arm: Shape {
     let shoulder: CGPoint
@@ -89,18 +102,24 @@ struct PlunkPose: Equatable {
     /// Happy closed eyes instead of open ones.
     var joy = 0.0
     var smile = 0.45
+    /// Eyes squeezed shut, like > and <.
+    var strain = 0.0
     /// How far the mouth is open.
     var laugh = 0.0
     /// Above 0 is raised, below 0 is worried.
     var brows = 0.0
     var left = CGPoint(x: -1, y: 99)
     var right = CGPoint(x: 101, y: 99)
-    /// The magnifying glass in the right hand.
+    /// The magnifying glass in the right hand, and where it leans.
     var glass = 0.0
-    /// The finger of the right hand, pointing at the answer below.
+    var glassAngle = -42.0
+    /// The finger of the right hand. At 0 degrees it points down.
     var point = 0.0
+    var pointAngle = 12.0
     /// The little lines around a pop.
     var burst = 0.0
+    /// Only on the ground.
+    var shadow = 1.0
 }
 
 /// Plunk standing still in one pose. Used by the panel and the app icon.
@@ -121,7 +140,7 @@ struct PlunkFigure: View {
         .offset(y: -pose.lift)
         .background(alignment: .topLeading) {
             // Stays on the ground, and gets smaller when Plunk hops.
-            Ellipse().fill(.black.opacity(0.16)).blur(radius: 2).frame(CGRect(x: 6, y: 111, width: 88, height: 8)).scaleEffect(1 - min(0.6, pose.lift / 40), anchor: .bottom)
+            Ellipse().fill(.black.opacity(0.16)).blur(radius: 2).frame(CGRect(x: 6, y: 111, width: 88, height: 8)).scaleEffect(1 - min(0.6, pose.lift / 40), anchor: .bottom).opacity(pose.shadow)
         }
     }
 
@@ -162,8 +181,10 @@ struct PlunkFigure: View {
                     Circle().fill(.white).frame(CGRect(x: eye.x - 3.5, y: eye.y - 4.5, width: 4.5, height: 4.5))
                     Circle().fill(.white.opacity(0.7)).frame(CGRect(x: eye.x + 1, y: eye.y + 2, width: 2.2, height: 2.2))
                 }
-                .scaleEffect(x: pose.eyes, y: pose.eyes * max(0.12, pose.lids), anchor: center).opacity(1 - pose.joy)
+                .scaleEffect(x: pose.eyes, y: pose.eyes * max(0.12, pose.lids), anchor: center).opacity(1 - max(pose.joy, pose.strain))
                 Mouth(curve: -1).stroke(Theme.face, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).frame(CGRect(x: eye.x - 5, y: eye.y - 4, width: 10, height: 9)).opacity(pose.joy)
+                Squeeze().stroke(Theme.face, style: StrokeStyle(lineWidth: 3.2, lineCap: .round, lineJoin: .round)).frame(CGRect(x: eye.x - 4.5, y: eye.y - 4.5, width: 9, height: 9))
+                    .scaleEffect(x: eye.x < 50 ? 1 : -1, anchor: center).opacity(pose.strain)
                 Capsule().fill(Theme.face).frame(CGRect(x: eye.x - 4.5, y: eye.y - 13 - pose.brows * 1.5, width: 9, height: 2.6))
                     .rotationEffect(.degrees((eye.x < 50 ? 1 : -1) * min(0, pose.brows) * 20), anchor: UnitPoint(x: center.x, y: (eye.y - 12) / PlunkGrid.size.height)).opacity(min(1, abs(pose.brows)))
             }
@@ -179,9 +200,9 @@ struct PlunkFigure: View {
 
     private var arms: some View {
         ZStack(alignment: .topLeading) {
-            magnifier.scaleEffect(0.5 + pose.glass * 0.5).opacity(pose.glass).position(x: pose.right.x, y: pose.right.y)
+            magnifier.scaleEffect(0.5 + pose.glass * 0.7).opacity(pose.glass).position(x: pose.right.x, y: pose.right.y)
             // The finger, under the hand.
-            Capsule().fill(Theme.cupShade).frame(width: 7.5, height: 15).offset(y: 9 * pose.point).rotationEffect(.degrees(12)).opacity(pose.point).position(x: pose.right.x, y: pose.right.y)
+            Capsule().fill(Theme.cupShade).frame(width: 7.5, height: 15).offset(y: 9 * pose.point).rotationEffect(.degrees(pose.pointAngle)).opacity(pose.point).position(x: pose.right.x, y: pose.right.y)
             ForEach([0, 1], id: \.self) { i in
                 let hand = i == 0 ? pose.left : pose.right
                 Arm(shoulder: PlunkGrid.shoulders[i], hand: hand).stroke(Theme.cupShade, style: StrokeStyle(lineWidth: 6, lineCap: .round))
@@ -197,7 +218,7 @@ struct PlunkFigure: View {
             Capsule().fill(Theme.woodShade).frame(width: 5, height: 20).offset(y: -9)
             Circle().fill(.white.opacity(0.28)).overlay { Circle().strokeBorder(Theme.wood, lineWidth: 3.5) }.frame(width: 31, height: 31).offset(y: -31)
         }
-        .rotationEffect(.degrees(-42))
+        .rotationEffect(.degrees(pose.glassAngle))
     }
 
     private var burst: some View {

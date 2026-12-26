@@ -43,7 +43,7 @@ extension FileModel {
         func ids(_ n: Int) -> [FileID] { (0..<n).map { FileID(path: "/x/\($0)", stat()) } }
         func problem(_ u: URL, _ f: [Finding], _ c: Completeness = .complete, note: String? = nil) -> FileProblem { FileProblem(url: u, findings: f, completeness: c, note: note) }
         func plain(_ r: Reason) -> Finding { Finding(reason: r, remedy: .explainOnly) }
-        let notes = url("Notes.pdf"), long = url("A very long file name that keeps going नमस्ते दुनिया and does not stop.mp4"), project = url("node_modules")
+        let notes = url("Notes.pdf"), long = url("A very long file name that keeps going नमस्ते दुनिया and does not stop.mp4"), project = URL(fileURLWithPath: "/Users/me/Documents/node_modules", isDirectory: true)
         let preview = blocker("Preview", .app, "/System/Applications/Preview.app/Contents/MacOS/Preview", [.openFile(notes.path)], bundle: "/System/Applications/Preview.app")
         let host = HostApp(name: "Terminal", identity: preview.processes[0])
         let shell = blocker("zsh", .shell, "/bin/zsh", [.workingFolder(project.path)], quit: false, host: host)

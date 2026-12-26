@@ -119,7 +119,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if free - room != state.spare { state.spare = free - room }
     }
 
-    func windowWillClose(_ notification: Notification) { sounds.isShown = false }
+    func windowWillClose(_ notification: Notification) { (sounds.isShown, state.isShown) = (false, false) }
     func windowWillStartLiveResize(_ notification: Notification) { heightBeforeDrag = panel.frame.height }
     func windowDidResize(_ notification: Notification) {
         guard panel.inLiveResize else { return }
@@ -219,12 +219,13 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     func open(under icon: NSRect?, takesFocus: Bool = true) {
         let show = { [panel] in takesFocus ? panel.makeKeyAndOrderFront(nil) : panel.orderFrontRegardless() }
         panel.level = .floating
-        sounds.isShown = true
+        (sounds.isShown, state.isShown) = (true, true)
         sounds.refresh()
         focus.updateAges()
         guard !panel.isVisible else { sleep.refresh(); return show() }
         keepFresh()
         forgetOldResults()
+        SceneIcons.forget()
         model.refresh()
         ports.refresh()
         sleep.refresh()

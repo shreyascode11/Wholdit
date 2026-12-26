@@ -39,7 +39,8 @@ struct PanelView: View {
         let card = card, mood = panel.isOver ? .eager : card.scene.mood
         VStack(spacing: 0) {
             TopBar(card: card) { panel.showsSettings = true }
-            PlunkView(mood: mood, panel: panel).frame(height: panel.sceneHeight)
+            SceneView(spec: card.scene, mood: mood, panel: panel, scale: min(panel.sceneHeight / Theme.scene.height, width / Theme.sceneNeeds))
+                .frame(maxWidth: .infinity).frame(height: panel.sceneHeight)
             if scrolls { ScrollView { content(card) }.scrollBounceBehavior(.basedOnSize) } else { content(card) }
         }
         .font(Theme.body)
