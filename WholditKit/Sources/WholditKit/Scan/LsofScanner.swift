@@ -30,6 +30,8 @@ public protocol OpenFileScanning: Sendable {
     /// Every listening port we are allowed to see.
     func listeners() async -> ScanResult
     func workingFolders(of pids: [pid_t]) async -> [pid_t: String]
+    /// Everything in the Trash that one of the user's programs has open.
+    func trash() async -> ScanResult
 }
 
 public struct LsofScanner: OpenFileScanning {
@@ -48,6 +50,16 @@ public struct LsofScanner: OpenFileScanning {
         let list = pids.map(String.init).joined(separator: ",")
         let found = await scan(["-a", "-p", list, "-d", "cwd", "-F0n"], .seconds(5)).processes
         return Dictionary(found.compactMap { p in p.files.first.map { (p.pid, $0.name) } }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The Trash can't be given to lsof, because we may not open it. So this asks for all open files and keeps those.
+    public func trash() async -> ScanResult {
+        let all = await scan(["-F0pcLfan", "-u", String(getuid())], .seconds(10))
+        let inTrash = all.processes.compactMap { p in
+            let files = p.files.filter { Trash.contains($0.name) }
+            return files.isEmpty ? nil : OpenFileProcess(pid: p.pid, command: p.command, user: p.user, files: files)
+        }
+        return ScanResult(processes: inTrash, status: all.status)
     }
 
     private func scan(_ arguments: [String], _ timeout: Duration) async -> ScanResult {

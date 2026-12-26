@@ -3,6 +3,8 @@
 ## 0.5.0 (not released)
 
 **New**
+- "Check the Trash" names the app that keeps the Trash from emptying, even an app that you trashed while it was running. No permission needed. It says "Bin" where Finder does.
+- Right-click any file, folder or drive in Finder and choose "Check with Wholdit".
 - "Who made that sound?" names the app behind a beep, a notification or anything else that used the speakers in the last 10 minutes. It never uses the microphone.
 - In Brave and Chrome it also names the tab that is playing. Pause it, close it, or quit the whole browser. Needs the Accessibility permission, which Wholdit asks for only when you use this.
 - Drag any edge or corner to resize the window. Wholdit remembers the size, and Settings has a Reset button.

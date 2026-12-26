@@ -146,7 +146,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     /// After "Show Word" or "Open System Settings", the window would lie on top of what it just showed.
     /// When the user switches apps, it stays, because they may be getting something to drop on it.
     @objc private func otherAppCameForward() {
-        guard panel.isVisible, panel.level == .floating else { return }
+        guard panel.isVisible, panel.level == .floating, !state.staysInFront else { return }
         Task { [panel] in
             try? await Task.sleep(for: .milliseconds(700)) // macOS counts a click up to half a second late
             if panel.wasUsedLast { panel.level = .normal }
@@ -169,14 +169,14 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     }
     func close() { panel.close() }
     /// A drop always wins over whatever was being looked at.
-    func drop(_ urls: [URL]) {
+    func drop(_ urls: [URL], asksFirst: Bool = false) {
         state.showsSettings = false
         preferences.hasSeenWelcome = true
         if !ports.state.isIdle { ports.reset() }
         if !files.state.isIdle { files.reset() }
         if !sleep.state.isIdle { sleep.reset() }
         if !sounds.state.isIdle { sounds.reset() }
-        if !model.drop(urls) {
+        if !model.drop(urls, asksFirst: asksFirst) {
             if !model.state.isIdle { model.reset() }
             files.check(urls)
         }

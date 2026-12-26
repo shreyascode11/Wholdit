@@ -12,6 +12,7 @@ struct FakeScanner: OpenFileScanning {
     func port(_ port: UInt16) async -> ScanResult { result }
     func listeners() async -> ScanResult { result }
     func workingFolders(of pids: [pid_t]) async -> [pid_t: String] { folders.filter { pids.contains($0.key) } }
+    func trash() async -> ScanResult { result }
 }
 struct FakeProbe: PortProbing { let state: PortAvailability; func state(of port: UInt16) -> PortAvailability { state } }
 
@@ -25,6 +26,7 @@ final class StepScanner: OpenFileScanning, @unchecked Sendable {
     func port(_ port: UInt16) async -> ScanResult { next() }
     func listeners() async -> ScanResult { ScanResult(processes: [], status: .finished) }
     func workingFolders(of pids: [pid_t]) async -> [pid_t: String] { [:] }
+    func trash() async -> ScanResult { next() }
 }
 final class StepProbe: PortProbing, @unchecked Sendable {
     private let lock = NSLock(); private var steps: [PortAvailability]

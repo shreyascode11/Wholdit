@@ -30,6 +30,13 @@ targets:
         NSDesktopFolderUsageDescription: &files Wholdit looks at the file or folder you gave it, to find out what is stopping you from deleting it. It never deletes or moves your files.
         NSDocumentsFolderUsageDescription: *files
         NSDownloadsFolderUsageDescription: *files
+        # Right-click in Finder. The method is in WholditApp.swift, and the wording is checked against Labels by a test.
+        NSServices:
+          - NSMenuItem: {default: Check with Wholdit}
+            NSMessage: checkWithWholdit
+            NSPortName: Wholdit
+            NSRequiredContext: {}
+            NSSendFileTypes: [public.item]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.wholdit.Wholdit

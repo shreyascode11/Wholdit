@@ -24,9 +24,11 @@ public enum Labels {
     public static func ejectName(_ name: String) -> String { "Eject \(Sentences.clean(name))" }
     public static func alsoEjects(_ names: [String]) -> String { "Also ejects \(list(names))" }
     public static func confirm(_ volume: Volume, _ others: [String]) -> String {
-        "\(Sentences.clean(volume.name)) shares a disk with \(list(others)). They all eject together."
+        others.isEmpty ? "If something is holding it, I'll tell you what." : "\(Sentences.clean(volume.name)) shares a disk with \(list(others)). They all eject together."
     }
-    public static let ejectAll = "Eject all of them"
+    public static func confirmEject(_ others: [String]) -> String { others.isEmpty ? eject : "Eject all of them" }
+    /// Also in project.yml, for Finder's menu.
+    public static let service = "Check with Wholdit"
     public static func ejecting(_ v: Volume) -> String { "Ejecting \(Sentences.clean(v.name))…" }
     public static func scrollHint(_ count: Int) -> String { "Scroll to see all \(count)." }
     public static let looking = "If something is holding it, I'll find out what."
@@ -241,6 +243,7 @@ public enum Labels {
 
     /// Short enough for a headline. The full name is in Finder.
     static func short(_ url: URL) -> String {
+        if Trash.isTrash(url) { return "the \(Trash.name)" }
         let name = Sentences.clean(url.lastPathComponent)
         return name.count > 36 ? "\(name.prefix(20))…\(name.suffix(12))" : name
     }
@@ -248,17 +251,22 @@ public enum Labels {
     public static func fileProgress(_ checked: Int?) -> String {
         checked.map { "Still looking. \(Sentences.things($0)) checked so far." } ?? "Looking for what's holding it…"
     }
-    public static func nothingFoundText(_ url: URL) -> String { "Try deleting \(short(url)) again. I can't see what macOS itself or other users have open." }
-    public static func tryDeleting(_ url: URL) -> String { Practice.isPractice(url) ? practiceDone : "Try deleting \(short(url)) now." }
+    public static let checkTrash = "Check the \(Trash.name)"
+    public static let openTrash = "Open the \(Trash.name)"
+    public static func nothingFoundHeadline(_ url: URL) -> String { Trash.isTrash(url) ? "Nothing in the \(Trash.name) is open" : nothingFound }
+    public static let trashIsClosed = "Try emptying it now. If it still fails, open the \(Trash.name) and drag the item that won't go onto this window. macOS doesn't let me look inside by myself."
+    public static func nothingFoundText(_ url: URL) -> String { Trash.isTrash(url) ? trashIsClosed : "Try deleting \(short(url)) again. I can't see what macOS itself or other users have open." }
+    public static func tryDeleting(_ url: URL) -> String { Practice.isPractice(url) ? practiceDone : Trash.isTrash(url) || Trash.contains(url.path) ? "Try emptying the \(Trash.name) now." : "Try deleting \(short(url)) now." }
 
     public static func headline(_ p: FileProblem) -> String {
         let name = short(p.url), holders = p.findings.compactMap(\.blocker)
         if case .missing? = p.findings.first?.reason { return "\(name) isn't there" }
-        guard let first = holders.first, holders.count == p.findings.count else { 
+        guard let first = holders.first, holders.count == p.findings.count else {
             if !p.findings.isEmpty { return "Why “\(name)” won't delete" }
-            return p.completeness == .complete ? nothingFound : "No answer for “\(name)” yet"
+            return p.completeness == .complete ? nothingFoundHeadline(p.url) : Trash.isTrash(p.url) ? "No answer for the \(Trash.name) yet" : "No answer for “\(name)” yet"
         }
         if holders.count == 1, first.evidence == [.isRunning] { return String(Sentences.held(first).dropLast()) }
+        if Trash.isTrash(p.url), holders.count == 1 { return "\(Sentences.clean(first.displayName)) is using something in the \(Trash.name)" }
         return holders.count == 1 ? "\(Sentences.clean(first.displayName)) is using \(name)" : "\(holders.count) things are using \(name)"
     }
     public static func explain(_ f: Finding) -> String {
@@ -285,7 +293,7 @@ public enum Labels {
         case .found(let p): p.note ?? headline(p)
         case .confirmingUnlock(_, let items): unlockQuestion(items.count)
         case .waiting(_, let b, let stage): stage == .asked ? waitingHeadline(b) : waitingForFile(b, stage)
-        case .clear: nothingFound
+        case .clear(let url): nothingFoundHeadline(url)
         case .free(let url): "\(fileIsFree). \(tryDeleting(url))"
         }
     }

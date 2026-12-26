@@ -125,6 +125,7 @@ Notes:
 - For an app bundle, leave out parts of macOS that have its files open. Notification Center reads texts from Chrome, and that never stops Chrome from being deleted.
 - For a shortcut (symlink), don't run lsof. It would report who has the original open.
 - The Trash is privacy-protected. Dropping a file from the Trash gives access to that file (seen on macOS 27.2.1). Never require Full Disk Access in v1.
+- **"Check the Trash"** can't point lsof at the folder. `LsofScanner.trash()` lists all open files of the user (about 18,000 in 0.25 seconds) and keeps those for which `Trash.contains` is true: `~/.Trash`, iCloud Drive's, and `.Trashes/<user>` on other drives. The other files are dropped at once and never shown.
 
 ## Case 3: ports
 

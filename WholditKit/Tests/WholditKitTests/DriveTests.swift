@@ -50,6 +50,18 @@ final class FakeQuitter: ProcessQuitting {
     }
     let row = OpenFileProcess(pid: 50, command: "VLC", user: "user", files: [OpenFile(descriptor: .open("3"), access: "r", name: "/Volumes/USB/lecture.mp4")])
 
+    /// "Check with Wholdit" in Finder must not eject anything by surprise.
+    @Test func checkingADriveFromFinderAsksBeforeEjecting() async throws {
+        let d = FakeDisks([drive("USB")], [.ejected]); let m = model(d)
+        m.drop([drive("USB").url], asksFirst: true)
+        guard case .confirming(let v, let others) = m.state else { Issue.record("\(m.state)"); return }
+        #expect(d.asked.isEmpty); #expect(others.isEmpty); #expect(Labels.confirmEject(others) == "Eject")
+        m.eject(v); try await settle(m) { $0.isDone }; #expect(d.asked == ["USB"])
+    }
+    @Test func finderShowsTheSameWords() throws {
+        let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../project.yml").standardizedFileURL
+        #expect(try String(contentsOf: project, encoding: .utf8).contains("default: \(Labels.service)"))
+    }
     /// A drive that is failing can keep macOS busy for half a minute.
     @Test func aSlowEjectCanBeLeftAloneAndIsForgotten() async throws {
         let d = FakeDisks([drive("USB")], [.failed("slow"), .ejected], delay: .milliseconds(80)); let m = model(d)

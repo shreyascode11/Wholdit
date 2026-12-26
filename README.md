@@ -44,7 +44,7 @@ Is it one of your forty browser tabs? In Brave and Chrome, Wholdit names the tab
 </td>
 </tr>
 <tr>
-<td valign="top"><b>Files.</b> Open in an app, locked, no permission, or protected by macOS? Each one needs a different fix. Drop the file on Wholdit to find out which it is.</td>
+<td valign="top"><b>Files.</b> Open in an app, locked, no permission, or protected by macOS? Each one needs a different fix. Drop the file on Wholdit to find out which it is, or right-click it in Finder and choose <b>Check with Wholdit</b>. Trash won't empty? <b>Check the Trash</b> names the app that holds it.</td>
 <td valign="top"><b>Ports.</b> See which project is using a port and free it without a Terminal command. If something starts it again, Wholdit says so.</td>
 </tr>
 </table>

@@ -43,6 +43,7 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 
 ## Drives
 
+- "Check with Wholdit" in Finder asks before it ejects a drive. Only a drop or the **Eject** button ejects right away.
 - Never force an eject in v1. Don't offer it as a fallback.
 - Never say "Safe to unplug" on a timeout, a guess, or because the volume disappeared from a list.
 - If another program ejected it, say "Safe to unplug" only when macOS reported the release while the hardware was still there, and nothing else on that disk is mounted.
@@ -73,6 +74,8 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 - "Copy report" (for bug reports) replaces the home folder with `~` and shows the text before copying.
 - **Sound:** Wholdit learns which program uses the speakers, never what is playing. From the system log it reads only two kinds of lines: who asked for a short sound, and which app showed a notification. Not the text of notifications. Nothing is saved.
 - **Browser tabs:** only with the Accessibility permission, only while the window is open, and only in a browser that uses the speakers at that moment. Wholdit reads the names of its tabs and the buttons on them. It never goes into a web page, and tab names are never logged or saved.
+
+- **The Trash:** to find what is open in it, Wholdit goes through the list of all files that the user's apps have open. It keeps only those in the Trash. The rest is never shown or saved.
 
 ## Browser tabs
 

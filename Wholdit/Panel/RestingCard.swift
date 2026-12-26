@@ -10,6 +10,7 @@ struct RestingCard: View {
     let isOver: Bool
     let rowsShown: Double
     let onChoose: ([URL]) -> Void
+    let onTrash: () -> Void
     let onSettings: () -> Void
 
     var body: some View {
@@ -43,7 +44,11 @@ struct RestingCard: View {
     private var dropArea: some View {
         VStack(spacing: Theme.tight * 2) {
             Text(isOver ? Labels.dropNow : Labels.dropHint).foregroundStyle(isOver ? Color.primary : Theme.quiet)
-            Button(Labels.chooseFile, action: choose).buttonStyle(PanelButtonStyle())
+            HStack(spacing: Theme.tight * 2) {
+                Button(Labels.chooseFile, action: choose)
+                Button(Labels.checkTrash, action: onTrash)
+            }
+            .buttonStyle(PanelButtonStyle())
         }
         .padding(.vertical, Theme.gap)
         .frame(maxWidth: .infinity)

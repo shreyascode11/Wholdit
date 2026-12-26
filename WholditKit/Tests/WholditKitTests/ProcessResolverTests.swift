@@ -57,6 +57,14 @@ import Testing
         #expect(resolver([xpc, main], [10: app("Google Chrome", "/Users/x/Google Chrome.app")]).resolve(31)?.quitTarget == nil, "another copy on the disk")
         #expect(resolver([xpc, snap("\(chrome)/Contents/MacOS/Google Chrome", pid: 10, uid: 502)], [10: app("Google Chrome", chrome)]).resolve(31)?.quitTarget == nil, "another user's")
     }
+    /// Paths as macOS 27.2 gave them for an app that was put in the Trash while it was running.
+    @Test func anAppThatWasTrashedWhileItRunsCanStillBeQuit() throws {
+        let trash = "/Users/user/.Trash/WholditTest.app"
+        let p = try #require(resolver([snap("\(trash)/Contents/MacOS/WholditTest", pid: 80)], [80: app("WholditTest", "/private/tmp/WholditTest.app")]).resolve(80))
+        #expect(p.displayName == "WholditTest"); #expect(p.quitTarget?.pid == 80)
+        let helper = "\(trash)/Contents/Frameworks/Helper.app/Contents/MacOS/Helper"
+        #expect(resolver([snap(helper, pid: 81)], [81: app("Helper", "/private/tmp/WholditTest.app/Contents/Frameworks/Helper.app")]).resolve(81)?.quitTarget == nil, "a helper isn't the app")
+    }
     @Test func systemNamesOnlyForRealSystemPaths() throws {
         let r = resolver([snap("/System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds", pid: 40, uid: 0), snap("/Users/user/bin/mds", pid: 41)])
         #expect(r.resolve(40)?.displayName == "Spotlight"); #expect(r.resolve(40)?.kind == .system)

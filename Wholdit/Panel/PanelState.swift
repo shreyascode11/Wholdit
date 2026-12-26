@@ -37,6 +37,10 @@ import Observation
     @ObservationIgnored var onLayout: (() -> Void)?
     /// There is a result to see, in case the window had stepped aside.
     @ObservationIgnored var onResult: (() -> Void)?
+    /// The app that is about to come forward has something to drag onto this window.
+    @ObservationIgnored private var staysUntil: TimeInterval = 0
+    func stayInFront() { staysUntil = ProcessInfo.processInfo.systemUptime + 3 }
+    var staysInFront: Bool { ProcessInfo.processInfo.systemUptime < staysUntil }
     private var screenHeight: CGFloat = 1000
 
     func greet() { greets = true; opened += 1 }

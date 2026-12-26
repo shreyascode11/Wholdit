@@ -61,6 +61,8 @@ extension FileModel {
             ("file-missing", .found(problem(notes, [plain(.missing)]))), ("file-unknown", .found(problem(notes, [plain(.notAllowed)]))),
             ("file-partial", .found(problem(project, [], .partial("it took too long")))), ("file-first-of-many", .found(problem(notes, [locked], note: Sentences.oneAtATime))),
             ("file-waiting", .waiting(problem(notes, [held]), for: preview, stage: .asked)), ("file-clear", .clear(notes)), ("file-free", .free(long)),
+            ("trash-checking", .inspecting(Trash.folder, checked: nil)), ("trash-open", .found(problem(Trash.folder, [held]))), ("trash-two", .found(problem(Trash.folder, [held, inside]))),
+            ("trash-clear", .clear(Trash.folder)), ("trash-free", .free(Trash.folder)),
         ]
         return states.map { name, state in let m = FileModel(); m.state = state; return (name, m) }
     }

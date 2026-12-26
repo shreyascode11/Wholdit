@@ -5,6 +5,7 @@ import WholditKit
 struct FileCard: View {
     let files: FileModel
     let onEject: (URL) -> Void
+    @Environment(PanelState.self) private var panel: PanelState?
 
     var body: some View {
         switch files.state {
@@ -20,8 +21,11 @@ struct FileCard: View {
             WaitingCard(blocker: blocker, stage: stage, text: Labels.waitingForFile(blocker, stage),
                         onShow: { files.show($0) }, onStop: { files.stopWaiting() }, onForce: { files.forceQuit(blocker, userConfirmed: true) }).id(blocker.id)
         case .clear(let url):
-            Message(title: Labels.nothingFound, text: Labels.nothingFoundText(url))
-            Actions { Button(Labels.checkAgain) { files.check([url]) } } main: { Button(Labels.done) { files.reset() } }
+            Message(title: Labels.nothingFoundHeadline(url), text: Labels.nothingFoundText(url))
+            Actions {
+                Button(Labels.checkAgain) { files.check([url]) }
+                if Trash.isTrash(url) { Button(Labels.openTrash) { panel?.stayInFront(); NSWorkspace.shared.open(url) } }
+            } main: { Button(Labels.done) { files.reset() } }
         case .free(let url):
             Message(title: Labels.fileIsFree, text: Labels.tryDeleting(url))
             Actions { EmptyView() } main: { Button(Labels.done) { files.reset() } }

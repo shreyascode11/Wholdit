@@ -47,12 +47,13 @@ import Observation
     // MARK: What the user can do
 
     /// `false` when it isn't a drive.
-    @discardableResult public func drop(_ urls: [URL]) -> Bool {
+    /// `asksFirst` is for places where people don't expect an eject right away.
+    @discardableResult public func drop(_ urls: [URL], asksFirst: Bool = false) -> Bool {
         let all = disks.mounted()
         guard let url = urls.first, let volume = all.first(where: { $0.url.standardizedFileURL.path == url.standardizedFileURL.path }) else { return false }
         guard VolumeRules.mayEject(volume, among: all) else { become(.failed(Sentences.notEjectable(volume.name))); return true }
         let others = others(than: volume, among: all)
-        if others.isEmpty { eject(volume) } else { become(.confirming(volume, others: others)) }
+        if others.isEmpty, !asksFirst { eject(volume) } else { become(.confirming(volume, others: others)) }
         return true
     }
 

@@ -40,9 +40,18 @@ import WholditKit
         model.onNoticed = { [weak self] in self?.panel?.showNotice(under: self?.icon?.frameOnScreen) }
         watcher = EjectWatcher { [model] news in Task { @MainActor in model.noticed(news) } }
         sounds.start()
+        NSApp.servicesProvider = self
         // The icon needs a moment to appear. If it stays hidden, the window is the only way in. But nobody asked for a window at login.
         let isLogin = Self.wasOpenedAtLogin
         Task { try? await Task.sleep(for: .seconds(1)); if !preferences.hasSeenWelcome || !isLogin && icon?.frameOnScreen == nil { openPanel() } }
+    }
+
+    /// "Check with Wholdit" in Finder's right-click menu. The name has to match project.yml.
+    @objc func checkWithWholdit(_ pasteboard: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
+        let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        guard !urls.isEmpty else { return }
+        openPanel()
+        panel?.drop(urls, asksFirst: true)
     }
 
     /// macOS says so in the event that opens the app. Only valid while launching.

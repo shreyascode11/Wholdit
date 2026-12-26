@@ -47,6 +47,12 @@ public struct FileInspector: Sendable {
         return only(findings, Self.completeness(scan.status, report))
     }
 
+    /// What is in the Trash and open. Locks can't be seen from outside, so "nothing found" says nothing about those.
+    public func inspectTrash() async -> Diagnosis {
+        let scan = await scanner.trash()
+        return Diagnosis(target: .item(Trash.folder), findings: builder.blockers(from: scan.processes).map(Self.finding), completeness: Self.completeness(scan.status, TreeReport()))
+    }
+
     private static func lockFindings(_ facts: ItemFacts, _ report: TreeReport) -> [Finding] {
         let isLocked = ItemFacts.isLocked(facts.flags), isMine = facts.owner == facts.user
         let mine = (isLocked && isMine ? [facts.item] : []) + report.locked

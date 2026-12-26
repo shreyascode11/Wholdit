@@ -70,7 +70,13 @@ public struct ProcessResolver: Sendable {
     /// so without such a parent it's the running app from that bundle, but only when there is exactly one.
     private func owner(of start: ProcessSnapshot, bundle: String) -> ProcessIdentity? {
         func isMain(_ app: AppInfo?) -> Bool { app?.bundlePath.map(ProcessGuard.standardized) == bundle }
-        if let parent = chain(from: start).first(where: { isMain(apps.app(for: $0.identity.pid)) }) { return parent.identity }
+        // An app that was moved while it runs, such as into the Trash, is still listed at its old place.
+        func isMovedMain(_ step: ProcessSnapshot) -> Bool {
+            guard let old = apps.app(for: step.identity.pid)?.bundlePath, !AppPath.isNested(old) else { return false }
+            return AppPath.baseName((ProcessGuard.standardized(step.identity.executablePath) as NSString).deletingLastPathComponent) == "MacOS"
+                && ProcessGuard.standardized(step.identity.executablePath).hasPrefix(bundle + "/Contents/MacOS/")
+        }
+        if let parent = chain(from: start).first(where: { isMain(apps.app(for: $0.identity.pid)) || isMovedMain($0) }) { return parent.identity }
         let running = apps.all().filter { isMain($0.value) }.map(\.key)
         return running.count == 1 ? processes.snapshot(of: running[0])?.identity : nil
     }

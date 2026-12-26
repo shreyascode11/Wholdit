@@ -263,6 +263,20 @@ Each claim was compared with the code, and measured where possible.
 | Unlocking thousands of files blocks the app | False. 4,003 files take 0.07 s |
 | The window opens at every login when the icon is hidden | **True.** Fixed, but not tried with a real login |
 
+## The Trash and Finder's right-click menu (26 December 2026, macOS 27.2.1)
+
+Tried with our own files and a small test app in the real Trash.
+
+| Question | Answer |
+|---|---|
+| Can an app list the Trash? | No, "Operation not permitted". Also not after the user chose a folder in the file picker, which can't even be opened at the Trash |
+| Does lsof name open files in the Trash? | **Yes**, without any permission, whether they were opened before or after they were trashed |
+| Is it always called "Trash"? | No. Finder says **"Bin"** in British, Indian and Australian English, and "Trash" in its other English versions. Wholdit picks the word the way Finder picks its language. `FileManager.displayName` says "Trash" even where Finder says "Bin", so don't use it |
+| An app that is trashed while it runs | `proc_pidpath` and lsof give the new place, `NSRunningApplication.bundleURL` the old one. So it had no "Quit" button at first. Fixed |
+| Can locked items be found from outside? | No. That needs a drop of the item |
+| Finder's right-click menu | "Check with Wholdit" appears directly in the menu for a file, from a build that was opened once |
+| Opening Wholdit through that menu | Works also when it isn't running, 10 of 10 times. The first failures came from our test tool, which cleared its clipboard too early |
+
 ## Hand tests still open
 
 Results go here.

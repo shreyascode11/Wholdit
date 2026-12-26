@@ -91,14 +91,14 @@ struct PanelView: View {
         switch model.state {
         case .idle:
             if !files.state.isIdle { FileCard(files: files) { model.drop([$0]) } } else if !sleep.state.isIdle { SleepCard(sleep: sleep) } else if !sounds.state.isIdle { SoundCard(sounds: sounds) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
-                RestingCard(model: model, ports: ports, sleep: sleep, sounds: sounds, preferences: preferences, isOver: panel.isOver, rowsShown: panel.rowsShown(portsOpen: preferences.showsPorts), onChoose: onChoose) {
+                RestingCard(model: model, ports: ports, sleep: sleep, sounds: sounds, preferences: preferences, isOver: panel.isOver, rowsShown: panel.rowsShown(portsOpen: preferences.showsPorts), onChoose: onChoose, onTrash: { files.checkTrash() }) {
                     preferences.refreshLoginItem()
                     panel.showsSettings = true
                 }
             }
         case .confirming(let volume, let others):
             Message(title: "\(Labels.ejectName(volume.name))?", text: Labels.confirm(volume, others))
-            Actions { Button(Labels.cancel) { model.reset() }.keyboardShortcut(.cancelAction) } main: { Button(Labels.ejectAll) { model.eject(volume) } }
+            Actions { Button(Labels.cancel) { model.reset() }.keyboardShortcut(.cancelAction) } main: { Button(Labels.confirmEject(others)) { model.eject(volume) } }
         case .inspecting(let volume):
             Message(title: Labels.ejecting(volume), text: Labels.looking, isBusy: true)
             StopWhenSlow { model.reset() }

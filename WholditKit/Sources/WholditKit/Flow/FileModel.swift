@@ -69,6 +69,7 @@ public enum FileState: Sendable {
         look(at: url, note: urls.count > 1 ? Sentences.oneAtATime : nil, afterFix: false)
     }
 
+    public func checkTrash() { look(at: Trash.folder, note: nil, afterFix: false) }
     public func checkAgain() { if let url = state.problem?.url { look(at: url, note: nil, afterFix: false) } }
 
     /// Asks first when it is more than one item.
@@ -111,7 +112,7 @@ public enum FileState: Sendable {
 
     private func look(at url: URL, note: String?, afterFix: Bool) {
         run(.inspecting(url, checked: nil)) { model, turn in
-            let diagnosis = await model.inspector.inspect(url) { [weak model] count in
+            let diagnosis = Trash.isTrash(url) ? await model.inspector.inspectTrash() : await model.inspector.inspect(url) { [weak model] count in
                 Task { @MainActor in
                     guard let model, model.isCurrent(turn), model.state.isBusy else { return }
                     model.state = .inspecting(url, checked: count)
