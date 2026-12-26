@@ -10,6 +10,12 @@ public struct Volume: Sendable, Hashable, Identifiable {
     public let isInternal: Bool?
     public let isRoot: Bool
     public let isVisible: Bool
+    /// `nil` when it's one we don't know.
+    public var format: DriveFormat?
+    public var isReadOnly = false
+    /// Its own name in the system, such as `disk4s1`, and the size of the whole disk under it.
+    var device: String?
+    var diskBytes: Int64?
     /// The same for everything that ejects together.
     var diskKey: String { disk ?? id }
 }

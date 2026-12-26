@@ -16,22 +16,27 @@ public struct VolumeInspector: Sendable {
             let url = URL(fileURLWithPath: path, isDirectory: true)
             let visible = row.f_flags & UInt32(MNT_DONTBROWSE) == 0
             let values = visible ? try? url.resourceValues(forKeys: [.volumeNameKey, .volumeIsInternalKey]) : nil
-            return Volume(url: url, name: values?.volumeName ?? url.lastPathComponent,
-                          disk: device.hasPrefix("/dev/") ? Self.physicalDisk(String(device.dropFirst(5))) : nil,
+            let name = device.hasPrefix("/dev/") ? String(device.dropFirst(5)) : nil, disk = name.flatMap(Self.physicalDisk)
+            var volume = Volume(url: url, name: values?.volumeName ?? url.lastPathComponent,
+                          disk: disk?.name,
                           isInternal: values?.volumeIsInternal, isRoot: path == "/", isVisible: visible)
+            volume.format = DriveFormat(type: withUnsafeBytes(of: &row.f_fstypename, Self.text), subtype: row.f_fssubtype)
+            volume.isReadOnly = row.f_flags & UInt32(MNT_RDONLY) != 0
+            (volume.device, volume.diskBytes) = (name, disk?.bytes)
+            return volume
         }
     }
 
     private static func text(_ bytes: UnsafeRawBufferPointer) -> String { String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self) }
 
     /// Walks up to the last whole disk. An APFS volume sits on a virtual disk, which sits on the real one.
-    static func physicalDisk(_ bsdName: String) -> String? {
+    static func physicalDisk(_ bsdName: String) -> (name: String, bytes: Int64)? {
         guard let matching = IOBSDNameMatching(kIOMainPortDefault, 0, bsdName) else { return nil }
         var entry = IOServiceGetMatchingService(kIOMainPortDefault, matching)
-        var top: String?
+        var top: (String, Int64)?
         while entry != 0 {
             func property(_ key: String) -> Any? { IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() }
-            if IOObjectConformsTo(entry, "IOMedia") != 0, property("Whole") as? Bool == true, let name = property("BSD Name") as? String { top = name }
+            if IOObjectConformsTo(entry, "IOMedia") != 0, property("Whole") as? Bool == true, let name = property("BSD Name") as? String { top = (name, (property("Size") as? NSNumber)?.int64Value ?? 0) }
             var parent: io_registry_entry_t = 0
             let found = IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent) == KERN_SUCCESS
             IOObjectRelease(entry)
