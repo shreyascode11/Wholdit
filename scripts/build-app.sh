@@ -26,7 +26,7 @@ P
 swift build --package-path "$WORK" --product Wholdit
 cp "$(swift build --package-path "$WORK" --show-bin-path)/Wholdit" "$APP/Contents/MacOS/Wholdit"
 sed -e 's/\$(EXECUTABLE_NAME)/Wholdit/; s/\$(PRODUCT_BUNDLE_IDENTIFIER)/dev.wholdit.Wholdit/; s/\$(PRODUCT_NAME)/Wholdit/; s/\$(PRODUCT_BUNDLE_PACKAGE_TYPE)/APPL/; s/\$(DEVELOPMENT_LANGUAGE)/en/' Wholdit/Info.plist > "$APP/Contents/Info.plist"
-cp Wholdit/Resources/AppIcon.icns "$APP/Contents/Resources/"
+cp Wholdit/Resources/AppIcon.icns LICENSE "$APP/Contents/Resources/"
 codesign --force --options runtime --sign - "$APP"
 scripts/sign-local.sh "$APP" || echo "Not signed with the local certificate, so macOS will ask for permissions again after every build." >&2
 echo "$APP"

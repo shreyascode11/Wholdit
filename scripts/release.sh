@@ -1,9 +1,12 @@
 #!/bin/sh
 # Makes the file people download: build/release/Wholdit.zip
 #   scripts/release.sh --check   build and check only. Needs no Apple account
+#   scripts/release.sh --free    also needs none: signs with this Mac's own certificate, so Apple doesn't know the app,
+#                              and people have to allow it once under System Settings, Privacy & Security
 #   scripts/release.sh           also signs and notarizes. One-time setup: a Developer ID certificate, and
 #                              xcrun notarytool store-credentials wholdit-notary
 set -e
+case "$1" in ""|--check|--free) ;; *) echo "Unknown option: $1" >&2; exit 1 ;; esac
 cd "$(dirname "$0")/.."
 OUT=$PWD/build/release
 APP=$OUT/Wholdit.app
@@ -13,8 +16,10 @@ fail() { echo "✗ $1" >&2; exit 1; }
 IDENTITY=-
 if [ "$1" != "--check" ]; then
   [ -z "$(git status --porcelain)" ] || fail "There are uncommitted changes. Commit them first, so the release matches the source."
+fi
+if [ -z "$1" ]; then
   IDENTITY=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
-  [ -n "$IDENTITY" ] || fail "No Developer ID certificate on this Mac. It comes with the Apple Developer Program. To only build and check, use --check."
+  [ -n "$IDENTITY" ] || fail "No Developer ID certificate on this Mac. It comes with the Apple Developer Program. To release without Apple, use --free. To only build and check, use --check."
 fi
 
 rm -rf "$OUT" && mkdir -p "$OUT"
@@ -27,6 +32,8 @@ xcodebuild -quiet -project Wholdit.xcodeproj -scheme Wholdit -configuration Rele
   -derivedDataPath build/release-work build
 ditto build/release-work/Build/Products/Release/Wholdit.app "$APP"
 if [ "$IDENTITY" != "-" ]; then codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"; fi
+# The same certificate every time, so that a permission stays valid when people update.
+if [ "$1" = "--free" ]; then scripts/sign-local.sh "$APP"; fi
 
 echo "Checking…"
 BIN=$APP/Contents/MacOS/Wholdit
@@ -37,11 +44,19 @@ if codesign -d --entitlements - "$APP" 2>/dev/null | grep -q 'get-task-allow'; t
 if strings -a "$BIN" | grep -q -- '--snapshots'; then fail "Contains debug code"; fi
 if strings -a "$BIN" | grep -q "^$HOME"; then fail "Contains a private path"; fi
 if otool -L "$BIN" | grep -qE 'Network\.framework|CFNetwork|WebKit'; then fail "Links a networking framework"; fi
+[ -f "$APP/Contents/Resources/LICENSE" ] || fail "The license is missing"
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")
 grep -q "^## $VERSION" CHANGELOG.md || fail "CHANGELOG.md says nothing about $VERSION"
 echo "✓ Wholdit $VERSION runs on Apple Silicon and Intel, and passed every check"
 
 if [ "$1" = "--check" ]; then echo "Not signed for other Macs, so don't share this build."; exit 0; fi
+
+if [ "$1" = "--free" ]; then
+  ditto -c -k --keepParent "$APP" "$OUT/Wholdit.zip"
+  echo "✓ $OUT/Wholdit.zip"
+  shasum -a 256 "$OUT/Wholdit.zip"
+  exit 0
+fi
 
 echo "Asking Apple to notarize it. This can take a few minutes…"
 ditto -c -k --keepParent "$APP" "$OUT/upload.zip"
