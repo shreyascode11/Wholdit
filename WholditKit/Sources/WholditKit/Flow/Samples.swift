@@ -100,4 +100,27 @@ extension PortModel {
         }
     }
 }
+
+extension SleepModel {
+    public static func samples() -> [(name: String, model: SleepModel)] {
+        func holder(_ name: String, _ kind: Blocker.Kind, _ path: String, age: TimeInterval, screen: Bool = false, sound: Bool = false, quit: Bool = true, host: String? = nil) -> SleepHolder {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path, userID: 501)
+            return SleepHolder(blocker: Blocker(id: UUID(), displayName: name, kind: kind, processes: [i], evidence: [], quitTarget: quit ? i : nil, host: host.map { HostApp(name: $0, identity: i) },
+                                                bundlePath: AppPath.outermostApp(in: path)), keepsScreenOn: screen, usesSound: sound, age: age)
+        }
+        let music = holder("Music", .app, "/System/Applications/Music.app/Contents/MacOS/Music", age: 480, sound: true)
+        let long = holder("Photo Booth", .app, "/System/Applications/Photo Booth.app/Contents/MacOS/Photo Booth", age: 506_000, screen: true)
+        let tool = holder("caffeinate", .unknown, "/usr/bin/caffeinate", age: 7300, host: "Terminal"), blue = holder("Bluetooth", .system, "/usr/sbin/bluetoothd", age: 9, quit: false)
+        func report(_ mine: [SleepHolder], _ system: [SleepHolder] = [], never: Bool = false, ok: Bool = true) -> SleepReport { SleepReport(mine: mine, system: system, neverSleeps: never, isReliable: ok) }
+        let usual = report([long, music])
+        let states: [(String, SleepState, SleepReport?)] = [
+            ("sleep-list", .idle, usual), ("sleep-many", .idle, report([long, tool, music, holder("Podcasts", .app, "/System/Applications/Podcasts.app/x", age: 60)])),
+            ("sleep-none", .idle, report([])), ("sleep-system", .idle, report([], [blue])), ("sleep-never", .idle, report([], never: true)), ("sleep-failed", .idle, report([], ok: false)), ("sleep-loading", .idle, nil),
+            ("sleep-app", .held(long, note: nil), usual), ("sleep-sound", .held(music, note: nil), usual), ("sleep-tool", .held(tool, note: nil), usual),
+            ("sleep-again", .held(long, note: Sentences.sleepAgain("Photo Booth")), usual), ("sleep-waiting", .waiting(long, stage: .mayBeSaving), usual), ("sleep-checking", .checking(long), usual),
+            ("sleep-released", .released("Photo Booth", report([])), usual), ("sleep-released-left", .released("Photo Booth", report([music])), usual),
+        ]
+        return states.map { name, state, report in let m = SleepModel(); m.state = state; m.report = report; return (name, m) }
+    }
+}
 #endif

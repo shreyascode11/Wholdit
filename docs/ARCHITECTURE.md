@@ -104,6 +104,7 @@ public protocol CommandRunning: Sendable {
 public protocol OpenFileScanning: Sendable { /* file, folder, volume, port */ }
 public protocol ProcessInspecting: Sendable { /* identity, parent, cwd, name */ }
 public protocol VolumeUnmounting: Sendable { /* siblings, eject */ }
+public struct SleepInspector { /* who keeps the Mac awake */ }
 public final class EjectWatcher { /* hears about ejects started by other programs */ }
 ```
 

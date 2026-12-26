@@ -5,6 +5,7 @@ import WholditKit
     private let model = DriveModel()
     private let ports = PortModel()
     private let files = FileModel()
+    private let sleep = SleepModel()
     private let preferences = Preferences()
     private var panel: PanelController?
     private var icon: StatusItemController?
@@ -24,7 +25,7 @@ import WholditKit
         if let folder = Snapshots.folder("--icon") { AppIconView.write(to: folder); return NSApp.terminate(nil) }
         #endif
         NSApp.mainMenu = editMenu()
-        let panel = PanelController(model: model, ports: ports, files: files, preferences: preferences)
+        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, preferences: preferences)
         self.panel = panel
         icon = StatusItemController(
             onClick: { [weak self] in panel.isOpen ? panel.close() : self?.openPanel() },

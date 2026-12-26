@@ -18,6 +18,10 @@ enum Theme {
     /// For supporting text. The system's own grey is too faint for 4.5:1 on a light panel.
     static let quiet = Color(nsColor: .labelColor).opacity(0.72)
     static let subtle = Color(nsColor: .labelColor).opacity(0.06)
+    /// Behind a group of rows, and the line between them.
+    static let group = Color(nsColor: .labelColor).opacity(0.04)
+    static let line = Color(nsColor: .labelColor).opacity(0.08)
+    static let outline = Color(nsColor: .labelColor).opacity(0.25)
     static let subtleHover = Color(nsColor: .labelColor).opacity(0.12)
 
     static let headline = Font.system(size: 17, weight: .semibold, design: .rounded)
@@ -32,6 +36,7 @@ enum Theme {
     static let gap: CGFloat = 12
     static let tight: CGFloat = 4
     static let corner: CGFloat = 8
+    static let groupCorner: CGFloat = 10
     static let panelCorner: CGFloat = 16
     static let icon: CGFloat = 32
     static let row: CGFloat = 40

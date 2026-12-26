@@ -5,9 +5,13 @@ import Observation
 @MainActor @Observable final class PanelState {
     var isOver = false
     var showsSettings = false
-    /// How many rows a long list shows before it scrolls. The half row hints that there is more.
-    private(set) var rowsShown = 4.5
+    private var screenHeight: CGFloat = 1000
 
-    /// Keeps the last buttons on screen on small displays. Everything but the two lists needs about 450 points.
-    func fit(screenHeight: CGFloat) { rowsShown = min(4.5, max(1.5, ((screenHeight - 450) / (2 * Theme.row) - 0.5).rounded(.down) + 0.5)) }
+    func fit(screenHeight: CGFloat) { self.screenHeight = screenHeight }
+    /// How many rows a long list shows before it scrolls, so that the last buttons stay on small displays.
+    /// The half row hints that there is more. Everything but the drives and ports needs up to 510 points, and 630 with the ports unfolded.
+    func rowsShown(portsOpen: Bool) -> Double {
+        let rows = (screenHeight - (portsOpen ? 630 : 510)) / Theme.row / (portsOpen ? 2 : 1)
+        return min(4.5, max(1.5, (rows - 0.5).rounded(.down) + 0.5))
+    }
 }

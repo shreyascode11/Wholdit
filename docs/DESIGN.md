@@ -49,24 +49,35 @@ Raspberry belongs to Plunk. Don't use it for errors, or Plunk will look like an 
 
 ## Screens
 
-### Resting panel
+### Start screen
 
 ```text
 ┌──────────────────────────────────┐
 │            (Plunk)               │
 │       What's stuck?              │
-│  Drop a drive, file or app here  │
+│ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │
+│   Drop a drive, file or app here │
 │        [ Choose a file… ]        │
-│                                  │
+│ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
 │  Drives                          │
-│   SANDISK 64            [Eject]  │
-│  Ports                           │
-│   3000  jewellery-app   [Free…]  │
-│   Check another port…            │
+│ ┌──────────────────────────────┐ │
+│ │ SANDISK 64          [Eject]  │ │
+│ └──────────────────────────────┘ │
+│  Keeping your Mac awake          │
+│ ┌──────────────────────────────┐ │
+│ │ Music               [Stop…]  │ │
+│ │ For 8 minutes, using sound   │ │
+│ └──────────────────────────────┘ │
+│ ┌──────────────────────────────┐ │
+│ │ Ports                      › │ │
+│ │ For developers. 4 in use     │ │
+│ └──────────────────────────────┘ │
 └──────────────────────────────────┘
 ```
 
-**Free…** opens a card and closes nothing. Ports that Wholdit can't free say **Details** instead.
+Rows sit in groups with 10 pt corners. Ports are folded, because most people never need them, and stay open once someone opens them.
+
+**Stop…** and **Free…** open a card and close nothing. Things that Wholdit can't quit say **Details** instead.
 
 ### Blocked
 

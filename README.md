@@ -20,6 +20,10 @@ Wholdit lives in your menu bar. Give it the thing that's stuck. It names what is
 
 Click **Eject** in Wholdit, or just eject in Finder like you always do. If macOS refuses, Wholdit opens and tells you who is holding the drive and which file is open.
 
+### A Mac that won't sleep
+
+Battery empty in the morning? Wholdit lists every app that is keeping your Mac awake and for how long, and lets you quit it.
+
 ### Files that won't delete, and ports in use
 
 <table>

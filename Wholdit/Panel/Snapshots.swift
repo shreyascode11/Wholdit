@@ -18,15 +18,19 @@ import WholditKit
     }
 
     private static func screens() -> [(name: String, view: AnyView)] {
-        let ports = PortModel.samples(), drives = DriveModel.samples(), noFile = FileModel(), seen = preferences(seen: true), inSettings = PanelState()
+        let ports = PortModel.samples(), drives = DriveModel.samples(), noFile = FileModel(), sleeps = SleepModel.samples(), awake = sleeps[0].model, seen = preferences(seen: true), inSettings = PanelState()
+        let unfolded = preferences(seen: true)
+        unfolded.showsPorts = true
+        seen.showsPorts = false
         PlunkView.standsStill = true
         inSettings.showsSettings = true
-        var all = drives.map { ($0.name, AnyView(PanelView(model: $0.model, ports: ports[0].model, files: noFile, panel: PanelState(), preferences: seen).padding(.top, 28))) }
-        all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, files: noFile, panel: PanelState(), preferences: seen).padding(.top, 28))) }
-        all += FileModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: $0.model, panel: PanelState(), preferences: seen).padding(.top, 28))) }
+        var all = drives.map { ($0.name, AnyView(PanelView(model: $0.model, ports: ports[0].model, files: noFile, sleep: awake, panel: PanelState(), preferences: seen).padding(.top, 28))) }
+        all += ports.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: $0.model, files: noFile, sleep: awake, panel: PanelState(), preferences: unfolded).padding(.top, 28))) }
+        all += FileModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: $0.model, sleep: awake, panel: PanelState(), preferences: seen).padding(.top, 28))) }
+        all += sleeps.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: $0.model, panel: PanelState(), preferences: seen).padding(.top, 28))) }
         let system = VStack(alignment: .leading, spacing: Theme.gap) { PortsSection(ports: ports[0].model, showsSystem: true, typed: "5432") }
         all.append(("ports-system", AnyView(system.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))
-        func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, panel: panel, preferences: p).padding(.top, 28)) }
+        func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, panel: panel, preferences: p).padding(.top, 28)) }
         all.append(("welcome", plain(PanelState(), preferences(seen: false))))
         all.append(("settings", plain(inSettings, seen)))
         let waiting = preferences(seen: true)
@@ -36,10 +40,13 @@ import WholditKit
         all.append(("plunk", AnyView(moods.padding(20))))
         let icons = HStack(alignment: .bottom, spacing: 20) { ForEach([1, 2, 6], id: \.self) { n in Image(nsImage: StatusItemController.plunk()).resizable().scaledToFit().frame(height: 17 * CGFloat(n)) } }
         all.append(("menu-bar", AnyView(icons.padding(20))))
+        let small = PanelState(), many = SleepModel.samples().first { $0.name == "sleep-many" }!.model, lots = PortModel.samples().first { $0.name == "ports-long" }!.model
+        small.fit(screenHeight: 800) // a 13-inch MacBook Air with larger text
+        all.append(("small-screen", AnyView(PanelView(model: drives[0].model, ports: lots, files: noFile, sleep: many, panel: small, preferences: unfolded))))
         let over = PanelState()
         over.isOver = true
         for sample in drives {
-            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, ports: ports[0].model, files: noFile, panel: over, preferences: seen)))) }
+            if sample.name == "idle" { all.append(("idle-dragging", AnyView(PanelView(model: sample.model, ports: ports[0].model, files: noFile, sleep: awake, panel: over, preferences: seen)))) }
             if case .waiting(_, let blocker, .canForce) = sample.model.state {
                 let card = VStack(alignment: .leading, spacing: Theme.gap) { WaitingCard(blocker: blocker, stage: .canForce, text: "", asksAboutForce: true, onShow: { _ in }, onStop: {}, onForce: {}) }
                 all.append(("force-question", AnyView(card.font(Theme.body).padding(Theme.padding).frame(width: Theme.width))))
@@ -52,7 +59,7 @@ import WholditKit
     private static func writeRealWindow(to folder: URL) async {
         for name in ["idle", "blocked-many"] {
             guard let model = DriveModel.samples().first(where: { $0.name == name })?.model else { continue }
-            let controller = PanelController(model: model, ports: PortModel.samples()[0].model, files: FileModel(), preferences: preferences(seen: true))
+            let controller = PanelController(model: model, ports: PortModel.samples()[0].model, files: FileModel(), sleep: SleepModel.samples()[0].model, preferences: preferences(seen: true))
             let window = controller.windowForSnapshots
             window.makeKeyAndOrderFront(nil)
             try? await Task.sleep(for: .milliseconds(400))

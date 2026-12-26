@@ -4,25 +4,21 @@ import WholditKit
 struct RestingCard: View {
     let model: DriveModel
     let ports: PortModel
+    let sleep: SleepModel
+    let preferences: Preferences
     let isOver: Bool
     let rowsShown: Double
     let onChoose: ([URL]) -> Void
     let onSettings: () -> Void
 
     var body: some View {
-        Message(title: Labels.whatsStuck, text: isOver ? Labels.dropNow : Labels.dropHint)
-        Button(Labels.chooseFile, action: choose).buttonStyle(PanelButtonStyle(fills: true))
-        VStack(alignment: .leading, spacing: Theme.tight) {
-            Text(Labels.drives).font(Theme.detail.weight(.semibold)).foregroundStyle(Theme.quiet).accessibilityAddTraits(.isHeader)
-            if model.drives.isEmpty {
-                Text(Labels.noDrives).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.vertical, Theme.tight)
-            } else if Double(model.drives.count) > rowsShown {
-                ScrollView { rows }.frame(height: Theme.row * rowsShown)
-            } else {
-                rows
-            }
+        Message(title: Labels.whatsStuck)
+        dropArea
+        SectionGroup(title: Labels.drives) {
+            if model.drives.isEmpty { GroupNote(Labels.noDrives) } else { GroupRows(items: model.drives, shown: rowsShown, row: row) }
         }
-        PortsSection(ports: ports, rowsShown: rowsShown)
+        SleepSection(sleep: sleep, rowsShown: min(rowsShown, 2.5))
+        PortsSection(ports: ports, rowsShown: rowsShown, isOpen: preferences.showsPorts) { preferences.showsPorts.toggle() }
         HStack {
             Button(Labels.settings, action: onSettings).buttonStyle(QuietButtonStyle()).keyboardShortcut(",")
             Spacer()
@@ -41,22 +37,22 @@ struct RestingCard: View {
         if picker.runModal() == .OK { onChoose(picker.urls) }
     }
 
-    private var rows: some View {
-        VStack(spacing: 0) {
-            ForEach(model.drives) { drive in
-                HStack(spacing: Theme.gap) {
-                    Image(nsImage: NSWorkspace.shared.icon(forFile: drive.url.path)).resizable().frame(width: 24, height: 24).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(Sentences.clean(drive.name)).lineLimit(1).truncationMode(.middle).help(Sentences.clean(drive.name))
-                        if let others = model.companions[drive.id], !others.isEmpty {
-                            Text(Labels.alsoEjects(others)).font(Theme.detail).foregroundStyle(Theme.quiet).lineLimit(2)
-                        }
-                    }
-                    Spacer(minLength: Theme.gap)
-                    Button(Labels.eject) { model.eject(drive) }.buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.ejectName(drive.name))
-                }
-                .frame(minHeight: Theme.row)
-            }
+    /// The whole window takes drops. This shows that it does, and offers a click instead.
+    private var dropArea: some View {
+        VStack(spacing: Theme.tight * 2) {
+            Text(isOver ? Labels.dropNow : Labels.dropHint).foregroundStyle(Theme.quiet)
+            Button(Labels.chooseFile, action: choose).buttonStyle(PanelButtonStyle())
+        }
+        .padding(.vertical, Theme.gap)
+        .frame(maxWidth: .infinity)
+        .overlay { RoundedRectangle(cornerRadius: Theme.groupCorner).strokeBorder(Theme.outline, style: StrokeStyle(lineWidth: 1, dash: [4, 4])).accessibilityHidden(true) }
+    }
+
+    private func row(_ drive: Volume) -> some View {
+        GroupRow(name: Sentences.clean(drive.name), detail: model.companions[drive.id].flatMap { $0.isEmpty ? nil : Labels.alsoEjects($0) }) {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: drive.url.path)).resizable().frame(width: 24, height: 24)
+        } trailing: {
+            Button(Labels.eject) { model.eject(drive) }.buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.ejectName(drive.name))
         }
     }
 }

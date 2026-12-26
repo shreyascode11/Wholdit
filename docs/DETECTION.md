@@ -88,6 +88,7 @@ After the user's fix, wait up to 3 seconds for the process to exit, then eject a
 | Shell in Terminal or iTerm | "A Terminal window is inside `Projects`." | **Show Terminal**. The user types `cd ~` |
 | Quick Look | "A preview is still open." | Ask the user to close it, then retry |
 | Finder | "Finder is still busy with this drive." | Wait and retry. Never quit Finder |
+| macOS's security check (`syspolicyd`) | "macOS is still checking an app from this drive for safety." | Wait and retry. If it stays, only a restart helps |
 | Spotlight (`mds`, `mds_stores`, `mdworker`) | "Spotlight is indexing this drive." | Wait and retry |
 | Time Machine (`backupd`) | "Time Machine is backing up." | Wait. Never stop it |
 
@@ -164,3 +165,15 @@ Cases to handle:
 ## Later: what keeps the Mac awake (1.1)
 
 Use `IOPMCopyAssertionsByProcess`, which gives the same information as `pmset -g assertions`. Show assertions that stop system sleep. Audio is often reported under `coreaudiod` on behalf of another app, so look for the real owner before naming one.
+
+## Case 4: sleep
+
+`IOPMCopyAssertionsByProcess` lists every request to stay awake, for all users, without admin rights.
+
+- Count `PreventUserIdleSystemSleep` and `PreventSystemSleep` (the Mac), and `PreventUserIdleDisplaySleep` (the screen). Read `AssertionTrueType`, because `AssertType` can hold an older name for the same thing.
+- Ignore `powerd`, which keeps the Mac on whenever the screen is on, and `UserIsActive`, which only means that someone is using it.
+- `AssertionOnBehalfOfPID` names the real app. Without it, every app that plays sound would be called `coreaudiod`.
+- `AssertStartWhen` gives the age. Show the oldest request of each app.
+- `pmset -g` with `sleep 0` means that the Mac is set to never sleep by itself. Say that instead of "nothing".
+- No answer from macOS is "I couldn't check", never "nothing".
+- After quitting, wait a second and look again. Say "can sleep again" only when the list is empty and the setting allows it.

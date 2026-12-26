@@ -1,0 +1,72 @@
+import SwiftUI
+import WholditKit
+
+/// A titled group of rows on the start screen.
+struct SectionGroup<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.tight + 2) {
+            Text(title).font(Theme.detail.weight(.semibold)).foregroundStyle(Theme.quiet).padding(.leading, Theme.tight).accessibilityAddTraits(.isHeader)
+            GroupSurface { content }
+        }
+    }
+}
+
+struct GroupSurface<Content: View>: View {
+    @ViewBuilder let content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .padding(.horizontal, Theme.gap).padding(.vertical, Theme.tight)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.group, in: .rect(cornerRadius: Theme.groupCorner))
+    }
+}
+
+/// A sentence that stands where rows would be.
+struct GroupNote: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View { Text(text).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.vertical, Theme.tight * 2) }
+}
+
+/// Icon, name, one quiet detail and one button.
+struct GroupRow<Leading: View, Trailing: View>: View {
+    let name: String
+    var detail: String?
+    @ViewBuilder let leading: Leading
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: Theme.gap) {
+            leading.accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(name).lineLimit(1).truncationMode(.middle).help(name)
+                if let detail { Text(detail).font(Theme.detail).foregroundStyle(Theme.quiet).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
+            }
+            Spacer(minLength: Theme.tight)
+            trailing
+        }
+        .frame(minHeight: Theme.row)
+    }
+}
+
+/// Up to a few rows, then a scrolling list. The half row at the bottom hints that there is more.
+struct GroupRows<Item: Identifiable, Row: View>: View {
+    let items: [Item]
+    let shown: Double
+    @ViewBuilder let row: (Item) -> Row
+
+    var body: some View {
+        if Double(items.count) > shown { ScrollView { rows }.frame(height: Theme.row * shown) } else { rows }
+    }
+    private var rows: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                if i > 0 { Rectangle().fill(Theme.line).frame(height: 1).accessibilityHidden(true) }
+                row(item)
+            }
+        }
+    }
+}

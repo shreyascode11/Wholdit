@@ -5,6 +5,7 @@ struct PanelView: View {
     let model: DriveModel
     let ports: PortModel
     let files: FileModel
+    let sleep: SleepModel
     let panel: PanelState
     let preferences: Preferences
     /// For things picked with the button instead of dropped.
@@ -13,15 +14,16 @@ struct PanelView: View {
     private var mood: Mood {
         if panel.isOver { return .eager }
         if panel.showsSettings || showsWelcome { return .idle }
-        return !model.state.isIdle ? model.state.mood : !files.state.isIdle ? files.state.mood : ports.mood
+        return !model.state.isIdle ? model.state.mood : !files.state.isIdle ? files.state.mood : !sleep.state.isIdle ? sleep.state.mood : ports.mood
     }
-    private var showsWelcome: Bool { !preferences.hasSeenWelcome && model.state.isIdle && files.state.isIdle && ports.state.isIdle }
+    private var showsWelcome: Bool { !preferences.hasSeenWelcome && model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.gap) {
             PlunkView(mood: mood)
             card
         }
+            .fixedSize(horizontal: false, vertical: true) // or the window opens a little too small and squeezes rows
             .font(Theme.body)
             .padding(Theme.padding)
             .padding(.top, -Theme.gap * 2) // the window already leaves room for its close button
@@ -40,6 +42,9 @@ struct PanelView: View {
             .onChange(of: Labels.announcement(files.state)) { _, text in
                 if let text { AccessibilityNotification.Announcement(text).post() }
             }
+            .onChange(of: Labels.announcement(sleep.state)) { _, text in
+                if let text { AccessibilityNotification.Announcement(text).post() }
+            }
             .onChange(of: Labels.announcement(ports.state) ?? ports.typedError) { _, text in
                 if let text { AccessibilityNotification.Announcement(text).post() }
             }
@@ -49,7 +54,7 @@ struct PanelView: View {
         if panel.showsSettings {
             SettingsCard(preferences: preferences) { panel.showsSettings = false }
         } else if showsWelcome {
-            WelcomeCard {
+            WelcomeCard(preferences: preferences) {
                 guard let file = Practice.make() else { return false }
                 preferences.hasSeenWelcome = true
                 files.check([file])
@@ -61,8 +66,8 @@ struct PanelView: View {
     @ViewBuilder private var stateCard: some View {
         switch model.state {
         case .idle:
-            if !files.state.isIdle { FileCard(files: files) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
-                RestingCard(model: model, ports: ports, isOver: panel.isOver, rowsShown: panel.rowsShown, onChoose: onChoose) {
+            if !files.state.isIdle { FileCard(files: files) } else if !sleep.state.isIdle { SleepCard(sleep: sleep) } else if !ports.state.isIdle { PortCard(ports: ports) } else {
+                RestingCard(model: model, ports: ports, sleep: sleep, preferences: preferences, isOver: panel.isOver, rowsShown: panel.rowsShown(portsOpen: preferences.showsPorts), onChoose: onChoose) {
                     preferences.refreshLoginItem()
                     panel.showsSettings = true
                 }

@@ -8,6 +8,8 @@ import ServiceManagement
 
     var playsPop: Bool { didSet { store.set(playsPop, forKey: "playsPop"); if playsPop { pop() } } }
     var hasSeenWelcome: Bool { didSet { store.set(hasSeenWelcome, forKey: "hasSeenWelcome") } }
+    /// Whether the ports are unfolded on the start screen.
+    var showsPorts: Bool { didSet { store.set(showsPorts, forKey: "showsPorts") } }
     var loginItem: LoginItem
     var loginFailed = false
 
@@ -17,6 +19,7 @@ import ServiceManagement
         self.store = store
         playsPop = store.bool(forKey: "playsPop") // off until someone turns it on
         hasSeenWelcome = store.bool(forKey: "hasSeenWelcome")
+        showsPorts = store.bool(forKey: "showsPorts")
         loginItem = .off
     }
 

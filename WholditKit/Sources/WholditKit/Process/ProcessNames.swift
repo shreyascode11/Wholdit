@@ -25,6 +25,9 @@ enum ContainerTunnel {
 enum ProcessNames {
     static let shells: Set<String> = ["zsh", "bash", "sh", "dash", "fish", "tcsh", "csh", "ksh", "nu", "pwsh"]
 
+    /// Gatekeeper. It can hold a disk image after an app was opened from it.
+    static let securityCheck = "macOS's security check"
+
     static func isShell(_ path: String) -> Bool { shells.contains(AppPath.baseName(path).lowercased()) }
 
     /// Tools that run someone's project. Their parent app is only where they were started.
@@ -40,6 +43,11 @@ enum ProcessNames {
         switch base.lowercased() {
         case "mds", "mds_stores", "mdworker", "mdworker_shared", "mdsync": "Spotlight"
         case "backupd": "Time Machine"
+        case "syspolicyd", "xprotectservice": securityCheck
+        case "bluetoothd": "Bluetooth"
+        case "coreaudiod": "Sound"
+        case "softwareupdated": "Software Update"
+        case "sharingd": "AirDrop"
         case "controlcenter": "Control Center"
         case "quicklookuiservice", "quicklookd", "quicklooksatellite": "Quick Look"
         default: nil

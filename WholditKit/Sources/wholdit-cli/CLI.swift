@@ -15,7 +15,11 @@ import WholditKit
             let list = await PortInspector().list()
             for r in list.mine + list.system { print("\(r.port)  \([Labels.portRow(r), Labels.portRowDetail(r)].compactMap { $0 }.joined(separator: " / "))  [\(Labels.portRowButton(r))]") }
             if !list.isReliable { print(Labels.portsFailed) }
-        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports")
+        case ("awake", nil, 1):
+            let report = await SleepInspector().look()
+            for h in report.mine + report.system { print("\(Labels.sleepHeadline(h)). \(Labels.sleepRowDetail(h))\(h.blocker.quitTarget == nil ? "" : "  [\(Labels.sleepQuit(h))]")") }
+            if let remark = Labels.sleepRemark(report) { print(remark) }
+        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports\n       wholdit-cli awake")
         }
     }
 

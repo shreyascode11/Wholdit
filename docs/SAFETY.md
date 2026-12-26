@@ -79,7 +79,7 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Rule | Code | Test |
 |---|---|---|
 | Ask, wait ten seconds, confirm, then force | `ProcessActions.forceQuit` | `forceNeedsAPoliteAttemptTenSecondsAndAConfirmation`, `aReusedPIDDoesNotInheritThePoliteAttempt` |
-| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting` |
+| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting` |
 | Identity is read again right before a signal | `ProcessActions.check` | `anyChangeInIdentityBlocksTheSignal`, `identityChangeStartsOver` |
 | Protected processes, other users, PID 0 and 1, Wholdit itself | `ProcessGuard`, called by `ProcessActions` | `protectedIsRefusedByActionsThemselves`, `specialPIDsAreRefused`, `otherUsersAreRefused`, `symlinkToAProtectedPlaceIsRefused` |
 | Containers and shells are explained, never quit | `ProcessActions.check`, `PortInspector` | `containersAreExplainedAndNeverQuit`, `theColimaTunnelIsRefusedByTheActionsToo`, `shellsAndAppHelpersAreNotSignalled` |
@@ -91,6 +91,7 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Never delete, move or rename | No code for it: `lchflags` in `FileActions` is the only change to a file | Review |
 | Unlock changes one flag, on the same item, never through a link | `FileActions` | `otherFlagsAndPermissionsStay`, `somethingElseAtThatPathIsLeftAlone`, `unlockingALinkNeverChangesItsTarget` |
 | Several unlocks need a confirmation | `FileActions` | `severalUnlocksAskFirst` |
+| "Your Mac can sleep again" only when nothing is left | `SleepReport.canSleep`, `SleepModel.verify` | `othersThatStillKeepItAwakeAreNamed`, `comingBackIsNotSuccess`, `noAnswerAfterwardsIsNotSuccess`, `noAnswerIsNotNobody` |
 | No shell strings, file names are hostile | `CommandRunner`, `Sentences.clean` | `argumentsAreNotInterpreted`, `hostilePathStaysOneArgumentAfterTheSeparator`, `hostileNamesCantAddLines`, `strangeNames` |
 | A scan that failed is never "nothing found" | `LsofScanner`, `PortProbe` | `exitOneWithErrorIsNotNothing`, `silentToolsNeverMakeABusyPortFree`, `aPartialCheckIsNeverCalledFree` |
 | No network code | `scripts/release.sh` refuses a build that links a networking framework | The script. `PortProbe` opens a socket only to ask macOS whether a port is free, and never connects |

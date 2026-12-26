@@ -9,6 +9,7 @@ import Testing
     @Test func plunkPopsOnlyForARealFix() {
         #expect(DriveModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["done", "done-two"])
         #expect(FileModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["file-free"])
+        #expect(SleepModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["sleep-released", "sleep-released-left"])
         #expect(PortModel.samples().allSatisfy { $0.model.mood != .popped }) // nothing was closed in these
     }
     @Test func moodsFitTheScreens() {

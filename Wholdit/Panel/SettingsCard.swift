@@ -36,12 +36,20 @@ struct SettingsCard: View {
 
 /// Shown once, the first time Wholdit opens.
 struct WelcomeCard: View {
+    let preferences: Preferences
     let onPractice: () -> Bool
     let onSkip: () -> Void
     @ViewState private var failed = false
 
     var body: some View {
         Message(title: Labels.welcome, text: failed ? Labels.practiceFailed : Labels.welcomeText)
+        GroupSurface {
+            GroupRow(name: Labels.openAtLogin, detail: preferences.loginFailed ? Labels.loginFailed : preferences.loginItem == .needsApproval ? Labels.loginNeedsApproval : Labels.welcomeLogin) { EmptyView() } trailing: {
+                Toggle(Labels.openAtLogin, isOn: Binding { preferences.loginItem != .off } set: { preferences.setOpensAtLogin($0) })
+                    .labelsHidden().toggleStyle(.switch).tint(Theme.accent).accessibilityLabel(Labels.openAtLogin)
+            }
+            .padding(.vertical, Theme.tight)
+        }
         Actions { Button(Labels.skip, action: onSkip).keyboardShortcut(.cancelAction) } main: { Button(Labels.tryPractice) { failed = !onPractice() }.disabled(failed) }
     }
 }

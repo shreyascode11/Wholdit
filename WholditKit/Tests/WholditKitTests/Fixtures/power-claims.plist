@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>10683</key>
+	<array>
+		<dict>
+			<key>AllowsDeviceRestart</key>
+			<true/>
+			<key>AssertLevel</key>
+			<integer>255</integer>
+			<key>AssertName</key>
+			<string>caffeinate command-line tool</string>
+			<key>AssertPID</key>
+			<integer>10683</integer>
+			<key>AssertStartWhen</key>
+			<date>2026-12-26T12:51:12Z</date>
+			<key>AssertType</key>
+			<string>PreventUserIdleSystemSleep</string>
+			<key>AssertionId</key>
+			<integer>40485</integer>
+			<key>AssertionTrueType</key>
+			<string>PreventUserIdleSystemSleep</string>
+			<key>BundlePath</key>
+			<string>/System/Library/CoreServices/powerd.bundle</string>
+			<key>Details</key>
+			<string>caffeinate asserting forever</string>
+			<key>GlobalUniqueID</key>
+			<integer>1724549628534309</integer>
+			<key>HumanReadableReason</key>
+			<string>THE CAFFEINATE TOOL IS PREVENTING SLEEP.</string>
+			<key>Process Name</key>
+			<string>caffeinate</string>
+			<key>TimeoutAction</key>
+			<string>TimeoutActionRelease</string>
+		</dict>
+		<dict>
+			<key>AssertLevel</key>
+			<integer>255</integer>
+			<key>AssertName</key>
+			<string>caffeinate command-line tool</string>
+			<key>AssertPID</key>
+			<integer>10683</integer>
+			<key>AssertStartWhen</key>
+			<date>2026-12-26T12:51:12Z</date>
+			<key>AssertType</key>
+			<string>PreventUserIdleDisplaySleep</string>
+			<key>AssertionId</key>
+			<integer>40486</integer>
+			<key>AssertionTrueType</key>
+			<string>PreventUserIdleDisplaySleep</string>
+			<key>BundlePath</key>
+			<string>/System/Library/CoreServices/powerd.bundle</string>
+			<key>Details</key>
+			<string>caffeinate asserting forever</string>
+			<key>GlobalUniqueID</key>
+			<integer>1724549628796454</integer>
+			<key>HumanReadableReason</key>
+			<string>THE CAFFEINATE TOOL IS PREVENTING SLEEP.</string>
+			<key>Process Name</key>
+			<string>caffeinate</string>
+			<key>TimeoutAction</key>
+			<string>TimeoutActionRelease</string>
+		</dict>
+	</array>
+	<key>369</key>
+	<array>
+		<dict>
+			<key>AssertLevel</key>
+			<integer>255</integer>
+			<key>AssertName</key>
+			<string>Powerd - Prevent sleep while display is on</string>
+			<key>AssertPID</key>
+			<integer>369</integer>
+			<key>AssertStartWhen</key>
+			<date>2026-12-26T11:58:49Z</date>
+			<key>AssertType</key>
+			<string>PreventUserIdleSystemSleep</string>
+			<key>AssertionId</key>
+			<integer>39344</integer>
+			<key>AssertionTrueType</key>
+			<string>PreventUserIdleSystemSleep</string>
+			<key>GlobalUniqueID</key>
+			<integer>1711050546321840</integer>
+			<key>Process Name</key>
+			<string>powerd</string>
+		</dict>
+		<dict>
+			<key>AssertLevel</key>
+			<integer>255</integer>
+			<key>AssertName</key>
+			<string>com.apple.powermanagement.delayDisplayOff</string>
+			<key>AssertPID</key>
+			<integer>369</integer>
+			<key>AssertStartWhen</key>
+			<date>2026-12-26T12:49:44Z</date>
+			<key>AssertTimeoutTimeLeft</key>
+			<integer>300</integer>
+			<key>AssertTimeoutUpdateTime</key>
+			<date>2026-12-26T12:49:44Z</date>
+			<key>AssertType</key>
+			<string>InternalPreventDisplaySleep</string>
+			<key>AssertionId</key>
+			<integer>33994</integer>
+			<key>AssertionTrueType</key>
+			<string>InternalPreventDisplaySleep</string>
+			<key>GlobalUniqueID</key>
+			<integer>1724171672388810</integer>
+			<key>HumanReadableReason</key>
+			<string>Proxy to delay display off</string>
+			<key>Process Name</key>
+			<string>powerd</string>
+			<key>TimeoutAction</key>
+			<string>TimeoutActionTurnOff</string>
+			<key>TimeoutSeconds</key>
+			<real>300</real>
+		</dict>
+	</array>
+	<key>38463</key>
+	<array>
+		<dict>
+			<key>AllowsDeviceRestart</key>
+			<true/>
+			<key>AssertLevel</key>
+			<integer>255</integer>
+			<key>AssertName</key>
+			<string>Electron</string>
+			<key>AssertPID</key>
+			<integer>38463</integer>
+			<key>AssertStartWhen</key>
+			<date>2026-12-20T16:21:23Z</date>
+			<key>AssertType</key>
+			<string>NoIdleSleepAssertion</string>
+			<key>AssertionId</key>
+			<integer>37131</integer>
+			<key>AssertionTrueType</key>
+			<string>PreventUserIdleSystemSleep</string>
+			<key>GlobalUniqueID</key>
+			<integer>854238930505995</integer>
+			<key>Process Name</key>
+			<string>Electron</string>
+		</dict>
+	</array>
+	<key>41797</key>
+	<array>
+		<dict>
+			<key>AllowsDeviceRestart</key>
+			<true/>
+			<key>AssertLevel</key>
+			<integer>255</integer>
+			<key>AssertName</key>
+			<string>com.apple.BTStack</string>
+			<key>AssertPID</key>
+			<integer>41797</integer>
+			<key>AssertStartWhen</key>
+			<date>2026-12-26T12:51:12Z</date>
+			<key>AssertType</key>
+			<string>PreventUserIdleSystemSleep</string>
+			<key>AssertionId</key>
+			<integer>40513</integer>
+			<key>AssertionTrueType</key>
+			<string>PreventUserIdleSystemSleep</string>
+			<key>GlobalUniqueID</key>
+			<integer>1724549628534337</integer>
+			<key>Process Name</key>
+			<string>bluetoothd</string>
+		</dict>
+	</array>
+	<key>427</key>
+	<array>
+		<dict>
+			<key>AssertLevel</key>
+			<integer>255</integer>
+			<key>AssertName</key>
+			<string>com.apple.iohideventsystem.queue.tickle serviceID:10002611c service:AppleMultitouchDevice product:Apple Internal Keyboard / Trackpad eventType:11</string>
+			<key>AssertPID</key>
+			<integer>427</integer>
+			<key>AssertStartWhen</key>
+			<date>2026-12-26T12:48:15Z</date>
+			<key>AssertTimeoutTimeLeft</key>
+			<integer>593</integer>
+			<key>AssertTimeoutUpdateTime</key>
+			<date>2026-12-26T12:48:22Z</date>
+			<key>AssertType</key>
+			<string>UserIsActive</string>
+			<key>AssertionId</key>
+			<integer>39343</integer>
+			<key>AssertionTrueType</key>
+			<string>UserIsActive</string>
+			<key>GlobalUniqueID</key>
+			<integer>1711050546846127</integer>
+			<key>Process Name</key>
+			<string>WindowServer</string>
+			<key>TimeoutAction</key>
+			<string>TimeoutActionRelease</string>
+			<key>TimeoutSeconds</key>
+			<real>300</real>
+		</dict>
+	</array>
+	<key>571</key>
+	<array>
+		<dict>
+			<key>AllowsDeviceRestart</key>
+			<true/>
+			<key>AssertLevel</key>
+			<integer>255</integer>
+			<key>AssertName</key>
+			<string>com.apple.audio.00-00-00-00-00-00:output.context.preventuseridlesleep</string>
+			<key>AssertPID</key>
+			<integer>571</integer>
+			<key>AssertStartWhen</key>
+			<date>2026-12-26T12:51:12Z</date>
+			<key>AssertType</key>
+			<string>PreventUserIdleSystemSleep</string>
+			<key>AssertionId</key>
+			<integer>40497</integer>
+			<key>AssertionOnBehalfOfPID</key>
+			<integer>10684</integer>
+			<key>AssertionTrueType</key>
+			<string>PreventUserIdleSystemSleep</string>
+			<key>GlobalUniqueID</key>
+			<integer>1724549628534321</integer>
+			<key>Process Name</key>
+			<string>coreaudiod</string>
+			<key>ResourcesUsed</key>
+			<array>
+				<string>audio-out</string>
+				<string>00-00-00-00-00-00:output</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

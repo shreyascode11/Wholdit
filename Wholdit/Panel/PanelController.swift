@@ -21,11 +21,13 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private let model: DriveModel
     private let ports: PortModel
     private let files: FileModel
+    private let sleep: SleepModel
 
-    init(model: DriveModel, ports: PortModel, files: FileModel, preferences: Preferences) {
+    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, preferences: Preferences) {
         self.model = model
         self.ports = ports
         self.files = files
+        self.sleep = sleep
         self.preferences = preferences
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: Theme.width, height: 200),
                               styleMask: [.titled, .closable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
@@ -45,7 +47,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         let material = NSVisualEffectView()
         material.material = .popover
         material.state = .active
-        let host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, panel: state, preferences: preferences))
+        let host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, panel: state, preferences: preferences))
         host.rootView.onChoose = { [weak self] in self?.drop($0) }
         for view in [material, host] {
             view.translatesAutoresizingMaskIntoConstraints = false
@@ -69,6 +71,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         preferences.hasSeenWelcome = true
         if !ports.state.isIdle { ports.reset() }
         if !files.state.isIdle { files.reset() }
+        if !sleep.state.isIdle { sleep.reset() }
         if !model.drop(urls) {
             if !model.state.isIdle { model.reset() }
             files.check(urls)
@@ -88,6 +91,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if model.state.isDone { model.reset() } // old news by now
         model.refresh()
         ports.refresh()
+        sleep.refresh()
+        preferences.refreshLoginItem()
         let screen = (icon.flatMap { i in NSScreen.screens.first { $0.frame.intersects(i) } } ?? NSScreen.main)?.visibleFrame ?? .zero
         state.fit(screenHeight: screen.height)
         panel.layoutIfNeeded()

@@ -1,44 +1,62 @@
 import SwiftUI
 import WholditKit
 
-/// The ports part of the resting card: who uses what, and a field to ask about one number.
+/// The ports part of the start screen: one line until it is unfolded, because most people never need it.
 struct PortsSection: View {
     let ports: PortModel
     let rowsShown: Double
+    let isOpen: Bool
+    let onToggle: () -> Void
     @ViewState private var showsSystem: Bool
     @ViewState private var typed: String
 
-    init(ports: PortModel, rowsShown: Double = 4.5, showsSystem: Bool = false, typed: String = "") {
+    init(ports: PortModel, rowsShown: Double = 4.5, isOpen: Bool = true, showsSystem: Bool = false, typed: String = "", onToggle: @escaping () -> Void = {}) {
         self.ports = ports
         self.rowsShown = rowsShown
+        self.isOpen = isOpen
+        self.onToggle = onToggle
         _showsSystem = ViewState(initialValue: showsSystem)
         _typed = ViewState(initialValue: typed)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.tight) {
-            HStack {
-                Text(Labels.ports).font(Theme.detail.weight(.semibold)).foregroundStyle(Theme.quiet).accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button { ports.refresh() } label: { Image(systemName: "arrow.clockwise") }
-                    .buttonStyle(QuietButtonStyle()).padding(.trailing, -Theme.tight).help(Labels.refresh).accessibilityLabel(Labels.refresh)
-            }
-            if let list = ports.list { found(list) } else {
-                HStack(spacing: Theme.tight * 2) {
-                    ProgressView().controlSize(.small)
-                    Text(Labels.lookingForPorts).foregroundStyle(Theme.quiet)
+        GroupSurface {
+            HStack(spacing: Theme.tight) {
+                Button(action: onToggle) {
+                    HStack(spacing: Theme.gap) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(Labels.ports).font(Theme.body).foregroundStyle(Color.primary)
+                            Text(Labels.portsSummary(ports.list)).monospacedDigit()
+                        }
+                        Spacer(minLength: 0)
+                        if !isOpen { Image(systemName: "chevron.right").frame(width: 24) }
+                    }
+                    .frame(minHeight: Theme.row).contentShape(.rect)
                 }
-                .frame(minHeight: Theme.row)
+                .buttonStyle(QuietButtonStyle()).accessibilityLabel(Labels.ports).accessibilityValue(isOpen ? Labels.shown : Labels.hidden)
+                if isOpen {
+                    Button { ports.refresh() } label: { Image(systemName: "arrow.clockwise") }
+                        .buttonStyle(QuietButtonStyle()).help(Labels.refresh).accessibilityLabel(Labels.refresh)
+                    Button(action: onToggle) { Image(systemName: "chevron.down") }.buttonStyle(QuietButtonStyle()).accessibilityHidden(true)
+                }
             }
-            checkAnother
+            if isOpen {
+                if let list = ports.list { found(list) } else {
+                    HStack(spacing: Theme.tight * 2) {
+                        ProgressView().controlSize(.small)
+                        Text(Labels.lookingForPorts).foregroundStyle(Theme.quiet)
+                    }
+                    .frame(minHeight: Theme.row)
+                }
+                checkAnother
+            }
         }
     }
 
     @ViewBuilder private func found(_ list: PortList) -> some View {
         let shown = list.mine + (showsSystem ? list.system : [])
         if !list.isReliable { sentence(Labels.portsFailed) } else if list.mine.isEmpty { sentence(Labels.noPorts) }
-        // Half a row stays visible at the bottom, as a sign that there is more.
-        if Double(shown.count) > rowsShown { ScrollView { rows(shown) }.frame(height: Theme.row * rowsShown) } else { rows(shown) }
+        GroupRows(items: shown, shown: rowsShown, row: row)
         if !list.system.isEmpty {
             Button(Labels.systemPorts(list.system.count, isShown: showsSystem)) { showsSystem.toggle() }.buttonStyle(QuietButtonStyle())
         }
@@ -48,22 +66,13 @@ struct PortsSection: View {
         Text(text).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true).padding(.vertical, Theme.tight)
     }
 
-    private func rows(_ reports: [PortReport]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(reports) { report in
-                HStack(spacing: Theme.gap) {
-                    Text(String(report.port)).font(Theme.monoBody).frame(width: 44, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(Labels.portRow(report)).lineLimit(1).truncationMode(.middle).help(Labels.portRow(report))
-                        if let tool = Labels.portRowDetail(report) { Text(tool).font(Theme.detail).foregroundStyle(Theme.quiet).lineLimit(1) }
-                    }
-                    Spacer(minLength: Theme.tight)
-                    // Opens the card. Nothing is closed from the list.
-                    Button(Labels.portRowButton(report)) { ports.check(report.port) }
-                        .buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.portRowSpoken(report))
-                }
-                .frame(minHeight: Theme.row)
-            }
+    private func row(_ report: PortReport) -> some View {
+        GroupRow(name: Labels.portRow(report), detail: Labels.portRowDetail(report)) {
+            Text(String(report.port)).font(Theme.monoBody).frame(width: 44, alignment: .leading)
+        } trailing: {
+            // Opens the card. Nothing is closed from the list.
+            Button(Labels.portRowButton(report)) { ports.check(report.port) }
+                .buttonStyle(PanelButtonStyle()).accessibilityLabel(Labels.portRowSpoken(report))
         }
     }
 
@@ -88,7 +97,7 @@ struct PortsSection: View {
             }
             Text(Labels.hiddenPorts).font(Theme.detail).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, Theme.tight)
+        .padding(.vertical, Theme.tight * 2)
     }
 
     private func submit() { ports.check(typed: typed) }

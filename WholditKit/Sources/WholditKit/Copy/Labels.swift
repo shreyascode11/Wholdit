@@ -3,9 +3,9 @@ import Foundation
 /// Headlines, buttons and hints.
 public enum Labels {
     public static let whatsStuck = "What's stuck?"
-    public static let dropHint = "Drop a drive, file or app here."
+    public static let dropHint = "Drop a drive, file or app here"
     public static let drives = "Drives"
-    public static let noDrives = "No drives connected. Plug one in and it will show up here."
+    public static let noDrives = "No drives connected."
     public static let eject = "Eject"
     public static let tryAgain = "Try again"
     public static let back = "Back"
@@ -40,6 +40,8 @@ public enum Labels {
     /// What this blocker is doing, and what to do if there is no button for it.
     public static func explain(_ b: Blocker) -> String {
         switch b.kind {
+        case .system where b.displayName == ProcessNames.securityCheck:
+            "macOS is still checking an app from this drive for safety. Wait a moment, then try again. If it doesn't finish, restarting your Mac releases the drive."
         case .system: "\(Sentences.clean(b.displayName)) is still busy with this drive. Wait a moment, then try again."
         case .shell: Sentences.held(b) + " Close it, or type `cd ~` there."
         default: Sentences.held(b) + (b.quitTarget == nil ? " Close it yourself, then try again." : "")
@@ -68,6 +70,7 @@ public enum Labels {
     public static let welcomeText = "Drop something stuck in here, and I'll tell you what's holding it."
     public static let tryPractice = "Try it with a practice file"
     public static let skip = "Skip"
+    public static let welcomeLogin = "Then it can also help when Finder can't eject a drive."
     public static let practiceName = "Practice file.txt"
     public static let practiceDone = "That's all there is to it. Now try something that's really stuck."
     public static let practiceFailed = "I couldn't make a practice file. Try it with a file of your own."
@@ -81,6 +84,57 @@ public enum Labels {
     public static let about = "Free and open source. Wholdit never goes online, and nothing leaves your Mac."
     public static let sourceCode = "Source code on GitHub"
     public static let sourceURL = URL(string: "https://github.com/shreyascode11/Wholdit")!
+
+    // MARK: Sleep
+
+    public static let keepsAwake = "Keeping your Mac awake"
+    public static let lookingForSleep = "Looking…"
+    public static let nobodyKeepsAwake = "Nothing. It can sleep when you stop using it."
+    public static let neverSleeps = "Your Mac is set to never sleep by itself. You can change that in System Settings, under Battery or Energy."
+    public static let sleepFailed = "I couldn't check this."
+    public static let canSleepNow = "Your Mac can sleep again."
+    public static let checkingSleep = "Checking if your Mac can sleep…"
+
+    private static func ago(_ h: SleepHolder) -> String? { h.age.map(Sentences.duration) }
+    public static func sleepRowDetail(_ h: SleepHolder) -> String {
+        [ago(h).map { "For \($0)" }, h.usesSound ? "using sound" : nil, h.keepsScreenOn ? "screen too" : nil].compactMap { $0 }.joined(separator: ", ")
+    }
+    public static func sleepRowButton(_ h: SleepHolder) -> String { h.blocker.quitTarget == nil ? details : "Stop…" }
+    public static func sleepRowSpoken(_ h: SleepHolder) -> String { "\(Sentences.clean(h.blocker.displayName)). \(sleepRowDetail(h)). \(sleepRowButton(h))" }
+    /// Under the list, or in place of it.
+    public static func sleepRemark(_ r: SleepReport) -> String? {
+        if !r.isReliable { return sleepFailed }
+        if r.neverSleeps { return neverSleeps }
+        guard r.mine.isEmpty else { return nil }
+        return r.system.isEmpty ? nobodyKeepsAwake : "Only macOS itself: \(list(r.system.map(\.blocker.displayName))). That usually passes."
+    }
+    public static func sleepHeadline(_ h: SleepHolder) -> String { "\(Sentences.clean(h.blocker.displayName)) is keeping your Mac awake" }
+    public static func sleepExplain(_ h: SleepHolder) -> String {
+        let since = ago(h).map { "\($0.prefix(1).uppercased() + $0.dropFirst()) ago, it asked macOS to stay awake" + (h.keepsScreenOn ? ", with the screen on." : ".") }
+        let why = if h.usesSound { "It's using sound, so this should end when the sound does." }
+            else if h.blocker.displayName == "caffeinate" { "It's a small tool that keeps a Mac awake on purpose" + (h.blocker.host.map { ", started from \(Sentences.clean($0.name))." } ?? ".") }
+            else { "That's normal while it plays, downloads or shares something. If it isn't doing that, you can quit it." }
+        return [since, why, h.blocker.quitTarget == nil ? "I can't quit it safely, so close it yourself." : nil].compactMap { $0 }.joined(separator: " ")
+    }
+    public static func sleepQuit(_ h: SleepHolder) -> String { (h.blocker.kind == .app ? "Quit " : "Stop ") + Sentences.clean(h.blocker.displayName) }
+    public static func waitingForSleep(_ b: Blocker, _ stage: WaitStage) -> String {
+        stage == .asked ? "Then I'll check if your Mac can sleep." : b.kind == .app ? waiting(b, stage) : "\(Sentences.clean(b.displayName)) hasn't closed yet."
+    }
+    public static func sleepReleasedHeadline(_ name: String) -> String { "\(Sentences.clean(name)) let go" }
+    /// Only promises sleep when nothing at all is left.
+    public static func sleepReleased(_ left: SleepReport) -> String {
+        if !left.mine.isEmpty { return "\(list(left.mine.map(\.blocker.displayName))) \(left.mine.count == 1 ? "is" : "are") still keeping it awake." }
+        return left.canSleep ? canSleepNow : sleepRemark(left) ?? sleepFailed
+    }
+    public static func announcement(_ s: SleepState) -> String? {
+        switch s {
+        case .idle: nil
+        case .held(let h, let note): note ?? sleepHeadline(h)
+        case .waiting(let h, let stage): stage == .asked ? waitingHeadline(h.blocker) : waitingForSleep(h.blocker, stage)
+        case .checking: checkingSleep
+        case .released(let name, let left): "\(sleepReleasedHeadline(name)). \(sleepReleased(left))"
+        }
+    }
 
     // MARK: Files
 
@@ -144,6 +198,10 @@ public enum Labels {
     // MARK: Ports
 
     public static let ports = "Ports"
+    public static func portsSummary(_ list: PortList?) -> String {
+        guard let list else { return "For developers" }
+        return "For developers. " + (list.isReliable ? "\(list.mine.count) in use" : "Couldn't check")
+    }
     public static let refresh = "Look again"
     public static let checkAnother = "Check another port"
     public static let portExample = "Number"

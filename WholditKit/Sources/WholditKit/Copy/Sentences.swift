@@ -76,6 +76,11 @@ public enum Sentences {
         }
     }
 
+    // MARK: Sleep
+
+    static func sleepAgain(_ name: String) -> String { "\(clean(name)) closed, but it's back and keeps your Mac awake again. Something may have restarted it." }
+    static func sleepNotSure(_ name: String) -> String { "\(clean(name)) closed, but I couldn't check whether your Mac can sleep now." }
+
     // MARK: Files
 
     static func name(_ kind: ItemKind) -> String {

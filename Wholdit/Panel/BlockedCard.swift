@@ -77,15 +77,16 @@ struct ProcessDetails: View {
 
 struct BlockerIcon: View {
     let blocker: Blocker
+    var size = Theme.icon
     var body: some View {
         Group {
             if let path = blocker.bundlePath, blocker.kind == .app {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable()
             } else {
-                Image(systemName: blocker.kind == .system ? "gearshape.fill" : "terminal.fill").font(.system(size: 20)).foregroundStyle(Theme.quiet)
+                Image(systemName: blocker.kind == .system ? "gearshape.fill" : "terminal.fill").font(.system(size: size * 0.625)).foregroundStyle(Theme.quiet)
             }
         }
-        .frame(width: Theme.icon, height: Theme.icon).accessibilityHidden(true)
+        .frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 
