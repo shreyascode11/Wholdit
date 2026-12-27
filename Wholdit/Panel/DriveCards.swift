@@ -39,7 +39,7 @@ extension PanelView {
     }
 
     private func show(_ blocker: Blocker) -> CardAction? {
-        if blocker.kind == .app, let app = blocker.quitTarget { return CardAction(Labels.show(blocker.displayName)) { model.show(app) } }
+        if blocker.canBeShown, let app = blocker.quitTarget { return CardAction(Labels.show(blocker.displayName)) { model.show(app) } }
         if blocker.kind == .shell, let host = blocker.host { return CardAction(Labels.show(host.name)) { model.show(host.identity) } }
         return nil
     }

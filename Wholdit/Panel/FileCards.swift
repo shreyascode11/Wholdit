@@ -55,7 +55,7 @@ extension PanelView {
         }
     }
     private func show(_ finding: Finding) -> CardAction? {
-        guard let blocker = finding.blocker, blocker.kind == .app, let app = blocker.quitTarget else { return nil }
+        guard let blocker = finding.blocker, blocker.canBeShown, let app = blocker.quitTarget else { return nil }
         return CardAction(Labels.show(blocker.displayName)) { files.show(app) }
     }
 

@@ -22,11 +22,30 @@ enum ContainerTunnel {
     }
 }
 
+/// A second copy of an app that was started to work out of sight, as tests and AI tools do with Chrome.
+/// It says yes to a normal request to quit and goes on running, but it closes at once on SIGTERM.
+enum InvisibleCopy {
+    static func matches(_ id: ProcessIdentity, _ processes: any ProcessInspecting) -> Bool {
+        isMainProgram(ProcessGuard.standardized(id.executablePath)) && processes.arguments(of: id.pid).dropFirst().contains(where: isFlag)
+    }
+    /// `--headless`, `--headless=new`, and `-headless` in Firefox.
+    static func isFlag(_ argument: String) -> Bool {
+        let parts = argument.split(separator: "=", maxSplits: 1)
+        return ["--headless", "-headless"].contains(parts.first) && parts.last != "false"
+    }
+    /// The app itself, not a helper or a tool inside it. Those can have the same word in their arguments.
+    static func isMainProgram(_ path: String) -> Bool {
+        AppPath.outermostApp(in: path).map { path == "\($0)/Contents/MacOS/\(AppPath.baseName(path))" } ?? false
+    }
+}
+
 enum ProcessNames {
     static let shells: Set<String> = ["zsh", "bash", "sh", "dash", "fish", "tcsh", "csh", "ksh", "nu", "pwsh"]
 
     /// Gatekeeper. It can hold a disk image after an app was opened from it.
     static let securityCheck = "macOS's security check"
+
+    static func invisible(_ app: String) -> String { "Invisible \(app)" }
 
     static let webHelper = "com.apple.WebKit."
 

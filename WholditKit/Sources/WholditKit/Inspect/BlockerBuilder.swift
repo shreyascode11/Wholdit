@@ -10,7 +10,8 @@ struct BlockerBuilder: Sendable {
         var groups: [String: [(ResolvedProcess, OpenFileProcess)]] = [:]
         for row in rows {
             guard let process = resolver.resolve(row.pid) else { continue } // it exited since the scan
-            let key = process.bundlePath ?? "pid:\(row.pid)"
+            // An invisible copy is not the app that people see, so they are never one entry with one button.
+            let key = process.isInvisible ? "invisible:\(process.quitTarget?.pid ?? row.pid)" : process.bundlePath ?? "pid:\(row.pid)"
             if groups[key] == nil { order.append(key) }
             groups[key, default: []].append((process, row))
         }
@@ -25,7 +26,7 @@ struct BlockerBuilder: Sendable {
             if let app, key == ProcessGuard.standardized(app) { evidence = [.isRunning] }
             return Blocker(id: UUID(), displayName: first.displayName.isEmpty ? group[0].1.command : first.displayName, kind: first.kind,
                            processes: group.map(\.0.identity), evidence: evidence,
-                           quitTarget: group.lazy.compactMap(\.0.quitTarget).first, host: first.host, bundlePath: first.bundlePath)
+                           quitTarget: group.lazy.compactMap(\.0.quitTarget).first, host: first.host, bundlePath: first.bundlePath, isInvisible: first.isInvisible)
         }
     }
 

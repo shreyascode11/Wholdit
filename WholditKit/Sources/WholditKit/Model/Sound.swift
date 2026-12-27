@@ -38,7 +38,7 @@ public struct SoundMaker: Sendable, Identifiable {
     public var tabs: [PlayingTab] = []
 
     /// What can be brought to the front: the app itself, or the one a tool was started from.
-    public var showTarget: ProcessIdentity? { blocker.flatMap { $0.kind == .app ? $0.quitTarget : $0.host?.identity } }
+    public var showTarget: ProcessIdentity? { blocker.flatMap { $0.canBeShown ? $0.quitTarget : $0.host?.identity } }
 }
 
 public struct SoundReport: Sendable {

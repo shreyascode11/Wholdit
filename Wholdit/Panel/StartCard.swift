@@ -27,7 +27,7 @@ extension PanelView {
     private var heard: [SoundMaker] { Array((sounds.report?.makers ?? []).prefix(3)) }
     private var portsInUse: PortList? { ports.list.flatMap { $0.isReliable && $0.mine.isEmpty ? nil : $0 } }
     private var hasRows: Bool {
-        !model.drives.isEmpty || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || !heard.isEmpty || portsInUse != nil || isLooking
+        !model.drives.isEmpty || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || !heard.isEmpty || portsInUse != nil || isLooking || hidden.report.map { !$0.isReliable || !$0.apps.isEmpty } == true
             || sleep.report.map { !$0.isReliable || Labels.sleepNote($0) != nil } == true || sounds.report?.isReliable == false
     }
 
@@ -57,6 +57,12 @@ extension PanelView {
             } else { GroupRow(name: Labels.soundName(maker), detail: Labels.soundDetail(maker)) { icon(maker) } trailing: { EmptyView() } }
         }
         if sounds.report?.isReliable == false { failed(Labels.soundFailed) { sounds.refresh() } }
+        if let report = hidden.report {
+            if !report.isReliable { failed(Labels.hiddenFailed) { hidden.refresh() } }
+            if !report.apps.isEmpty {
+                RowButton(name: Labels.hidden, detail: Labels.hiddenSummary(report.apps)) { SymbolTile(symbol: "eye.slash.fill", tint: .dark) } run: { panel.showsHidden = true }
+            }
+        }
         if let list = portsInUse {
             RowButton(name: Labels.ports, detail: Labels.portsSummary(list)) { SymbolTile(symbol: "network", tint: .accent) } run: { panel.showsPorts = true }
         }

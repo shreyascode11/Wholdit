@@ -32,9 +32,15 @@ import WholditKit
         all += sounds.map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: $0.model, focus: calm, panel: PanelState(), preferences: seen, update: newest))) }
         all += FocusModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: $0.model, panel: PanelState(), preferences: seen, update: newest))) }
         all += FormatModel.samples().map { ($0.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, update: newest, format: $0.model))) }
-        let hidden = FormatModel.samples().first { $0.name == "format-copying" }!.model
-        hidden.hide()
-        all.append(("idle-copying", AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, update: newest, format: hidden))))
+        for sample in HiddenModel.samples() {
+            func shot(_ name: String, _ panel: PanelState) { all.append((name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: panel, preferences: seen, update: newest, hidden: sample.model)))) }
+            let onHidden = PanelState(); onHidden.showsHidden = true
+            shot(sample.name, onHidden)
+            if ["hidden-list", "hidden-failed"].contains(sample.name) { shot("idle-\(sample.name)", PanelState()) }
+        }
+        let hiddenCopy = FormatModel.samples().first { $0.name == "format-copying" }!.model
+        hiddenCopy.hide()
+        all.append(("idle-copying", AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, update: newest, format: hiddenCopy))))
         func plain(_ panel: PanelState, _ p: Preferences) -> AnyView { AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: panel, preferences: p, update: newest)) }
         func tour(_ name: String, _ state: TourState, _ p: Preferences? = nil) { all.append(("tour-\(name)", AnyView(TourView(tour: state, preferences: p ?? seen, panel: PanelState())))) }
         for step in TourStep.allCases where step != .more { tour("\(step.rawValue + 1)-\(step)", TourState(step)) }

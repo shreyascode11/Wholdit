@@ -12,6 +12,7 @@ import Testing
         #expect(SleepModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["sleep-released", "sleep-released-left"])
         #expect(SoundModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["tab-paused", "tab-muted", "tab-closed", "tab-quit"])
         #expect(FocusModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["focus-closed"])
+        #expect(HiddenModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["hidden-closed"])
         #expect(PortModel.samples().allSatisfy { $0.model.mood != .popped }) // nothing was closed in these
     }
     @Test func moodsFitTheScreens() {

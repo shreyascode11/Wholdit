@@ -98,6 +98,8 @@ public enum Sentences {
     static func sleepAgain(_ name: String) -> String { "\(clean(name)) closed, but it's back and keeps your Mac awake again. Something may have restarted it." }
     static func sleepNotSure(_ name: String) -> String { "\(clean(name)) closed, but I couldn't check whether your Mac can sleep now." }
 
+    static func hiddenAgain(_ name: String) -> String { "\(clean(name)) closed, but a new one is already running. Something has started it again." }
+
     // MARK: Files
 
     static func name(_ kind: ItemKind) -> String {

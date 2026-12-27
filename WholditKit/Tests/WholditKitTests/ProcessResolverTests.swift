@@ -75,6 +75,16 @@ import Testing
         let p = try #require(resolver([snap("\(f)/Contents/MacOS/Finder", pid: 50)], [50: app("Finder", f)]).resolve(50))
         #expect(p.displayName == "Finder"); #expect(p.kind == .system); #expect(p.quitTarget == nil)
     }
+    /// Seen on macOS 27.2: macOS may not list an invisible copy as an app, while the normal one runs next to it.
+    @Test func anInvisibleCopyIsNeverMistakenForTheNormalOne() throws {
+        let main = "\(chrome)/Contents/MacOS/Google Chrome", helper = "\(chrome)/Contents/Frameworks/X.framework/Helpers/H.app/Contents/MacOS/H"
+        let processes = FakeProcesses([snap(main, pid: 10), snap(main, pid: 12), snap(helper, pid: 13, parent: 12)], arguments: [10: [main, "--no-startup-window"], 12: [main, "--headless=new"]])
+        for apps in [[10: app("Google Chrome", chrome)], [10: app("Google Chrome", chrome), 12: app("Google Chrome", chrome)]] as [[pid_t: AppInfo]] {
+            let r = ProcessResolver(processes: processes, apps: FakeApps(apps), guard: ProcessGuard(userID: 501, ownPID: 999))
+            #expect(r.resolve(12)?.quitTarget?.pid == 12); #expect(r.resolve(13)?.quitTarget?.pid == 12, "a helper belongs to the copy that started it")
+            #expect(r.resolve(10)?.quitTarget?.pid == 10)
+        }
+    }
     @Test func parentLoopEnds() {
         #expect(resolver([snap("/a/x", pid: 60, parent: 61), snap("/a/y", pid: 61, parent: 60)]).resolve(60)?.displayName == "x")
     }

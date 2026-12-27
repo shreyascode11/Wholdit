@@ -265,6 +265,23 @@ For Brave, Chrome, Edge and Chromium. All tabs of a browser play through one hel
 - **The drive after the erase** can have a new name and a new number. It's the only empty one with exactly the same number of bytes, once the original is gone.
 - On exFAT and FAT, macOS keeps the tags of `x` in a second file, `._x`. The copier brings them along with `x`, and copies a `._x` on its own only when it doesn't belong to anything.
 
+## Case 8: running without a window
+
+Two different things, and both need no permission:
+
+| What | How it is recognised |
+|---|---|
+| **An invisible copy** | The main program of an app (`X.app/Contents/MacOS/…`) with `--headless`, `--headless=…` or `-headless` in its arguments. Helpers, tools inside an app and plain programs don't count |
+| **An app with no window** | It has a Dock icon, has finished opening, and owns nothing in `CGWindowListCopyWindowInfo` except strips for its menus: as wide as a display, at its top, at most 50 pt high |
+
+- Look at all windows, not only those on screen, or apps on other desktops and minimised ones would be listed.
+- **A closed window that the app keeps in memory looks like a minimised one.** Such an app isn't listed. So never say "every app has a window".
+- Nothing younger than a minute is listed. It may still be opening, or be in the middle of a short job.
+- Each copy is an entry of its own, with its own button. Only apps that may be quit are listed.
+- No windows at all is a failed check, never "nothing".
+- After closing an invisible copy, look again after a second. If a new one runs, say so, and don't close that one by itself.
+- The arguments can contain passwords, so they are never shown or logged. Who started a copy isn't known, so only say who often does.
+
 ## Web pages inside apps
 
 Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

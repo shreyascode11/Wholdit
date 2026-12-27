@@ -31,6 +31,7 @@ A free, open-source menu bar app for Mac.
 | **your Mac won't sleep** | Which apps keep it awake, and for how long | **Quit** the one you choose |
 | **something made a sound** | Which app it was, and in Brave, Chrome and Edge which tab | **Pause**, **Mute**, **Show Tab** or **Close Tab** |
 | **another app stole your cursor** | Which app jumped to the front, and how often | **Quit** or **Show** |
+| **an app runs without a window** *(coming in 0.7.0)* | Which one, and for how long, also an invisible copy of Chrome that a test or an AI tool left behind | **Quit** just that copy |
 | **a port is taken** (`EADDRINUSE`) | "Node is using port 3000", from `jewellery-app` | **Free Port 3000** |
 
 <table>
@@ -175,6 +176,7 @@ Look for the plunger in your menu bar, and click it. On its first start, a short
 - Without admin access, macOS hides what other users and some system processes have open. Wholdit says so when that happens.
 - Tabs are named in Brave, Chrome, Edge and Chromium. Safari and Firefox are named as apps. A second browser window that was on another desktop before Wholdit started is found once you have been there.
 - Changing where a drive works needs as much free space on your Mac as the files on the drive take. What lies in the drive's own Trash isn't copied.
+- An app whose window is only hidden isn't listed under "Running without a window". From outside, that looks the same as a minimised window.
 - A small floating panel can take your keyboard without macOS telling anyone. Wholdit can't see those.
 - If Wholdit is switched on under Accessibility but still asks for it, the switch may belong to an older build. Select Wholdit in that list, click the minus button, and press **Give Permission…** again.
 

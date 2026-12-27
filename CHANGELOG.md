@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 (not released yet)
+
+**New**
+- "Running without a window" lists apps that are open although you can't see them, and quits the one you choose. That includes invisible copies of Chrome and other apps, which tests and AI tools start and sometimes leave behind. The normal way to quit doesn't close those, so Wholdit asks them in the way they listen to.
+
+**Fixed**
+- When an invisible copy of an app held a port, a file or a drive, the button could quit the normal copy instead.
+- Two copies of the same app are no longer shown as one when one of them is invisible.
+
 ## 0.6.0 (27 December 2026)
 
 **New**

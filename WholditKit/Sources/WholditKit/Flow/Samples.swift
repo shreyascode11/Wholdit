@@ -205,4 +205,23 @@ extension FocusModel {
         return states.map { name, state, jumps in let m = FocusModel(); m.state = state; m.jumps = jumps; return (name, m) }
     }
 }
+
+extension HiddenModel {
+    public static func samples() -> [(name: String, model: HiddenModel)] {
+        func app(_ name: String, _ path: String, age: TimeInterval, invisible: Bool = false) -> HiddenApp {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: "\(path)/Contents/MacOS/\(name)", userID: 501)
+            return HiddenApp(blocker: Blocker(id: UUID(), displayName: invisible ? ProcessNames.invisible(name) : name, kind: .app, processes: [i], evidence: [], quitTarget: i, host: nil, bundlePath: path, isInvisible: invisible), age: age)
+        }
+        let chrome = "/Applications/Google Chrome.app"
+        let copy = app("Google Chrome", chrome, age: 70_600, invisible: true), normal = app("Google Chrome", chrome, age: 56_700), player = app("QuickTime Player", "/System/Applications/QuickTime Player.app", age: 1500)
+        func report(_ apps: [HiddenApp], ok: Bool = true) -> HiddenReport { HiddenReport(apps: apps, isReliable: ok) }
+        let usual = report([copy, normal, player])
+        let states: [(String, HiddenState, HiddenReport?)] = [
+            ("hidden-list", .idle, usual), ("hidden-many", .idle, report([copy, normal, player] + (1...6).map { app("Music", "/System/Applications/Music.app", age: Double($0) * 400) })), ("hidden-none", .idle, report([])), ("hidden-failed", .idle, report([], ok: false)), ("hidden-loading", .idle, nil),
+            ("hidden-copy", .shown(copy, note: nil), usual), ("hidden-window", .shown(player, note: nil), usual), ("hidden-again", .shown(app("Google Chrome", chrome, age: 3, invisible: true), note: Sentences.hiddenAgain(copy.blocker.displayName)), usual),
+            ("hidden-waiting", .waiting(copy, stage: .asked), usual), ("hidden-slow", .waiting(copy, stage: .mayBeSaving), usual), ("hidden-force", .waiting(copy, stage: .canForce), usual), ("hidden-closed", .closed(copy.blocker.displayName), report([normal, player])),
+        ]
+        return states.map { name, state, report in let m = HiddenModel(); m.state = state; m.report = report; return (name, m) }
+    }
+}
 #endif

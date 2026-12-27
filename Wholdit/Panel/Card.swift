@@ -294,7 +294,7 @@ extension CardInfo {
         }
         var card = CardInfo(id: "waiting-\(stage)", scene: scene, headline: Labels.waitingHeadline(blocker), line: text, back: onStop)
         let stop = CardAction(Labels.stopWaiting, onStop)
-        let show = blocker.kind == .app ? blocker.quitTarget.map { app in CardAction(Labels.show(blocker.displayName)) { onShow(app) } } : nil
+        let show = blocker.canBeShown ? blocker.quitTarget.map { app in CardAction(Labels.show(blocker.displayName)) { onShow(app) } } : nil
         switch stage {
         case .asked: card.quiet = stop
         case .mayBeSaving: (card.quiet, card.main) = (stop, show)

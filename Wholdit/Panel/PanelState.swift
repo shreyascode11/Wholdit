@@ -11,6 +11,8 @@ import WholditKit
     var showsSettings = false
     /// The full list of ports, instead of the start screen.
     var showsPorts = false
+    /// The list of apps without a window, instead of the start screen.
+    var showsHidden = false
     /// Whether the numbers and paths are unfolded under the card.
     var showsDetails = false
     /// The blocker that the user is asked about before it is forced to quit.

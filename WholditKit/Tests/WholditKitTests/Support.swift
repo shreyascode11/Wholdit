@@ -20,6 +20,7 @@ final class FakeProcesses: ProcessInspecting {
     }
     func snapshot(of pid: pid_t) -> ProcessSnapshot? { table.withLock { $0[pid] } }
     func arguments(of pid: pid_t) -> [String] { argumentTable[pid] ?? [] }
+    func all() -> [pid_t] { table.withLock { $0.keys.sorted() } }
     func set(_ pid: pid_t, _ s: ProcessSnapshot?) { table.withLock { $0[pid] = s } }
 }
 

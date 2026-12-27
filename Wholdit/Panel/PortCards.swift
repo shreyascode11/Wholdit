@@ -46,7 +46,7 @@ extension PanelView {
         }
     }
     private func show(_ holder: PortHolder) -> CardAction? {
-        guard holder.blocker.kind == .app, let app = holder.blocker.quitTarget else { return nil }
+        guard holder.blocker.canBeShown, let app = holder.blocker.quitTarget else { return nil }
         return CardAction(Labels.show(holder.blocker.displayName)) { ports.show(app) }
     }
 

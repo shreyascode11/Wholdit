@@ -87,8 +87,9 @@ public actor ProcessActions: ProcessQuitting {
         if ProcessNames.isShell(id.executablePath) { throw ProcessActionError.refused(.shell) }
         let bundle = AppPath.outermostApp(in: id.executablePath)
         let app = apps.app(for: id.pid)
-        let isMainApp = app.map { !($0.bundlePath.map(AppPath.isNested) ?? false) } ?? false
-        if !isMainApp, let bundle, ProcessNames.devTool(id.executablePath) == nil {
+        let isInvisible = InvisibleCopy.matches(id, processes)
+        let isMainApp = !isInvisible && app.map { !($0.bundlePath.map(AppPath.isNested) ?? false) } ?? false
+        if !isMainApp, !isInvisible, let bundle, ProcessNames.devTool(id.executablePath) == nil {
             throw ProcessActionError.refused(.partOfApp(AppPath.appName(bundle)))
         }
         // Last, so nothing comes between this and the signal.

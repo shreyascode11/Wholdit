@@ -32,6 +32,10 @@ public struct Blocker: Sendable, Identifiable {
     public let bundlePath: String?
     /// The project folder of a developer tool, when macOS tells us.
     public var project: String?
+    /// A copy that was started to run without any window.
+    public var isInvisible = false
+    /// It can have a window to bring to the front, or one with a question in it.
+    public var canBeShown: Bool { kind == .app && !isInvisible }
 }
 
 public struct HostApp: Sendable, Hashable {

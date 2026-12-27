@@ -82,7 +82,7 @@ public enum Labels {
     public static func waitingHeadline(_ b: Blocker) -> String { "Asked \(Sentences.clean(b.displayName)) to quit…" }
     public static func waiting(_ b: Blocker, _ stage: WaitStage) -> String {
         // Only apps have a window with a question in it.
-        stage == .asked ? "I'll eject the drive as soon as it closes." : b.kind == .app ? "\(Sentences.clean(b.displayName)) may be asking you to save. Check its window." : "\(Sentences.clean(b.displayName)) hasn't closed yet."
+        stage == .asked ? "I'll eject the drive as soon as it closes." : b.canBeShown ? "\(Sentences.clean(b.displayName)) may be asking you to save. Check its window." : "\(Sentences.clean(b.displayName)) hasn't closed yet."
     }
     public static func forceQuestion(_ b: Blocker) -> String { "\(forceHeadline(b)) \(forceWarning)" }
     public static func forceHeadline(_ b: Blocker) -> String { "Force quit \(Sentences.clean(b.displayName))?" }
@@ -249,6 +249,42 @@ public enum Labels {
         case .shown(let j, let note): note ?? focusHeadline(j)
         case .waiting(let j, let stage): stage == .asked ? waitingHeadline(j.blocker) : waitingForJumper(j.blocker, stage)
         case .closed(let name): "\(sleepReleasedHeadline(name)). \(jumperClosed)"
+        }
+    }
+
+    // MARK: Running without a window
+
+    public static let hidden = "Running without a window"
+    public static let hiddenFailed = "Couldn't check for apps without a window"
+    public static let noneHidden = "I didn't find any. An app that only hides its window isn't listed."
+    private static func appName(_ b: Blocker) -> String { Sentences.clean(b.bundlePath.map(AppPath.appName) ?? b.displayName) }
+    /// In the row on the start screen. Two names fit.
+    public static func hiddenSummary(_ apps: [HiddenApp]) -> String {
+        let names = apps.map(\.blocker.displayName)
+        return names.count > 2 ? list([names[0], "\(names.count - 1) more"]) : list(names)
+    }
+    public static func hiddenLine(_ r: HiddenReport?) -> String {
+        guard let r else { return lookingForSleep }
+        return !r.isReliable ? "\(hiddenFailed)." : r.apps.isEmpty ? noneHidden : "Still open, even though you can't see them."
+    }
+    public static func hiddenRowDetail(_ a: HiddenApp) -> String { "\(a.blocker.isInvisible ? "Works out of sight" : "No window"), open for \(Sentences.duration(a.age))" }
+    public static func hiddenHeadline(_ b: Blocker) -> String { b.isInvisible ? "An invisible \(appName(b)) is running" : "\(appName(b)) has no window open" }
+    static func invisibleScope(_ b: Blocker) -> String { "Only this copy closes, not the normal \(appName(b))." }
+    /// Who started it isn't known: that program has often closed since.
+    public static func hiddenExplain(_ a: HiddenApp) -> String {
+        "It has been open for \(Sentences.duration(a.age)). " + (a.blocker.isInvisible
+            ? "Tests and AI tools often start one to work out of sight. If nothing needs it any more, you can quit it. \(invisibleScope(a.blocker))"
+            : "That's normal: many apps stay open after their last window closes. If you don't need it, you can quit it.")
+    }
+    public static func quitHidden(_ b: Blocker) -> String { b.isInvisible ? "Quit This Copy" : "Quit \(appName(b))" }
+    public static func waitingForHidden(_ b: Blocker, _ stage: WaitStage) -> String { stage == .asked ? "It should close in a moment." : waiting(b, stage) }
+    public static let hiddenClosed = "It isn't running any more."
+    public static func announcement(_ s: HiddenState) -> String? {
+        switch s {
+        case .idle: nil
+        case .shown(let a, let note): note ?? hiddenHeadline(a.blocker)
+        case .waiting(let a, let stage): stage == .asked ? waitingHeadline(a.blocker) : waitingForHidden(a.blocker, stage)
+        case .closed(let name): "\(sleepReleasedHeadline(name)). \(hiddenClosed)"
         }
     }
 
@@ -445,7 +481,7 @@ public enum Labels {
     }
     public static func explain(_ h: PortHolder) -> String? {
         switch h.advice {
-        case .quit: h.blocker.kind == .app ? "To free the port, the whole app has to quit." : nil
+        case .quit: h.blocker.isInvisible ? invisibleScope(h.blocker) : h.blocker.kind == .app ? "To free the port, the whole app has to quit." : nil
         case .container: nil
         case .airPlay: "This is AirPlay Receiver. You can turn it off in System Settings, under AirDrop & Handoff."
         case .brewService: "Homebrew keeps this running and starts it again if it's closed. To stop it, run this in Terminal:"
@@ -469,7 +505,7 @@ public enum Labels {
     public static func waiting(_ h: PortHolder, _ stage: WaitStage) -> String {
         if stage == .asked { return "I'll check the port as soon as it closes." }
         let name = Sentences.clean(h.blocker.displayName)
-        return h.blocker.kind == .app ? "\(name) may be asking you to save. Check its window." : "\(name) hasn't closed yet."
+        return h.blocker.canBeShown ? "\(name) may be asking you to save. Check its window." : "\(name) hasn't closed yet."
     }
 
     public static func announcement(_ s: PortState) -> String? {

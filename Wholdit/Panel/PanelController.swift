@@ -43,6 +43,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     private let sounds: SoundModel
     private let focus: FocusModel
     private let format: FormatModel
+    private let hidden: HiddenModel
     private let update: UpdateModel
     private var freshness: Task<Void, Never>?
     private let host: FirstClickHost
@@ -51,7 +52,8 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     var onShown: (Bool) -> Void = { _ in }
     var onTour: () -> Void = {}
 
-    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, update: UpdateModel, format: FormatModel = FormatModel()) {
+    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, update: UpdateModel, format: FormatModel = FormatModel(), hidden: HiddenModel = HiddenModel()) {
+        self.hidden = hidden
         self.update = update
         self.format = format
         self.model = model
@@ -63,7 +65,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         self.preferences = preferences
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: preferences.width, height: 200),
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
-        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, update: update, format: format, scrolls: true))
+        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, update: update, format: format, hidden: hidden, scrolls: true))
         host.sizingOptions = [] // the window decides, see `fit`
         host.safeAreaRegions = [] // our own bar goes where the title bar would be
         super.init()
@@ -232,7 +234,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
     func close() { panel.close() }
     /// A drop always wins over whatever was being looked at.
     func drop(_ urls: [URL], asksFirst: Bool = false) {
-        (state.showsSettings, state.showsPorts) = (false, false)
+        (state.showsSettings, state.showsPorts, state.showsHidden) = (false, false, false)
         preferences.hasSeenWelcome = true
         format.hide() // a copy goes on by itself
         if !ports.state.isIdle { ports.reset() }
@@ -240,6 +242,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if !sleep.state.isIdle { sleep.reset() }
         if !sounds.state.isIdle { sounds.reset() }
         if !focus.state.isIdle { focus.reset() }
+        if !hidden.state.isIdle { hidden.reset() }
         if !model.drop(urls, asksFirst: asksFirst) {
             if !model.state.isIdle { model.reset() }
             files.check(urls)
@@ -253,7 +256,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
 
     /// For news nobody asked for: the window appears, but typing keeps going where it went before.
     func showNotice(under icon: NSRect?) {
-        (state.showsSettings, state.showsPorts) = (false, false)
+        (state.showsSettings, state.showsPorts, state.showsHidden) = (false, false, false)
         open(under: icon, takesFocus: false)
     }
 
@@ -264,6 +267,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
             while (try? await Task.sleep(for: .seconds(10))) != nil {
                 guard let self, self.panel.isVisible else { return }
                 if self.sleep.state.isIdle { self.sleep.refresh() }
+                if self.hidden.state.isIdle { self.hidden.refresh() }
                 self.sounds.updateAges()
                 self.focus.updateAges()
             }
@@ -278,9 +282,11 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         if case .released = sleep.state { sleep.reset() }
         if case .stopped = sounds.state { sounds.reset() }
         if focus.state.isClosed { focus.reset() }
+        if hidden.state.isClosed { hidden.reset() }
         if case .finished = format.state { format.hide() }
         if case .free = ports.state { ports.reset() }
         if ports.state.isIdle { state.showsPorts = false }
+        if hidden.state.isIdle { state.showsHidden = false }
     }
 
     /// Under the menu bar icon, or near the top right when the icon is hidden.
@@ -291,6 +297,7 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         onShown(true)
         sounds.refresh()
         focus.updateAges()
+        hidden.refresh()
         guard !panel.isVisible else { sleep.refresh(); return show() }
         keepFresh()
         forgetOldResults()

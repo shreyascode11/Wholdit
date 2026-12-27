@@ -10,6 +10,7 @@ public struct ResolvedProcess: Sendable {
     public let quitTarget: ProcessIdentity?
     /// Why this very process may not be ended, if so.
     public let refusal: Refusal?
+    public var isInvisible = false
 }
 
 /// Turns a PID into a name people know. Never guesses: a parent is only used when the process lives inside that app.
@@ -46,7 +47,12 @@ public struct ProcessResolver: Sendable {
             if base.hasPrefix(ProcessNames.webHelper), let (app, owner) = webOwner(of: pid) { return result(AppPath.appName(app), .app, bundle: app, quit: owner) }
             return result(ProcessNames.system(base) ?? bundle.map(AppPath.appName) ?? base, .system, bundle: bundle, quit: nil)
         }
-        if let bundle { return result(AppPath.appName(bundle), .app, bundle: bundle, quit: owner(of: snapshot, bundle: bundle)) }
+        if let bundle {
+            let owner = owner(of: snapshot, bundle: bundle), isInvisible = owner.map { InvisibleCopy.matches($0, processes) } ?? false
+            var app = result(isInvisible ? ProcessNames.invisible(AppPath.appName(bundle)) : AppPath.appName(bundle), .app, bundle: bundle, quit: owner)
+            app.isInvisible = isInvisible
+            return app
+        }
         return result(base, .unknown, host: host(of: snapshot), quit: id)
     }
 
@@ -76,7 +82,9 @@ public struct ProcessResolver: Sendable {
             return AppPath.baseName((ProcessGuard.standardized(step.identity.executablePath) as NSString).deletingLastPathComponent) == "MacOS"
                 && ProcessGuard.standardized(step.identity.executablePath).hasPrefix(bundle + "/Contents/MacOS/")
         }
-        if let parent = chain(from: start).first(where: { isMain(apps.app(for: $0.identity.pid)) || isMovedMain($0) }) { return parent.identity }
+        // macOS doesn't always list these as an app. Without this, the normal copy would be asked to quit instead.
+        func isInvisibleMain(_ step: ProcessSnapshot) -> Bool { AppPath.outermostApp(in: ProcessGuard.standardized(step.identity.executablePath)) == bundle && InvisibleCopy.matches(step.identity, processes) }
+        if let parent = chain(from: start).first(where: { isMain(apps.app(for: $0.identity.pid)) || isMovedMain($0) || isInvisibleMain($0) }) { return parent.identity }
         let running = apps.all().filter { isMain($0.value) }.map(\.key)
         return running.count == 1 ? processes.snapshot(of: running[0])?.identity : nil
     }

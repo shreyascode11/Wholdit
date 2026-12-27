@@ -21,8 +21,8 @@ struct SoundInspector: Sendable {
         func add(_ blocker: Blocker?, _ kind: SoundMaker.Kind, _ last: Date?, app: String? = nil) {
             guard last ?? now >= oldest else { return }
             var maker = SoundMaker(id: UUID(), blocker: blocker, kind: kind, isPlaying: last == nil, age: max(0, now.timeIntervalSince(last ?? now)), notificationApp: app)
-            if kind == .player, last == nil, let blocker, blocker.kind == .app, isBrowser(blocker.bundlePath) { maker.browser = blocker.quitTarget }
-            found.append((maker, "\(kind) \(blocker?.bundlePath ?? blocker?.displayName ?? "")"))
+            if kind == .player, last == nil, let blocker, blocker.canBeShown, isBrowser(blocker.bundlePath) { maker.browser = blocker.quitTarget }
+            found.append((maker, "\(kind) \(blocker?.isInvisible == true) \(blocker?.bundlePath ?? blocker?.displayName ?? "")"))
         }
         for sound in heard {
             guard let p = sound.process else { add(nil, .player, sound.end); continue }
@@ -54,7 +54,7 @@ struct SoundInspector: Sendable {
     private static func isSiri(_ p: ResolvedProcess) -> Bool { AppPath.baseName(p.identity.executablePath) == siriListener && ProcessGuard.isSystemPath(p.identity.executablePath) }
 
     private func blocker(_ p: ResolvedProcess) -> Blocker {
-        Blocker(id: UUID(), displayName: p.displayName, kind: p.kind, processes: [p.identity], evidence: [], quitTarget: p.quitTarget, host: p.host, bundlePath: p.bundlePath)
+        Blocker(id: UUID(), displayName: p.displayName, kind: p.kind, processes: [p.identity], evidence: [], quitTarget: p.quitTarget, host: p.host, bundlePath: p.bundlePath, isInvisible: p.isInvisible)
     }
     /// The number in the log can belong to a newer program by now. A name with 16 letters may be cut off.
     private func maker(of sound: LoggedSound) -> Blocker? {

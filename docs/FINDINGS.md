@@ -125,7 +125,7 @@ What the code does now:
 - **Homebrew has two names for its service files**: `homebrew.mxcl.<name>.plist` and the newer `sh.brew.<name>.plist`. Both were in `~/Library/LaunchAgents` on this Mac. Checking only the first would miss MySQL, and then Wholdit would close it and Homebrew would start it again.
 - `ControlCenter` holds ports 5000 and 7000 while AirPlay Receiver is on. The settings page exists, but the button that opens it waits for the hand test.
 - Listing all ports with their project folders took 0.46 s, with 24 ports in use.
-- An app can have a second, invisible copy. A headless Chrome held port 9483 beside the normal Chrome. macOS doesn't treat it as a normal app, so Wholdit doesn't offer to quit it.
+- An app can have a second, invisible copy. A headless Chrome held port 9483 beside the normal Chrome. macOS didn't treat it as a normal app then. That can change, see "Running without a window".
 - Colima's ports are held by a plain `ssh`. It is recognised by its arguments, and never closed.
 - Not tested with the real thing: Docker, OrbStack and Colima. No container was running, so those tests use made-up processes.
 - Debug builds have no Hardened Runtime flag, because they are ad hoc signed. `scripts/release.sh` checks the flag on the release build.
@@ -319,3 +319,22 @@ Tried with small test apps of our own.
 - `diskutil eraseDisk ExFAT` on an image gives a new volume number, and the size of the whole disk stays the same to the byte.
 - The whole way was done in the real app with a 73 MB image: copy, Disk Utility opened with the window still in front, erase, noticed by itself, copied back, ejected. The checksum of the file was the same on all three.
 - Not tested: a real pendrive, NTFS, a drive over 2 TB, a full Mac, a cable pulled half-way, and the files in Windows itself.
+
+## Running without a window (27 December 2026, macOS 27.2, Chrome 159)
+
+Found on this Mac: two copies of Chrome, neither with a window. One had run for 19 hours with `--headless=new` and a port for remote control. The other was the normal one, started with `--no-startup-window`.
+
+| Question | Answer |
+|---|---|
+| Does `terminate()` close a headless Chrome? | **No.** It returns `true`, and the copy was still there almost a minute later. The Dock's Quit is probably the same request |
+| Does `SIGTERM`? | **Yes**, within 0.5 s, also after an ignored `terminate()`. The other copies went on running |
+| Does macOS list it as an app? | **Not always.** Two new ones had the policy `prohibited`, the 19 hours old one `regular` |
+| What did Wholdit do with it before? | When it wasn't listed, Wholdit fell back to "the only running Chrome", so **the button would have quit the normal one**. Shown by a test, fixed |
+| Can windows be listed without a permission? | Yes: owner, place and size. The list has minimised windows and those on other desktops |
+| Does an app without windows own nothing? | **No.** It has several strips of 1470 x 33 pt for its menus, on a display of 1470 x 956 |
+| Can a closed window be told from a minimised one? | **No**, when the app keeps it in memory. Both are in the list and not on screen |
+| How long does the look take? | Well under half a second for the whole tool, start included |
+
+- Safari was listed with a Dock icon and no window, but had never finished opening (`isFinishedLaunching` false). Such apps are left out.
+- Checked with the real code: a headless Chrome made for the test was found, closed and gone after 1.2 s, and both other copies were still there.
+- Not tested: Firefox and other apps with `--headless`, Edge, a second display, and Stage Manager.

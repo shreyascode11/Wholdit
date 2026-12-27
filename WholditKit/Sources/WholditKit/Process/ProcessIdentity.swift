@@ -21,6 +21,8 @@ public protocol ProcessInspecting: Sendable {
     func snapshot(of pid: pid_t) -> ProcessSnapshot?
     /// How it was started. Can contain passwords, so never show or log it.
     func arguments(of pid: pid_t) -> [String]
+    /// Everything this user runs. Empty when macOS gives no answer, because Wholdit itself is always in it.
+    func all() -> [pid_t]
 }
 
 /// Uses `sysctl`, because `proc_pidinfo` fails for other users' processes (see FINDINGS.md).
@@ -46,6 +48,16 @@ public struct SystemProcesses: ProcessInspecting {
                 executablePath: length > 0 ? String(decoding: buffer.prefix(Int(length)), as: UTF8.self) : "",
                 userID: info.kp_eproc.e_ucred.cr_uid),
             parentPID: info.kp_eproc.e_ppid)
+    }
+
+    public func all() -> [pid_t] {
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_UID, Int32(bitPattern: getuid())]
+        var size = 0
+        guard sysctl(&mib, 4, nil, &size, nil, 0) == 0, size > 0 else { return [] }
+        size += 32 * MemoryLayout<kinfo_proc>.stride // room for some that start in between
+        var list = [kinfo_proc](repeating: kinfo_proc(), count: size / MemoryLayout<kinfo_proc>.stride)
+        guard sysctl(&mib, 4, &list, &size, nil, 0) == 0 else { return [] }
+        return list.prefix(size / MemoryLayout<kinfo_proc>.stride).map(\.kp_proc.p_pid).filter { $0 > 1 }
     }
 
     public func arguments(of pid: pid_t) -> [String] {

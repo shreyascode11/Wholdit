@@ -12,7 +12,7 @@ extension PanelView {
                                 back: { focus.reset() }, processes: jump.blocker.processes)
             if let app = jump.quitTarget {
                 card.main = CardAction(Labels.quitJumper(jump)) { focus.quit() }
-                if jump.blocker.kind == .app { card.quiet = CardAction(Labels.show(jump.blocker.displayName)) { focus.show(app) } }
+                if jump.blocker.canBeShown { card.quiet = CardAction(Labels.show(jump.blocker.displayName)) { focus.show(app) } }
             } else { card.main = CardAction(Labels.done) { focus.reset() } }
             return card
         case .waiting(let jump, let stage):

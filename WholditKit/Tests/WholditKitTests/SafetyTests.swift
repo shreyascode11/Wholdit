@@ -98,6 +98,17 @@ final class FakeClock: @unchecked Sendable {
             #expect(apps.sent.isEmpty)
         }
     }
+    /// It says yes to the normal request to quit, and goes on running. SIGTERM is still a request, not force.
+    @Test func anInvisibleCopyIsAskedInTheWayItListensTo() async throws {
+        let path = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", id = identity(path), info = AppInfo(name: "Google Chrome", bundlePath: "/Applications/Google Chrome.app", isRegular: true)
+        for listed in [[:], [id.pid: info]] as [[pid_t: AppInfo]] {
+            let apps = FakeApps(listed), clock = FakeClock(), p = FakeProcesses([ProcessSnapshot(identity: id, parentPID: 1)], arguments: [id.pid: [path, "--headless=new"]]), a = actions(p, apps, clock)
+            await #expect(throws: ProcessActionError.notAskedFirst) { try await a.forceQuit(id, userConfirmed: true) }
+            try await a.askToQuit(id)
+            await #expect(throws: ProcessActionError.tooSoon) { try await a.forceQuit(id, userConfirmed: true) }
+            #expect(apps.sent == [.signal(id.pid, SIGTERM)])
+        }
+    }
     /// The only test that signals for real, and only a child it started.
     @Test func realChildIsAskedThenGone() async throws {
         let child = Process(); child.executableURL = URL(fileURLWithPath: "/bin/sleep"); child.arguments = ["60"]; try child.run()

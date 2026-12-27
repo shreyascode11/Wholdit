@@ -11,10 +11,11 @@ Always start at the lowest step that could work.
 | 0 | Wait and retry | Nothing |
 | 1 | Show the user the window to close | A click |
 | 2 | Ask the app to quit: `NSRunningApplication.terminate()` | A click |
-| 3 | For a process that isn't an app: `SIGTERM` | A click |
+| 3 | For a process that isn't an app, or an invisible copy of one: `SIGTERM` | A click |
 | 4 | Force quit: `forceTerminate()` or `SIGKILL` | Steps 2–3 tried, 10 seconds passed, and a second confirmation |
 
 - `terminate()` returning `true` means the request was sent, not that the app quit. Watch for the real exit.
+- **An invisible copy** (started with `--headless`) says `true` to `terminate()` and goes on running. It has no window and nothing to save, so it gets `SIGTERM`, which is still a request. It must never be mixed up with the normal copy of the same app: `ProcessResolver` picks the copy itself, not "the one that runs".
 - An app that hasn't quit may be showing "Save changes?". Say: "Word may be asking you to save. Check its window." Offer **Show Word** before **Force Quit…**.
 - Never force automatically, and never put **Force Quit…** on the default button or the Return key.
 - Force quit text: "Force quit Word? Unsaved changes will be lost."
@@ -113,6 +114,7 @@ flowchart TD
 - **Sound:** Wholdit learns which program uses the speakers, never what is playing. From the system log it reads only two kinds of lines: who asked for a short sound, and which app showed a notification. Not the text of notifications. Nothing is saved.
 - **Browser windows:** with the Accessibility permission, Wholdit remembers which windows a supported browser has, so that it finds them from another desktop. Only a reference in memory: no names, and nothing is read from them until the rule below allows it.
 - **Browser tabs:** only with the Accessibility permission, only while the window is open, and only in a browser that uses the speakers at that moment. Wholdit reads the names of its tabs and the buttons on them. It never goes into a web page, and tab names are never logged or saved.
+- **Windows:** to find apps without one, Wholdit asks macOS which program each window belongs to and where it is. Never its title or its content.
 - **Coming to the front:** Wholdit asks macOS how many seconds ago the last click and key press were, and how many key presses there were in total. It can't learn which keys. The list of apps lives in memory for an hour and is gone when Wholdit quits
 
 - **The Trash:** to find what is open in it, Wholdit goes through the list of all files that the user's apps have open. It keeps only those in the Trash. The rest is never shown or saved.
@@ -133,9 +135,11 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Rule | Code | Test |
 |---|---|---|
 | Ask, wait ten seconds, confirm, then force | `ProcessActions.forceQuit` | `forceNeedsAPoliteAttemptTenSecondsAndAConfirmation`, `aReusedPIDDoesNotInheritThePoliteAttempt` |
-| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel`, `SoundModel`, `FocusModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting`, `quittingAsksFirstAndForcesOnlyWhenTold` |
+| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel`, `SoundModel`, `FocusModel`, `HiddenModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting`, `quittingAsksFirstAndForcesOnlyWhenTold` |
 | Identity is read again right before a signal | `ProcessActions.check` | `anyChangeInIdentityBlocksTheSignal`, `identityChangeStartsOver` |
 | Protected processes, other users, PID 0 and 1, Wholdit itself | `ProcessGuard`, called by `ProcessActions` | `protectedIsRefusedByActionsThemselves`, `specialPIDsAreRefused`, `otherUsersAreRefused`, `symlinkToAProtectedPlaceIsRefused` |
+| An invisible copy is never mixed up with the normal one | `ProcessResolver.owner`, `BlockerBuilder` | `anInvisibleCopyIsNeverMistakenForTheNormalOne`, `aPortNamesTheCopyThatHoldsIt`, `bothCopiesAreListedAndEachIsClosedByItself` |
+| It is asked with `SIGTERM`, and force still comes last | `ProcessActions.check` | `anInvisibleCopyIsAskedInTheWayItListensTo`, `aRealInvisibleCopyIsFoundAndClosed` |
 | Containers and shells are explained, never quit | `ProcessActions.check`, `PortInspector` | `containersAreExplainedAndNeverQuit`, `theColimaTunnelIsRefusedByTheActionsToo`, `shellsAndAppHelpersAreNotSignalled` |
 | Never the startup or an internal disk | `VolumeRules.mayEject`, called by `VolumeActions` | `startupAndInternalDisksAreNeverOffered` |
 | Never force an eject | No code for it: `VolumeActions` has no such option | Review |

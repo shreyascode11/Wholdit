@@ -9,6 +9,7 @@ import WholditKit
     private let sounds = SoundModel()
     private let focus = FocusModel()
     private let format = FormatModel()
+    private let hidden = HiddenModel()
     private let preferences = Preferences()
     private let update = UpdateModel.live(current: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
     private var panel: PanelController?
@@ -33,7 +34,7 @@ import WholditKit
         if let folder = Snapshots.folder("--icon") { AppIconView.write(to: folder); return NSApp.terminate(nil) }
         #endif
         NSApp.mainMenu = editMenu()
-        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences, update: update, format: format)
+        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences, update: update, format: format, hidden: hidden)
         self.panel = panel
         icon = StatusItemController(
             menu: iconMenu(),
