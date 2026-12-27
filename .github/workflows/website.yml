@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,5 +48,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build/site
-      - id: publish
+      - id: first
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      # Sometimes GitHub can't find the files yet that were stored a second ago. Then wait, and try once more.
+      - if: steps.first.outcome == 'failure'
+        run: sleep 20
+      - id: second
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v5
