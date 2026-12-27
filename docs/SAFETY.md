@@ -20,6 +20,14 @@ Always start at the lowest step that could work.
 - Never force automatically, and never put **Force Quit…** on the default button or the Return key.
 - Force quit text: "Force quit Word? Unsaved changes will be lost."
 
+## Removing a dot
+
+An app that macOS closed can still have its dot in the Dock. No program is left, so nothing can be asked to quit. Wholdit opens the app hidden, in the background, and asks that copy to quit (step 2).
+
+- Only when the old PID is gone and no other copy of the app runs. Otherwise the dot is right.
+- If the user goes to the app in that moment, leave it open.
+- Never force. If it stays, say so, and say how to do it by hand.
+
 ## Check identity before every signal
 
 macOS reuses PIDs. Between the scan and the click, a PID can belong to a different process.
@@ -140,6 +148,7 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Protected processes, other users, PID 0 and 1, Wholdit itself | `ProcessGuard`, called by `ProcessActions` | `protectedIsRefusedByActionsThemselves`, `specialPIDsAreRefused`, `otherUsersAreRefused`, `symlinkToAProtectedPlaceIsRefused` |
 | An invisible copy is never mixed up with the normal one | `ProcessResolver.owner`, `BlockerBuilder` | `anInvisibleCopyIsNeverMistakenForTheNormalOne`, `aPortNamesTheCopyThatHoldsIt`, `bothCopiesAreListedAndEachIsClosedByItself` |
 | It is asked with `SIGTERM`, and force still comes last | `ProcessActions.check` | `anInvisibleCopyIsAskedInTheWayItListensTo`, `aRealInvisibleCopyIsFoundAndClosed` |
+| A dot is removed only for an app without a program, and never by force | `ProcessActions.removeDot`, `HiddenInspector.look` | `aDotIsRemovedByOpeningTheAppOutOfSightAndQuittingThatCopy`, `aDotThatBelongsToARunningCopyIsNotListed`, `aRemovedDotLeavesTheListAndAStubbornOneIsExplained` |
 | Containers and shells are explained, never quit | `ProcessActions.check`, `PortInspector` | `containersAreExplainedAndNeverQuit`, `theColimaTunnelIsRefusedByTheActionsToo`, `shellsAndAppHelpersAreNotSignalled` |
 | Never the startup or an internal disk | `VolumeRules.mayEject`, called by `VolumeActions` | `startupAndInternalDisksAreNeverOffered` |
 | Never force an eject | No code for it: `VolumeActions` has no such option | Review |

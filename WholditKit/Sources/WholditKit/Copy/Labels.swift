@@ -260,21 +260,30 @@ public enum Labels {
     public static let hidden = "Running without a window"
     public static let hiddenFailed = "Couldn't check for apps without a window"
     public static let noneHidden = "I didn't find any. An app that only hides its window isn't listed."
-    static let noOthersHidden = "I didn't find any others. An app that only hides its window isn't listed."
     private static func appName(_ b: Blocker) -> String { Sentences.clean(b.bundlePath.map(AppPath.appName) ?? b.displayName) }
     /// In the row on the start screen. Two names fit.
     public static func hiddenSummary(_ apps: [HiddenApp]) -> String {
         let names = apps.map(\.blocker.displayName)
         return names.count > 2 ? list([names[0], "\(names.count - 1) more"]) : list(names)
     }
-    public static func hiddenLine(_ r: HiddenReport?) -> String {
+    public static func hiddenLine(_ r: HiddenReport?) -> String? {
         guard let r else { return lookingForSleep }
-        return !r.isReliable ? "\(hiddenFailed)." : r.apps.isEmpty ? (r.ended.isEmpty ? noneHidden : noOthersHidden) : "Still open, even though you can't see them."
+        return !r.isReliable ? "\(hiddenFailed)." : r.apps.isEmpty ? (r.ended.isEmpty ? noneHidden : nil) : "Still open, even though you can't see them."
     }
     /// macOS closes some apps by itself when they have no window, and doesn't say so.
     public static func hiddenEnded(_ r: HiddenReport?) -> String? {
-        guard let names = r?.ended, !names.isEmpty else { return nil }
-        return "\(list(names)) \(names.count == 1 ? "has" : "have") already closed, even if the Dock still shows \(names.count == 1 ? "it" : "them") as open."
+        guard let apps = r?.ended, !apps.isEmpty else { return nil }
+        return "macOS closed \(list(apps.map(\.name))) by itself. The Dock still shows \(apps.count == 1 ? "it" : "them") as open. To clear that, I open \(apps.count == 1 ? "it out of sight and quit it" : "them out of sight and quit them") again."
+    }
+    public static func endedSummary(_ apps: [EndedApp]) -> String { apps.count == 1 ? "1 app only looks open" : "\(apps.count) apps only look open" }
+    /// Two names fit.
+    public static func endedNames(_ apps: [EndedApp]) -> String { apps.count > 2 ? list([apps[0].name, "\(apps.count - 1) more"]) : list(apps.map(\.name)) }
+    public static func hiddenHeadline(_ r: HiddenReport?) -> String { r.map { $0.isReliable && $0.apps.isEmpty && !$0.ended.isEmpty } == true ? (r?.ended.count == 1 ? "It only looks open" : "They only look open") : hidden }
+    public static let endedDetail = "Closed by macOS"
+    public static let removeDot = "Remove Dot", removeAllDots = "Remove All Dots"
+    public static func removeDotSpoken(_ app: EndedApp) -> String { "Remove the dot of \(Sentences.clean(app.name)) in the Dock" }
+    public static func dotStays(_ apps: [EndedApp]) -> String? {
+        apps.isEmpty ? nil : "macOS keeps showing \(list(apps.map(\.name))). Open \(apps.count == 1 ? "it, then quit it" : "them, then quit them") yourself, and the dot goes away."
     }
     public static let checkHidden = "Apps Without a Window…"
     public static func hiddenRowDetail(_ a: HiddenApp) -> String { "\(a.blocker.isInvisible ? "Works out of sight" : "No window"), open for \(Sentences.duration(a.age))" }

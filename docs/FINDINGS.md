@@ -336,6 +336,8 @@ Found on this Mac: two copies of Chrome, neither with a window. One had run for 
 | How long does the look take? | Well under half a second for the whole tool, start included |
 
 - **macOS closes apps without a window by itself, and goes on listing them.** Preview and QuickTime Player were found without a window, and ten minutes later their programs had ended. `NSWorkspace` still had them as normal apps, with `isFinishedLaunching` false, and `lsappinfo` said `(terminated)`. Safari had been like that for days.
+- **Asking such an entry to quit does nothing.** On macOS 27.2, `terminate()` and `forceTerminate()` both return `true` for it, and it is still listed seconds later. Opening the app in the background and hidden, and asking that new copy to quit, does clear it. Tried on two real leftovers: Preview by hand and QuickTime Player with `ProcessActions.removeDot`, each gone after 0.5 s, with no window on screen and the same app in front all the time.
+- macOS decides by itself when to close an app like that. Clock and Activity Monitor, left without a window, and two small test apps weren't closed in 7 to 10 minutes.
 - Notes, Mail and others own a square of 500 pt that is never on screen. A test app got one from a single text field, so it says nothing about a window.
 - Checked with the real code: a headless Chrome made for the test was found, closed and gone after 1.2 s, and both other copies were still there.
 - Not tested: Firefox and other apps with `--headless`, Edge, a second display, and Stage Manager.

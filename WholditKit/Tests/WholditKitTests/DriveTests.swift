@@ -26,7 +26,9 @@ final class FakeQuitter: ProcessQuitting {
     let error: ProcessActionError?
     private let calls = OSAllocatedUnfairLock<[String]>(initialState: [])
     private let waits = OSAllocatedUnfairLock(initialState: 0)
-    init(exitsAfterWaits: Int = 1, error: ProcessActionError? = nil) { exitsAfter = exitsAfterWaits; self.error = error }
+    let stubborn: [EndedApp]
+    init(exitsAfterWaits: Int = 1, error: ProcessActionError? = nil, stubborn: [EndedApp] = []) { exitsAfter = exitsAfterWaits; self.error = error; self.stubborn = stubborn }
+    func removeDot(_ app: EndedApp) async -> Bool { calls.withLock { $0.append("dot \(app.pid)") }; return !stubborn.contains(app) }
     var log: [String] { calls.withLock { $0 } }
     func askToQuit(_ id: ProcessIdentity) async throws { calls.withLock { $0.append("ask \(id.pid)") }; if let error { throw error } }
     func forceQuit(_ id: ProcessIdentity, userConfirmed: Bool) async throws { calls.withLock { $0.append("force \(id.pid) \(userConfirmed)") }; waits.withLock { $0 = 1000 } }

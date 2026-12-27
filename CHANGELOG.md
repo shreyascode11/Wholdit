@@ -4,6 +4,10 @@
 
 **New**
 - Wholdit runs on macOS 12 and 13, too. Before, it needed macOS 14. On macOS 12 some things look a little simpler, and you add Wholdit to your login items yourself.
+- **Remove Dot.** macOS closes some apps by itself, such as QuickTime Player or Preview, but keeps the dot under their icon in the Dock. Wholdit now shows them on its first screen and takes the dots away, one by one or all at once. For that it opens the app out of sight for a moment and quits it again.
+
+**Fixed**
+- Things that are over leave the list sooner. A sound stays for 2 minutes instead of 10. An app that jumped to the front and closed stays for 2 minutes instead of an hour, and one that did it only once for 10 minutes.
 
 ## 0.7.0 (27 December 2026)
 

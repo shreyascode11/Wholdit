@@ -6,7 +6,7 @@ protocol WindowReading: Sendable {
     /// Apps with an icon in the Dock that have finished opening.
     func openApps() -> [pid_t]
     /// Apps with an icon in the Dock that count as not finished opening. macOS says the same about apps that it closed by itself.
-    func unfinishedApps() -> [pid_t: String]
+    func unfinishedApps() -> [EndedApp]
     /// On every desktop, also minimised and hidden ones. `nil` when macOS gives no answer.
     func windows() -> [WindowFacts]?
     func displays() -> [CGRect]
@@ -28,7 +28,9 @@ public struct HiddenInspector: Sendable {
     }
 
     public func look() async -> HiddenReport {
-        let ended = windows.unfinishedApps().filter { processes.snapshot(of: $0.key) == nil }.values.sorted()
+        // When another copy runs, the dot is right.
+        let inUse = Set(windows.openApps().compactMap { processes.snapshot(of: $0) }.compactMap { AppPath.outermostApp(in: $0.identity.executablePath) })
+        let ended = windows.unfinishedApps().filter { app in processes.snapshot(of: app.pid) == nil && !(app.bundlePath.map(inUse.contains) ?? false) }.sorted { $0.name < $1.name }
         let invisible = invisibleCopies(), seen = windows.windows(), displays = windows.displays()
         guard let invisible, let seen, !seen.isEmpty, !displays.isEmpty else { return HiddenReport(apps: invisible.map(old) ?? [], isReliable: false, ended: ended) }
         let withWindow = Set(seen.filter { !Self.isNoWindow($0, displays) }.map(\.owner)), known = Set(invisible.flatMap(\.blocker.processes).map(\.pid))
@@ -71,9 +73,8 @@ struct SystemWindows: WindowReading {
     func openApps() -> [pid_t] {
         NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && $0.isFinishedLaunching }.map(\.processIdentifier)
     }
-    func unfinishedApps() -> [pid_t: String] {
-        Dictionary(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && !$0.isFinishedLaunching && !$0.isTerminated }.map { ($0.processIdentifier, $0.localizedName ?? "") }, uniquingKeysWith: { a, _ in a })
-            .filter { !$0.value.isEmpty }
+    func unfinishedApps() -> [EndedApp] {
+        NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && !$0.isFinishedLaunching && !$0.isTerminated }.map(EndedApp.init).filter { !$0.name.isEmpty }
     }
     func windows() -> [WindowFacts]? {
         (CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]])?.compactMap { window in

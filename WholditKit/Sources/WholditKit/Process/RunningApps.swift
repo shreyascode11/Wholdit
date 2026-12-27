@@ -22,6 +22,15 @@ protocol AppControlling: Sendable {
     func forceTerminate(_ pid: pid_t) -> Bool
     func signal(_ pid: pid_t, _ number: Int32) -> Bool
     func activate(_ pid: pid_t) -> Bool
+    /// macOS still counts this very start of the app as open, though not as ready.
+    func isListed(_ app: EndedApp) -> Bool
+    /// In the background and hidden. Returns once the app is ready. `nil` when it didn't open.
+    func openOutOfSight(_ bundlePath: String) async -> pid_t?
+    func isFront(_ pid: pid_t) -> Bool
+}
+
+extension EndedApp {
+    init(_ app: NSRunningApplication) { self.init(pid: app.processIdentifier, name: app.localizedName ?? "", bundlePath: app.bundleURL?.path, openedAt: app.launchDate) }
 }
 
 struct RunningApps: AppControlling {
@@ -40,5 +49,17 @@ struct RunningApps: AppControlling {
     func terminate(_ pid: pid_t) -> Bool { NSRunningApplication(processIdentifier: pid)?.terminate() ?? false }
     func forceTerminate(_ pid: pid_t) -> Bool { NSRunningApplication(processIdentifier: pid)?.forceTerminate() ?? false }
     func activate(_ pid: pid_t) -> Bool { NSRunningApplication(processIdentifier: pid)?.activate() ?? false }
+    func isListed(_ app: EndedApp) -> Bool { NSRunningApplication(processIdentifier: app.pid).map { !$0.isTerminated && !$0.isFinishedLaunching && EndedApp($0) == app } ?? false }
+    func isFront(_ pid: pid_t) -> Bool { NSRunningApplication(processIdentifier: pid)?.isActive ?? false }
+    func openOutOfSight(_ bundlePath: String) async -> pid_t? {
+        let how = NSWorkspace.OpenConfiguration()
+        how.activates = false; how.hides = true; how.addsToRecentItems = false; how.promptsUserIfNeeded = false
+        let pid: pid_t? = await withCheckedContinuation { done in
+            NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: bundlePath), configuration: how) { app, _ in done.resume(returning: app?.processIdentifier) }
+        }
+        // Until then, it may not hear that it should quit.
+        for _ in 0..<150 { if let pid, NSRunningApplication(processIdentifier: pid)?.isFinishedLaunching != true { try? await Task.sleep(for: .milliseconds(100)) } else { break } }
+        return pid
+    }
     func signal(_ pid: pid_t, _ number: Int32) -> Bool { pid > 1 && kill(pid, number) == 0 }
 }

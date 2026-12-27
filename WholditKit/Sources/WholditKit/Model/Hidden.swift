@@ -14,8 +14,18 @@ public struct HiddenReport: Sendable {
     public let apps: [HiddenApp]
     /// `false` when macOS gave no answer, so an empty list means nothing.
     public let isReliable: Bool
-    /// Apps that macOS still lists as open although their program has ended. There is nothing to quit.
-    public var ended: [String] = []
+    /// There is nothing to quit, but the Dock shows them as open.
+    public var ended: [EndedApp] = []
+}
+
+/// An app that macOS closed by itself, because it had no window, and went on listing as open.
+public struct EndedApp: Sendable, Hashable, Identifiable {
+    public var id: pid_t { pid }
+    /// Of the program that is gone.
+    let pid: pid_t
+    public let name: String
+    public let bundlePath: String?
+    let openedAt: Date?
 }
 
 /// Whose window it is, and where. Never its title or what is in it.

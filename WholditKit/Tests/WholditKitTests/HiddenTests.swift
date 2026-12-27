@@ -7,9 +7,9 @@ struct FakeWindows: WindowReading {
     var apps: [pid_t] = []
     var list: [WindowFacts]?
     var screens = [CGRect(x: 0, y: 0, width: 1470, height: 956)]
-    var unfinished: [pid_t: String] = [:]
+    var unfinished: [EndedApp] = []
     func openApps() -> [pid_t] { apps }
-    func unfinishedApps() -> [pid_t: String] { unfinished }
+    func unfinishedApps() -> [EndedApp] { unfinished }
     func windows() -> [WindowFacts]? { list }
     func displays() -> [CGRect] { screens }
 }
@@ -62,13 +62,48 @@ struct FakeWindows: WindowReading {
         }
     }
     /// macOS had closed Preview by itself, and went on listing it as an open app.
-    @Test func anAppThatMacOSClosedIsExplainedAndNeverOffered() async {
+    let preview = EndedApp(pid: 86901, name: "Preview", bundlePath: "/System/Applications/Preview.app", openedAt: Date(timeIntervalSince1970: 60_000))
+    @Test func anAppThatMacOSClosedIsListedByItself() async {
         var w = usual
-        w.unfinished = [86901: "Preview", 4034: "Google Chrome"]
+        w.unfinished = [preview, EndedApp(pid: 4034, name: "Google Chrome", bundlePath: chrome, openedAt: nil)]
         let r = await inspector(processes(), w).look()
-        #expect(r.ended == ["Preview"], "Chrome is still there, so it's only opening"); #expect(r.apps.count == 3)
-        #expect(Labels.hiddenEnded(r) == "Preview has already closed, even if the Dock still shows it as open.")
-        #expect(Labels.hiddenLine(HiddenReport(apps: [], isReliable: true, ended: ["Preview"])).contains("any others"))
+        #expect(r.ended == [preview], "Chrome is still there, so it's only opening"); #expect(r.apps.count == 3, "there is nothing to quit")
+        #expect(Labels.hiddenHeadline(r) == Labels.hidden); #expect(Labels.hiddenHeadline(HiddenReport(apps: [], isReliable: true, ended: [preview])) == "It only looks open")
+        #expect(Labels.hiddenEnded(r) == "macOS closed Preview by itself. The Dock still shows it as open. To clear that, I open it out of sight and quit it again.")
+    }
+    /// Seen on a real Mac: asking the dead entry to quit says `true` and changes nothing. Opening the app and quitting it works.
+    @Test func aDotIsRemovedByOpeningTheAppOutOfSightAndQuittingThatCopy() async {
+        let path = "/System/Applications/Preview.app", program = path + "/Contents/MacOS/Preview", info = [77: AppInfo(name: "Preview", bundlePath: path, isRegular: true)] as [pid_t: AppInfo]
+        func actions(_ p: FakeProcesses, _ a: FakeApps) -> ProcessActions { ProcessActions(processes: p, apps: a, guard: ProcessGuard(userID: 501, ownPID: 999), now: { .zero }) }
+        let p = processes(), apps = FakeApps(info, listed: [preview], onOpen: { p.set(77, snap(program, pid: 77)); return 77 }, onTerminate: { p.set($0, nil) })
+        #expect(await actions(p, apps).removeDot(preview)); #expect(apps.sent == [.open(path), .terminate(77)]); #expect(!apps.isListed(preview))
+
+        let running = FakeProcesses([snap(program, pid: 77)]), second = FakeApps(info, listed: [preview], onOpen: { 77 })
+        #expect(await !actions(running, second).removeDot(preview)); #expect(second.sent.isEmpty, "another copy is in use")
+        let again = FakeProcesses([snap(program, pid: 86901)]), same = FakeApps(listed: [preview], onOpen: { 86901 })
+        #expect(await !actions(again, same).removeDot(preview)); #expect(same.sent.isEmpty, "it isn't gone")
+        let q = processes(), used = FakeApps(info, listed: [preview], front: 77, onOpen: { q.set(77, snap(program, pid: 77)); return 77 })
+        #expect(await !actions(q, used).removeDot(preview)); #expect(used.sent == [.open(path)], "the user went to it, so it stays open")
+        let broken = FakeApps(listed: [preview])
+        #expect(await !actions(processes(), broken).removeDot(preview)); #expect(broken.sent == [.open(path)], "it didn't open")
+        let other = FakeApps()
+        #expect(await actions(processes(), other).removeDot(preview)); #expect(other.sent.isEmpty, "nothing to do")
+    }
+    @Test func aDotThatBelongsToARunningCopyIsNotListed() async {
+        var w = usual
+        w.unfinished = [EndedApp(pid: 86901, name: "Google Chrome", bundlePath: chrome, openedAt: nil)]
+        #expect(await inspector(processes(), w).look().ended.isEmpty)
+    }
+    @Test func aRemovedDotLeavesTheListAndAStubbornOneIsExplained() async throws {
+        let safari = EndedApp(pid: 51222, name: "Safari", bundlePath: "/Applications/Safari.app", openedAt: nil)
+        var w = usual
+        w.unfinished = [preview, safari]
+        let q = FakeQuitter(stubborn: [safari]), m = HiddenModel(inspector: inspector(processes(), w), quitter: q, recheck: .milliseconds(5))
+        m.refresh(); for _ in 0..<400 where m.report == nil { try await Task.sleep(for: .milliseconds(5)) }
+        m.removeDots(try #require(m.report?.ended)); #expect(m.isRemovingDots)
+        for _ in 0..<400 where m.isRemovingDots { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(m.report?.ended == [safari]); #expect(m.stubborn == [safari]); #expect(q.log == ["dot 86901", "dot 51222"])
+        #expect(Labels.dotStays(m.stubborn) == "macOS keeps showing Safari. Open it, then quit it yourself, and the dot goes away.")
     }
     @Test func menusOnASecondDisplayAreNoWindow() async {
         var w = usual
@@ -157,6 +192,7 @@ struct FakeWindows: WindowReading {
 
 /// Closes, and something starts the next one at once.
 final class StartsAgain: ProcessQuitting {
+    func removeDot(_ app: EndedApp) async -> Bool { true }
     let processes: FakeProcesses, next: ProcessIdentity
     let asked = OSAllocatedUnfairLock(initialState: 0)
     init(_ p: FakeProcesses, _ next: ProcessIdentity) { processes = p; self.next = next }

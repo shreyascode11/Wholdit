@@ -167,7 +167,7 @@ It is a stack of cards that are stuck to each other, and the plunger takes them 
 - A check that failed has a row that says so. "Couldn't check" must never look like "nothing".
 - **Ports** opens a page with the full list and "Check another port". The menu goes there too, for when no port is in use.
 - **Check the Trash**, **Settings** and **Quit Wholdit** are in the menu.
-- **Running without a window** is one row, with the names under it, and opens a page with the list. Most of these are normal, so they don't get a row each.
+- **Running without a window** is one row, with the names under it, and opens a page with the list. Most of these are normal, so they don't get a row each. Apps that **only look open** have a row of their own, and a button on the page for each dot.
 - During a drag the whole window lights up.
 
 A drive's row has two buttons: the drive itself, which shows where it works, and **Eject**. Under its name stands where it works, or what ejects along with it. While a copy runs, a row "Copy of SANDISK 64" leads back to it.

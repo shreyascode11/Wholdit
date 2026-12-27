@@ -17,6 +17,8 @@ protocol ProcessQuitting: Sendable {
     func forceQuit(_ id: ProcessIdentity, userConfirmed: Bool) async throws
     func waitForExit(_ id: ProcessIdentity, timeout: Span) async -> Bool
     func show(_ id: ProcessIdentity) async -> Bool
+    /// `true` when macOS doesn't list it as open any more.
+    func removeDot(_ app: EndedApp) async -> Bool
 }
 
 public enum WaitStage: Sendable, Hashable { case asked, mayBeSaving, canForce }
@@ -69,6 +71,18 @@ public actor ProcessActions: ProcessQuitting {
     /// Brings an app to the front.
     public func show(_ id: ProcessIdentity) -> Bool {
         processes.snapshot(of: id.pid)?.identity == id && apps.activate(id.pid)
+    }
+
+    /// For an app that macOS closed and still lists as open. Asking that entry to quit does nothing, because nobody is there to answer.
+    /// So the app is opened out of sight, and that copy is asked to quit. It is never forced.
+    public func removeDot(_ app: EndedApp) async -> Bool {
+        guard apps.isListed(app) else { return true }
+        // With a program, the dot is right, and it may be the user's.
+        guard let path = app.bundlePath, processes.snapshot(of: app.pid) == nil, !apps.running(bundlePath: path).contains(where: { processes.snapshot(of: $0) != nil }),
+              let pid = await apps.openOutOfSight(path), let id = processes.snapshot(of: pid)?.identity, !apps.isFront(pid),
+              (try? askToQuit(id)) != nil, await waitForExit(id, timeout: .seconds(5)) else { return false }
+        for _ in 0..<30 where apps.isListed(app) { guard (try? await Task.sleep(for: .milliseconds(100))) != nil else { return false } }
+        return !apps.isListed(app)
     }
 
     /// `true` only when that exact process is gone.

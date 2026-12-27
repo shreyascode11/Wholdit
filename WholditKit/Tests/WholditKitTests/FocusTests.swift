@@ -71,12 +71,24 @@ final class FakeInput: InputReading {
         await m.cameForward(60)?.value; await m.cameForward(50)?.value
         #expect(m.jumps.map(\.blocker.displayName) == ["Zoom", "Pages"]); #expect(m.jumps[0].blocker.quitTarget?.pid == 50)
         #expect(Labels.focusRowDetail(m.jumps[0]) == "Jumped to the front just now")
-        clock.withLock { $0 += 1200 }
+        clock.withLock { $0 += 540 }
         await m.cameForward(60)?.value
-        #expect(m.jumps.map(\.count) == [2, 1]); #expect(Labels.focusRowDetail(m.jumps[1]) == "Jumped to the front 20 minutes ago")
+        #expect(m.jumps.map(\.count) == [2, 1]); #expect(Labels.focusRowDetail(m.jumps[1]) == "Jumped to the front 9 minutes ago")
         #expect(Labels.focusRowDetail(m.jumps[0]) == "Jumped to the front twice, just now"); #expect(!Labels.focusExplain(m.jumps[0]).contains("Once")); #expect(Labels.focusExplain(m.jumps[1]).contains("Once"))
-        clock.withLock { $0 += 2500 }
-        m.updateAges(); #expect(m.jumps.map(\.count) == [1], "only the last hour")
+        clock.withLock { $0 += 1800 }
+        m.updateAges(); #expect(m.jumps.map(\.blocker.displayName) == ["Pages"], "once, and long ago, needs no attention")
+        clock.withLock { $0 += 1300 }
+        m.updateAges(); #expect(m.jumps.isEmpty, "only the last hour")
+    }
+    @Test func anAppThatClosedLeavesTheListSoonButIsStillCounted() async {
+        let clock = OSAllocatedUnfairLock(initialState: Self.now), (m, p) = model(clock: clock), zoom = p.snapshot(of: 50)
+        await m.cameForward(50)?.value
+        p.set(50, nil); clock.withLock { $0 += 119 }
+        m.updateAges(); #expect(m.jumps.count == 1, "long enough to read who it was")
+        clock.withLock { $0 += 2 }
+        m.updateAges(); #expect(m.jumps.isEmpty)
+        p.set(50, zoom); await m.cameForward(60)?.value; clock.withLock { $0 += 61 }; await m.cameForward(50)?.value
+        #expect(m.jumps.first { $0.blocker.displayName == "Zoom" }?.count == 2)
     }
     @Test func typingIsMentioned() async {
         let (m, _) = model(input(key: 0.2, keysAfter: 5))

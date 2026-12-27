@@ -28,6 +28,10 @@ public enum HiddenState: Sendable {
     /// `nil` until the first look is done.
     @Published public internal(set) var report: HiddenReport?
 
+    @Published public private(set) var isRemovingDots = false
+    /// Those that macOS went on listing.
+    @Published public internal(set) var stubborn: [EndedApp] = []
+
     private let inspector: HiddenInspector
     private let quitter: any ProcessQuitting
     /// A copy that is started again comes back within a moment.
@@ -75,9 +79,24 @@ public enum HiddenState: Sendable {
         }
     }
 
+    /// For apps that macOS closed by itself. Nothing is ended: there is no program any more.
+    public func removeDots(_ apps: [EndedApp]) {
+        guard !isRemovingDots else { return }
+        isRemovingDots = true
+        stubborn = []
+        Task { [weak self, quitter] in
+            for app in apps {
+                let isGone = await quitter.removeDot(app)
+                guard let self else { return }
+                if isGone { self.report?.ended.removeAll { $0 == app } } else { self.stubborn.append(app) }
+            }
+            self?.isRemovingDots = false
+        }
+    }
+
     public func stopWaiting() { if case .waiting(let app, _) = state { become(.shown(app, note: nil)) } }
     public func show(_ id: ProcessIdentity) { Task { [quitter] in _ = await quitter.show(id) } }
-    public func reset() { become(.idle); refresh() }
+    public func reset() { become(.idle); stubborn = []; refresh() }
 
     // MARK: Steps
 

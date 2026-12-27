@@ -36,7 +36,7 @@ import WholditKit
             func shot(_ name: String, _ panel: PanelState) { all.append((name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: panel, preferences: seen, update: newest, hidden: sample.model)))) }
             let onHidden = PanelState(); onHidden.showsHidden = true
             shot(sample.name, onHidden)
-            if ["hidden-list", "hidden-failed"].contains(sample.name) { shot("idle-\(sample.name)", PanelState()) }
+            if ["hidden-list", "hidden-failed", "hidden-ended"].contains(sample.name) { shot("idle-\(sample.name)", PanelState()) }
         }
         let hiddenCopy = FormatModel.samples().first { $0.name == "format-copying" }!.model
         hiddenCopy.hide()

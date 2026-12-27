@@ -48,6 +48,12 @@ body > *, #screen > * { position: absolute; }
 #warn { top: 128px; } #sure { top: 46px; }
 #no { left: 580px; top: 496px; padding: 12px 24px 8px; border-radius: 26px; background: #06302C; color: #fff; font: 700 30px/1 "Baloo 2"; }
 #no::before { content: ""; position: absolute; left: 50%; top: -10px; margin-left: -12px; border: 12px solid transparent; border-top: 0; border-bottom-color: #06302C; }
+#disk { left: 176px; top: 90px; width: 768px; height: 544px; background: #16827A; }
+#disk-bar { left: 0; right: 0; top: 0; height: 40px; background: #EDEFF1; text-align: center; font-size: 18px; font-weight: 600; line-height: 40px; }
+#disk h2 { left: 0; right: 0; top: 72px; text-align: center; color: #fff; font: 800 38px/1 "Baloo 2"; }
+#disk-arrow { left: 314px; top: 192px; width: 140px; }
+#disk .icon { color: #fff; } #disk-folder.over svg { filter: brightness(.8); }
+#disk-note { left: 38px; right: 38px; top: 388px; padding: 18px 28px; border-radius: 26px; background: #FAFBFC; font-size: 18px; color: #2F4F4B; } #disk-note b { display: block; font: 700 22px/1.2 "Baloo 2"; color: #06302C; }
 #settings { left: 80px; top: 66px; width: 960px; height: 596px; background: #F4F6F6; }
 #settings .side { width: 300px; } 
 #pane { left: 300px; right: 0; top: 60px; bottom: 0; overflow: hidden; }
@@ -77,9 +83,14 @@ body > *, #screen > * { position: absolute; }
     <div id="site"><h1>“In use.”<br>By what?</h1><div id="get">Download Wholdit</div>
       <svg viewBox="-16 -8 132 126"><rect x="43.500" y="6" width="13" height="56" rx="4" fill="url(#wood)"/><rect x="39" y="0" width="22" height="15" rx="7" fill="url(#wood)"/><rect x="38" y="45" width="24" height="9" rx="4.500" fill="#E8536C"/><rect x="34" y="51" width="32" height="10" rx="4.500" fill="#E8536C"/><path d="M7 106C15 94 5 55 50 55S85 94 93 106Z" fill="url(#cup)"/><path d="M21.200 78A32 32 0 0 1 33 64.900" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/><rect x="4" y="100" width="92" height="15" rx="7.500" fill="#E8536C"/><g fill="none" stroke="#E8536C" stroke-width="6" stroke-linecap="round"><path d="M15 88Q-2 98.500-1 99"/><path d="M85 88Q102 98.500 101 99"/></g><g fill="#FB7185" stroke="#E8536C" stroke-width="1.500"><circle cx="-1" cy="99" r="6.300"/><circle cx="101" cy="99" r="6.300"/></g><g fill="#3B0A17"><ellipse cx="35" cy="80" rx="5.500" ry="6.500"/><ellipse cx="65" cy="80" rx="5.500" ry="6.500"/></g><g fill="#fff"><circle cx="33.700" cy="77.700" r="2.250"/><circle cx="63.700" cy="77.700" r="2.250"/></g><path d="M44.500 88Q50 94 55.500 88" fill="none" stroke="#3B0A17" stroke-width="3" stroke-linecap="round"/></svg></div></div>
   <div class="win" id="finder"><div class="side"><p id="s-apps">Applications</p><p style="--c:#7F9A95">Desktop</p><p id="s-loads" style="--c:#7F9A95">Downloads</p></div><div class="lights"><i></i><i></i><i></i></div><div class="title" id="folder"></div>
-    <div class="icon" id="zip" style="left:310px;top:120px"><svg viewBox="0 0 116 116"><path d="M22 4h50l24 24v78a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z" fill="#fff" stroke="#B9C2C4" stroke-width="2.500"/><path d="M72 4v24h24z" fill="#DDE3E4" stroke="#B9C2C4" stroke-width="2.500" stroke-linejoin="round"/><path d="M52 6v52" stroke="#7F9A95" stroke-width="8" stroke-dasharray="6 6"/><rect x="43" y="58" width="18" height="24" rx="5" fill="#7F9A95"/></svg><span>Wholdit.zip</span></div>
+    <div class="icon" id="zip" style="left:310px;top:120px"><svg viewBox="0 0 116 116"><path d="M22 4h50l24 24v78a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z" fill="#fff" stroke="#B9C2C4" stroke-width="2.5"/><path d="M72 4v24h24z" fill="#DDE3E4" stroke="#B9C2C4" stroke-width="2.5" stroke-linejoin="round"/><rect x="34" y="50" width="48" height="38" rx="6" fill="#C9D2D4"/><rect x="34" y="74" width="48" height="14" rx="5" fill="#7F9A95"/><circle cx="73" cy="81" r="2.6" fill="#fff"/></svg><span>Wholdit.dmg</span></div>
     <div class="icon" id="appicon" style="left:520px;top:120px"><img src="../../site/images/icon-180.png" alt=""><span>Wholdit</span></div>
     <div id="others"></div></div>
+  <div class="win" id="disk"><div id="disk-bar">Wholdit</div><div class="lights" style="top:13px"><i></i><i></i><i></i></div><h2>Drag Wholdit into Applications</h2>
+    <svg id="disk-arrow" viewBox="0 0 116 60"><path d="M6 30H104M80 8l26 22-26 22" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="icon" id="disk-app" style="left:107px;top:154px"><img src="../../site/images/icon-180.png" alt=""><span>Wholdit</span></div>
+    <div class="icon" id="disk-folder" style="left:491px;top:154px"><svg viewBox="0 0 116 116"><path d="M8 28a8 8 0 0 1 8-8h26l10 10h48a8 8 0 0 1 8 8v54a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" fill="#5BB8F0"/><path d="M8 44h100v48a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" fill="#83CDF7"/><path d="M58 54 42 88M58 54l16 34M44 78h28" fill="none" stroke="#2F8FCB" stroke-width="6" stroke-linecap="round"/></svg><span>Applications</span></div>
+    <div id="disk-note"><b>The first time, macOS says it's not opened</b>Click Done. Then open System Settings, Privacy &amp; Security, and click Open Anyway.</div></div>
   <div class="win" id="settings"><div class="side"><p style="--c:#7F9A95" id="s-gen">General</p><p style="--c:#4A8FE7">Bluetooth</p><p style="--c:#8E6AD8">Notifications</p><p id="s-priv" style="--c:#0F766E">Privacy &amp; Security</p><p style="--c:#E0A23B">Users</p></div><div class="lights"><i></i><i></i><i></i></div><div class="title" id="pane-name" style="left:332px"></div>
     <div id="pane"><div id="roll"></div></div></div>
   <div class="win alert" id="warn"><svg class="gate" viewBox="0 0 92 92"><rect x="2" y="2" width="80" height="80" rx="19" fill="#C5D0D6"/><circle cx="42" cy="42" r="29" fill="#4A5459"/><circle cx="42" cy="42" r="22" fill="none" stroke="#C5D0D6" stroke-width="5" stroke-dasharray="1.500 3"/><circle cx="42" cy="42" r="14" fill="#8D9AA1"/><path d="M66 48 90 88H42z" fill="#F7C93E" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M66 61v13m0 6v.5" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h2>“Wholdit” Not Opened</h2><p>Apple could not verify “Wholdit” is free of malware that may harm your Mac or compromise your privacy.</p><div class="btns"><b id="done">Done</b><b class="blue" id="bin">Move to Bin</b></div></div>
@@ -101,9 +112,9 @@ const roll = `<h3 style="margin-top:6px">Privacy</h3>${rows(9)}<h3>Security</h3>
 
 // What is said, and from when. The website lights up its steps at the same times (data-at in site/index.html).
 const LENGTH = 37;
-const said = [[0, '', 'Click Download Wholdit'], [4.5, 1, 'Open Wholdit.zip'], [9, 1, 'Drag it into Applications'], [14, 2, 'Open Wholdit, click Done'], [21, 3, 'Open Privacy &amp; Security'], [25.5, 4, 'Scroll down, Open Anyway'], [30, 4, 'Confirm: Open Anyway'], [33, '', "That's it. Hi, Plunk!"]];
+const said = [[0, '', 'Click Download Wholdit'], [4.5, 1, 'Open Wholdit.dmg'], [9, 1, 'Drag it into Applications'], [14, 2, 'Open Wholdit, click Done'], [21, 3, 'Open Privacy &amp; Security'], [25.5, 4, 'Scroll down, Open Anyway'], [30, 4, 'Confirm: Open Anyway'], [33, '', "That's it. Hi, Plunk!"]];
 // The pointer: when, and at which place of the screen. Two entries with the same place mean that it waits.
-const path = [[0, 900, 560], [1, 900, 560], [2, 330, 500], [4.6, 330, 500], [5.7, 495, 275], [7.6, 495, 275], [9.3, 705, 275], [9.8, 705, 275], [11.7, 306, 172], [12.6, 306, 172], [14.8, 705, 480], [16.6, 705, 480], [18.6, 452, 456], [20.2, 452, 456], [22.6, 210, 290], [24, 210, 290], [25.6, 700, 420], [28, 700, 420], [29, 962, 580], [30.2, 962, 580], [31.6, 648, 430], [32.6, 648, 430], [34, 960, 640], [40, 960, 640]];
+const path = [[0, 900, 560], [1, 900, 560], [2, 330, 500], [4.6, 330, 500], [5.7, 495, 275], [7.6, 495, 275], [9.3, 368, 302], [9.8, 368, 302], [11.7, 752, 302], [12.6, 752, 302], [14.8, 705, 480], [16.6, 705, 480], [18.6, 452, 456], [20.2, 452, 456], [22.6, 210, 290], [24, 210, 290], [25.6, 700, 420], [28, 700, 420], [29, 962, 580], [30.2, 962, 580], [31.6, 648, 430], [32.6, 648, 430], [34, 960, 640], [40, 960, 640]];
 const clicks = [2.2, 5.95, 6.2, 15.1, 15.35, 19.4, 23, 29.4, 32];
 const show = (id, t, a, b) => { // opens at a, closes at b
   const x = spring(part(t, a, a + .5)), out = part(t, b, b + .22), e = $(id);
@@ -118,7 +129,7 @@ function seek(t) {
   $('words').style.opacity = now[0] ? since : 1; $('words').style.transform = `translateY(${now[0] ? (1 - ease(since)) * 18 : 0}px)`; $('words').style.display = 'block';
   $('app').textContent = t < 4.5 ? 'Browser' : t < 21 ? 'Finder' : t < 33 ? 'System Settings' : 'Wholdit';
 
-  show('browser', t, -1, 4.4); show('finder', t, 4.5, 20.8); show('settings', t, 21.1, 32.7);
+  show('browser', t, -1, 4.4); show('finder', t, 4.5, 20.8); show('disk', t, 6.7, 12.4); show('settings', t, 21.1, 32.7);
   show('warn', t, 15.8, 19.7); show('no', t, 17, 19.5); show('sure', t, 29.8, 32.2); show('hello', t, 33.2, 99);
 
   $('get').style.transform = `scale(${1 - .05 * (part(t, 2.1, 2.2) - part(t, 2.3, 2.45))})`;
@@ -127,13 +138,14 @@ function seek(t) {
 
   const inApps = t >= 12.6, drag = t >= 9.9 && t < 12.1;
   $('folder').textContent = inApps ? 'Applications' : 'Downloads';
-  $('s-apps').className = inApps ? 'on' : t > 11.4 && drag ? 'over' : ''; $('s-loads').className = inApps ? '' : 'on';
+  $('s-apps').className = inApps ? 'on' : ''; $('s-loads').className = inApps ? '' : 'on';
   $('zip').style.visibility = inApps || t < 4.5 || t > 20.8 ? 'hidden' : 'visible'; $('zip').classList.toggle('sel', t > 5.95 && t < 6.9);
+  $('disk-folder').className = t > 11.3 && t < 12.3 ? 'icon over' : 'icon'; $('disk-app').style.opacity = drag ? .4 : 1;
   others.style.visibility = inApps && t < 20.8 ? 'visible' : 'hidden';
-  const icon = $('appicon'), born = spring(part(t, 6.9, 7.5));
-  icon.style.visibility = t >= 6.9 && t < 20.8 ? 'visible' : 'hidden';
-  icon.style.top = inApps ? '300px' : '120px'; icon.style.transform = `scale(${born})`; icon.style.opacity = drag ? .35 : inApps || t < 12.1 ? 1 : 0;
-  icon.classList.toggle('sel', (t > 9.6 && t < 12.1) || t > 15.1);
+  const icon = $('appicon');
+  icon.style.visibility = inApps && t < 20.8 ? 'visible' : 'hidden';
+  icon.style.top = '300px';
+  icon.classList.toggle('sel', t > 15.1);
 
   let i = path.findIndex(p => p[0] > t); i = i < 1 ? 1 : i;
   const [a, b] = [path[i - 1], path[i]], k = ease(part(t, a[0], b[0])), x = a[1] + (b[1] - a[1]) * k, y = a[2] + (b[2] - a[2]) * k;

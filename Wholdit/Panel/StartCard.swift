@@ -27,7 +27,7 @@ extension PanelView {
     private var heard: [SoundMaker] { Array((sounds.report?.makers ?? []).prefix(3)) }
     private var portsInUse: PortList? { ports.list.flatMap { $0.isReliable && $0.mine.isEmpty ? nil : $0 } }
     private var hasRows: Bool {
-        !model.drives.isEmpty || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || !heard.isEmpty || portsInUse != nil || isLooking || hidden.report.map { !$0.isReliable || !$0.apps.isEmpty } == true
+        !model.drives.isEmpty || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || !heard.isEmpty || portsInUse != nil || isLooking || hidden.report.map { !$0.isReliable || !$0.apps.isEmpty || !$0.ended.isEmpty } == true
             || sleep.report.map { !$0.isReliable || Labels.sleepNote($0) != nil } == true || sounds.report?.isReliable == false
     }
 
@@ -61,6 +61,9 @@ extension PanelView {
             if !report.isReliable { failed(Labels.hiddenFailed) { hidden.refresh() } }
             if !report.apps.isEmpty {
                 RowButton(name: Labels.hidden, detail: Labels.hiddenSummary(report.apps)) { SymbolTile(symbol: "eye.slash.fill", tint: .dark) } run: { panel.showsHidden = true }
+            }
+            if !report.ended.isEmpty {
+                RowButton(name: Labels.endedSummary(report.ended), detail: Labels.endedNames(report.ended)) { SymbolTile(symbol: "dock.rectangle", tint: .dark) } run: { panel.showsHidden = true }
             }
         }
         if let list = portsInUse {

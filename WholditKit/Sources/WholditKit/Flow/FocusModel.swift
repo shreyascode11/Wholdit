@@ -21,7 +21,7 @@ public enum FocusState: Sendable {
     }
 }
 
-/// Remembers which apps came to the front by themselves in the last hour. Only in memory, and gone when Wholdit quits.
+/// Remembers which apps came to the front by themselves in the last hour, and lists the ones that still matter. Only in memory, and gone when Wholdit quits.
 @MainActor public final class FocusModel: ObservableObject {
     @Published public internal(set) var state: FocusState = .idle
     /// Latest first.
@@ -29,6 +29,8 @@ public enum FocusState: Sendable {
 
     private struct Seen { let key: String; var blocker: Blocker; var dates: [Date]; var whileTyping: Bool }
     private static let window: TimeInterval = 3600
+    /// How long a jump stays on the list. It is counted for the whole hour anyway, in case the app does it again.
+    private static let onceStays: TimeInterval = 600, closedStays: TimeInterval = 120
 
     private let input: any InputReading
     private let processes: any ProcessInspecting
@@ -106,9 +108,11 @@ public enum FocusState: Sendable {
             entry.dates = Array(entry.dates.filter { now.timeIntervalSince($0) < Self.window }.suffix(100))
             return entry.dates.isEmpty ? nil : entry
         }
-        jumps = seen.map { entry in
+        jumps = seen.compactMap { entry in
             let isRunning = entry.blocker.processes.contains { processes.snapshot(of: $0.pid)?.identity.startSeconds == $0.startSeconds }
-            return FocusJump(blocker: entry.blocker, count: entry.dates.count, age: max(0, now.timeIntervalSince(entry.dates.last ?? now)), whileTyping: entry.whileTyping, hasClosed: !isRunning)
+            let age = max(0, now.timeIntervalSince(entry.dates.last ?? now))
+            guard age < (!isRunning ? Self.closedStays : entry.dates.count == 1 ? Self.onceStays : Self.window) else { return nil }
+            return FocusJump(blocker: entry.blocker, count: entry.dates.count, age: age, whileTyping: entry.whileTyping, hasClosed: !isRunning)
         }
     }
 

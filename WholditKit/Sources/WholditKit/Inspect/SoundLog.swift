@@ -7,8 +7,8 @@ protocol SoundLogReading: Sendable {
 
 /// Beeps and notifications are played by one macOS helper, whoever asked for them. Only the system log says who that was.
 struct SoundLog: SoundLogReading {
-    /// How far back "that sound" can be.
-    static let window: TimeInterval = 600
+    /// How far back "that sound" can be. Short, so that nothing stays listed long after it went quiet.
+    static let window: TimeInterval = 120
     static let predicate = #"(process == "systemsoundserverd" AND eventMessage CONTAINS "Incoming Request") OR (process == "usernoted" AND eventMessage BEGINSWITH "Presenting <NotificationRecord")"#
     var runner: any CommandRunning = CommandRunner()
 

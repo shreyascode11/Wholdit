@@ -142,7 +142,7 @@ extension SoundModel {
             return SoundMaker(id: UUID(), blocker: name.map { Blocker(id: UUID(), displayName: $0, kind: .app, processes: [i], evidence: [], quitTarget: quit ? i : nil, host: nil, bundlePath: path) },
                               kind: kind, isPlaying: playing, age: age, notificationApp: app)
         }
-        let music = maker("Music", .player, "/System/Applications/Music.app", age: 0, playing: true), mail = maker("Mail", .notification, "/System/Applications/Mail.app", age: 130, app: "com.apple.mail")
+        let music = maker("Music", .player, "/System/Applications/Music.app", age: 0, playing: true), mail = maker("Mail", .notification, "/System/Applications/Mail.app", age: 70, app: "com.apple.mail")
         let finder = maker("Finder", .short, "/System/Library/CoreServices/Finder.app", age: 20, quit: false), unknown = maker(nil, .short, nil, age: 12)
         func report(_ m: [SoundMaker], all: Bool = true, ok: Bool = true) -> SoundReport { SoundReport(makers: m, coversEverything: all, isReliable: ok) }
         let states: [(String, SoundReport?)] = [("sound-usual", report([music, mail])), ("sound-many", report([music, unknown, finder, mail])), ("sound-none", report([])), ("sound-new", report([], all: false)),
@@ -215,13 +215,14 @@ extension HiddenModel {
         let chrome = "/Applications/Google Chrome.app"
         let copy = app("Google Chrome", chrome, age: 70_600, invisible: true), normal = app("Google Chrome", chrome, age: 56_700), player = app("QuickTime Player", "/System/Applications/QuickTime Player.app", age: 1500)
         func report(_ apps: [HiddenApp], ok: Bool = true) -> HiddenReport { HiddenReport(apps: apps, isReliable: ok) }
+        let ended = [("Preview", "/System/Applications/Preview.app"), ("QuickTime Player", "/System/Applications/QuickTime Player.app"), ("Safari", "/Applications/Safari.app")].enumerated().map { EndedApp(pid: pid_t(4300 + $0), name: $1.0, bundlePath: $1.1, openedAt: nil) }
         let usual = report([copy, normal, player])
         let states: [(String, HiddenState, HiddenReport?)] = [
-            ("hidden-list", .idle, usual), ("hidden-many", .idle, report([copy, normal, player] + (1...6).map { app("Music", "/System/Applications/Music.app", age: Double($0) * 400) })), ("hidden-none", .idle, report([])), ("hidden-ended", .idle, HiddenReport(apps: [], isReliable: true, ended: ["Preview", "QuickTime Player", "Safari"])), ("hidden-list-ended", .idle, HiddenReport(apps: [copy, normal], isReliable: true, ended: ["Preview"])), ("hidden-failed", .idle, report([], ok: false)), ("hidden-loading", .idle, nil),
+            ("hidden-list", .idle, usual), ("hidden-many", .idle, report([copy, normal, player] + (1...6).map { app("Music", "/System/Applications/Music.app", age: Double($0) * 400) })), ("hidden-none", .idle, report([])), ("hidden-ended", .idle, HiddenReport(apps: [], isReliable: true, ended: ended)), ("hidden-list-ended", .idle, HiddenReport(apps: [copy, normal], isReliable: true, ended: [ended[0]])), ("hidden-failed", .idle, report([], ok: false)), ("hidden-loading", .idle, nil),
             ("hidden-copy", .shown(copy, note: nil), usual), ("hidden-window", .shown(player, note: nil), usual), ("hidden-again", .shown(app("Google Chrome", chrome, age: 3, invisible: true), note: Sentences.hiddenAgain(copy.blocker.displayName)), usual),
             ("hidden-waiting", .waiting(copy, stage: .asked), usual), ("hidden-slow", .waiting(copy, stage: .mayBeSaving), usual), ("hidden-force", .waiting(copy, stage: .canForce), usual), ("hidden-closed", .closed(copy.blocker.displayName), report([normal, player])),
         ]
-        return states.map { name, state, report in let m = HiddenModel(); m.state = state; m.report = report; return (name, m) }
+        return states.map { name, state, report in let m = HiddenModel(); m.state = state; m.report = report; if name == "hidden-list-ended" { m.stubborn = [ended[0]] }; return (name, m) }
     }
 }
 #endif

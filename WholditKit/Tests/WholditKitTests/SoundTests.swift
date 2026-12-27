@@ -75,7 +75,7 @@ final class SlowSoundLog: SoundLogReading {
     @Test func aRefusedLogIsNotAnEmptyLog() async {
         func log(_ outcome: CommandOutput.Outcome) -> SoundLog {
             SoundLog(runner: FakeRunner { tool, arguments in
-                #expect(tool.path == "/usr/bin/log"); #expect(arguments.prefix(3) == ["show", "--last", "10m"])
+                #expect(tool.path == "/usr/bin/log"); #expect(arguments.prefix(3) == ["show", "--last", "2m"])
                 return CommandOutput(outcome: outcome, stdout: Data(), stderr: Data())
             })
         }
@@ -111,7 +111,7 @@ final class SlowSoundLog: SoundLogReading {
         for log in [nil, []] as [[LoggedSound]?] { let r = look([beep], log); #expect(names(r) == ["A short sound"]); #expect(Labels.soundDetail(r.makers[0]) == "Just now. macOS doesn't say whose") }
     }
     @Test func aClosedProgramKeepsItsNameOnlyWhenItIsWhole() {
-        func name(_ n: String, pid: pid_t = 77) -> String { names(look([], [LoggedSound(date: ago(120), pid: pid, name: n)]))[0] }
+        func name(_ n: String, pid: pid_t = 77) -> String { names(look([], [LoggedSound(date: ago(100), pid: pid, name: n)]))[0] }
         #expect(name("osascript") == "osascript"); #expect(name("screencapture") == "Screenshot")
         #expect(name("com.apple.PassKi") == "A short sound", "cut off"); #expect(name("") == "A short sound")
     }
@@ -123,13 +123,13 @@ final class SlowSoundLog: SoundLogReading {
         #expect(names(r) == ["Older"]); #expect(r.makers[0].showTarget == nil)
     }
     @Test func notificationsLeadToTheirSettings() throws {
-        func note(_ app: String?) -> LoggedSound { LoggedSound(date: ago(130), pid: 5, name: "NotificationCent", notification: .init(app: app)) }
+        func note(_ app: String?) -> LoggedSound { LoggedSound(date: ago(100), pid: 5, name: "NotificationCent", notification: .init(app: app)) }
         let m = look([], [note("com.example.mail")]).makers[0]
-        #expect(Labels.soundName(m) == "Post"); #expect(Labels.soundDetail(m) == "Notification, 2 minutes ago")
+        #expect(Labels.soundName(m) == "Post"); #expect(Labels.soundDetail(m) == "Notification, 1 minute ago")
         #expect(SoundModel.settings(for: m)?.absoluteString == "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=com.example.mail")
         for app in [nil, "com.example.gone"] { let u = look([], [note(app)]).makers[0]; #expect(Labels.soundName(u) == "A notification"); #expect(u.notificationApp == nil); #expect(SoundModel.settings(for: u) == nil) }
     }
-    @Test func ownAndOldSoundsAreLeftOut() { #expect(look([heard(10, 900, 700)], [LoggedSound(date: ago(20), pid: 999, name: "Wholdit"), LoggedSound(date: ago(700), pid: 10, name: "Player")]).makers.isEmpty) }
+    @Test func ownAndOldSoundsAreLeftOut() { #expect(look([heard(10, 900, 130), heard(12, 131, 130)], [LoggedSound(date: ago(20), pid: 999, name: "Wholdit"), LoggedSound(date: ago(130), pid: 10, name: "Player")]).makers.isEmpty) }
     @Test func anEmptyListSaysHowSureItIs() {
         #expect(look().coversEverything); #expect(!look(since: 60).coversEverything)
         #expect(!look([], nil, since: nil).isReliable); #expect(look([heard(10, 9, 8)]).isReliable)
