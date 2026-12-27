@@ -1,10 +1,23 @@
 'use strict';
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
+// How often something was pulled off, the message at the top included. The wall shows it.
+const unstuck = new Set();
+let onUnstuck = () => {};
+const free = id => { unstuck.add(id); onUnstuck(); };
+const flyOff = thing => (still.matches
+  ? thing.animate({ opacity: [1, 0] }, { duration: 200 })
+  : thing.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: 'translate(30px, -110px) rotate(7deg)', opacity: 1, offset: .45 },
+      { transform: 'translate(90px, -260px) rotate(16deg)', opacity: 0 },
+    ], { duration: 520, easing: 'cubic-bezier(.3, 0, .6, 1)' })).finished;
+const stickOn = thing => still.matches || thing.animate([{ transform: 'translateY(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.3, 1.4, .5, 1)' });
+
 // The message that is stuck. Pull it off with the plunger, or with the button.
 {
   const demo = document.querySelector('.demo'), $ = s => demo.querySelector(s);
-  const plunk = $('.plunk'), lifted = $('.lifted'), hotspot = $('.quit'), finish = $('.finish'), pull = $('.pull'), again = $('.again'), caption = $('.caption');
+  const plunk = $('.plunk'), lifted = $('.lifted'), hotspot = $('.quit'), finish = $('.finish'), pull = $('.pull'), again = $('.again'), caption = $('.caption'), by = document.querySelector('.by');
   const words = {
     stuck: "That's all macOS tells you. Grab the plunger and pull it off.",
     found: 'Preview is the one, with Notes.pdf open. Now press the button in the window.',
@@ -16,6 +29,11 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
   const show = step => {
     demo.dataset.step = step;
     caption.textContent = words[step];
+    const answer = step === 'stuck' ? 'By what?' : 'By Preview.'; // the headline gets its answer, too
+    if (by.textContent !== answer) {
+      by.textContent = answer;
+      if (!still.matches) by.animate([{ transform: 'scale(.94, .7)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3, 1.7, .5, 1)' });
+    }
     for (const shot of demo.querySelectorAll('.shot')) {
       const isShown = shot.dataset.shot === (step === 'stuck' ? 'found' : step);
       shot.classList.toggle('is-shown', isShown);
@@ -38,14 +56,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
     clearTimeout(timer);
     demo.classList.remove('is-hinting', 'is-held');
     show('found');
-    const flight = still.matches
-      ? lifted.animate({ opacity: [1, 0] }, { duration: 200 })
-      : lifted.animate([
-          { transform: 'none', opacity: 1 },
-          { transform: 'translate(30px, -110px) rotate(7deg)', opacity: 1, offset: .45 },
-          { transform: 'translate(90px, -260px) rotate(16deg)', opacity: 0 },
-        ], { duration: 520, easing: 'cubic-bezier(.3, 0, .6, 1)' });
-    await flight.finished;
+    free('drive');
+    await flyOff(lifted);
     demo.classList.add('is-off');
     stretch(0);
   };
@@ -84,7 +96,9 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
   const putBack = () => {
     demo.classList.remove('is-off');
     show('stuck');
-    if (!still.matches) lifted.animate([{ transform: 'translateY(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.3, 1.4, .5, 1)' });
+    unstuck.delete('drive');
+    onUnstuck();
+    stickOn(lifted);
   };
   again.addEventListener('click', putBack);
   finish.addEventListener('click', putBack);
@@ -98,55 +112,112 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
   }, 1100);
 }
 
-// What's stuck? One case at a time.
+// What's stuck? Pull things off the wall: with Plunk, or with a click on them.
 {
-  const box = document.querySelector('.cases'), cases = [...box.children];
-  const tabs = document.createElement('div'), panels = document.createElement('div');
-  tabs.className = 'tabs';
-  tabs.setAttribute('role', 'tablist');
-  tabs.setAttribute('aria-label', "What's stuck?");
-  panels.className = 'panels';
-  const buttons = cases.map(item => {
+  const wall = document.querySelector('.wall'), items = [...wall.querySelectorAll('.stuck')];
+  const score = wall.querySelector('.score'), count = wall.querySelector('.count'), reset = wall.querySelector('.reset');
+  const hopper = document.createElement('div');
+  const wear = (svg, mood) => { hopper.replaceChildren(svg.cloneNode(true)); hopper.dataset.mood = mood; };
+  hopper.className = 'hopper';
+  hopper.setAttribute('aria-hidden', 'true');
+  let at = items[0], from = null, isBusy = false;
+
+  const isOff = item => item.classList.contains('is-off');
+  // Nobody should hear the answer while it is still covered.
+  const cover = (item, isCovered) => {
+    item.classList.toggle('is-off', !isCovered);
+    item.querySelector('.spot > .window').toggleAttribute('aria-hidden', isCovered);
+    if (isCovered) item.querySelector('.spot > .window').setAttribute('aria-hidden', 'true');
+  };
+  const place = () => {
+    const spot = at ? at.querySelector('.spot') : score;
+    const x = spot.offsetLeft + (at ? spot.offsetWidth / 2 : 72), y = spot.offsetTop + (at ? 0 : -8);
+    hopper.style.transform = `translate(${x}px, ${y}px)`;
+  };
+  const goTo = item => { if (!from && !isBusy && !isOff(item)) { at = item; place(); } };
+  const stretch = k => { hopper.style.setProperty('--k', k); at.querySelector('.cover').style.setProperty('--k', k); };
+  const release = () => { from = null; hopper.classList.remove('is-held'); hopper.style.setProperty('--k', 0); at?.querySelector('.cover').style.removeProperty('--k'); };
+
+  const popOff = async item => {
+    if (isOff(item)) return;
+    const spot = item.querySelector('.spot'), answer = spot.querySelector('.window img'), hadFocus = spot.contains(document.activeElement);
+    // What flies away is a copy, so the answer is there at once.
+    const copy = document.createElement('div'), front = spot.querySelector('.cover').cloneNode(true);
+    front.removeAttribute('id');
+    copy.className = 'flying';
+    copy.append(front);
+    spot.append(copy);
+    release();
+    cover(item, false);
+    if (hadFocus) answer.focus({ preventScroll: true });
+    const index = items.indexOf(item), next = [...items.slice(index), ...items.slice(0, index)].find(other => !isOff(other));
+    at = next ?? null;
+    free(item.id);
+    place();
+    await flyOff(copy);
+    copy.remove();
+  };
+  const tug = item => {
+    if (isBusy || isOff(item)) return;
+    goTo(item);
+    if (still.matches) return popOff(item);
+    isBusy = true;
+    hopper.classList.add('is-held');
+    stretch(.9);
+    setTimeout(() => { isBusy = false; popOff(item); }, 260);
+  };
+
+  for (const item of items) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.id = item.id + '-tab';
-    button.textContent = item.dataset.tab;
-    button.setAttribute('role', 'tab');
-    button.setAttribute('aria-controls', item.id);
-    item.setAttribute('role', 'tabpanel');
-    item.setAttribute('aria-labelledby', button.id);
-    item.tabIndex = 0;
-    tabs.append(button);
-    return button;
-  });
-  const choose = (index, focus) => {
-    buttons.forEach((button, i) => {
-      button.setAttribute('aria-selected', String(i === index));
-      button.tabIndex = i === index ? 0 : -1;
-      cases[i].hidden = i !== index;
-    });
-    if (focus) buttons[index].focus();
-  };
-  buttons.forEach((button, i) => button.addEventListener('click', () => choose(i)));
-  const wide = matchMedia('(min-width: 901px)');
-  const turn = () => tabs.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
-  wide.addEventListener('change', turn);
-  turn();
-  tabs.addEventListener('keydown', e => {
-    const now = buttons.indexOf(document.activeElement), last = buttons.length - 1;
-    const next = { ArrowDown: now + 1, ArrowRight: now + 1, ArrowUp: now - 1, ArrowLeft: now - 1, Home: 0, End: last }[e.key];
-    if (next === undefined) return;
+    button.className = 'peel';
+    button.textContent = `Pull it off: ${item.querySelector('h3').textContent}`;
+    button.addEventListener('click', () => tug(item));
+    button.addEventListener('focus', () => goTo(item));
+    button.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') goTo(item); });
+    item.querySelector('.cover').id = `${item.id}-cover`;
+    button.setAttribute('aria-describedby', `${item.id}-cover`);
+    item.querySelector('.cover').before(button);
+    item.querySelector('.window img').tabIndex = -1;
+    cover(item, true);
+  }
+  hopper.addEventListener('pointerdown', e => {
+    if (!at || isBusy || e.button) return;
     e.preventDefault();
-    choose(next < 0 ? last : next > last ? 0 : next, true);
+    from = [e.clientX, e.clientY];
+    hopper.classList.add('is-held');
+    hopper.setPointerCapture(e.pointerId);
   });
-  panels.append(...cases);
-  const side = document.createElement('div');
-  side.className = 'side';
-  side.append(tabs, document.querySelector('.ways'));
-  box.append(side, panels);
-  box.classList.add('has-tabs');
-  const linked = cases.findIndex(item => '#' + item.id === location.hash);
-  choose(Math.max(0, linked));
+  hopper.addEventListener('pointermove', e => {
+    if (!from) return;
+    const k = Math.min(1, Math.hypot(e.clientX - from[0], e.clientY - from[1]) / 110);
+    stretch(k);
+    if (k === 1) popOff(at);
+  });
+  const letGo = () => { if (from) release(); };
+  hopper.addEventListener('pointerup', letGo);
+  hopper.addEventListener('pointercancel', letGo);
+  reset.addEventListener('click', () => {
+    for (const item of items) if (isOff(item)) { cover(item, true); unstuck.delete(item.id); stickOn(item.querySelector('.cover')); }
+    at = items[0];
+    onUnstuck();
+    place();
+    items[0].querySelector('.peel').focus();
+  });
+
+  onUnstuck = () => {
+    const all = items.length + 1, done = unstuck.size, isAll = !at && done === all;
+    count.textContent = isAll ? `All ${all} unstuck. Your Mac next?` : `${done} of ${all} unstuck` + (at ? '' : '. One is left at the top.');
+    reset.hidden = !items.some(isOff);
+    if (at) wear(document.querySelector('.demo .plunk svg'), 'calm');
+    else { wear(document.querySelector('.clerk svg'), 'happy'); hopper.querySelector('svg').removeAttribute('class'); }
+  };
+  document.querySelector('#stuck .lead').append(' Pull one off, or just click it.');
+  wall.append(hopper);
+  wall.classList.add('is-live');
+  onUnstuck();
+  place();
+  new ResizeObserver(place).observe(wall);
 }
 
 // Copy the commands.
@@ -211,13 +282,19 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
   });
 }
 
-// After a click on Download, the next thing people need is how to open it.
+// After a click on Download, the next thing people need is how to open it. The film plays, and the step it shows lights up.
 {
-  const box = document.querySelector('#open-it');
+  const box = document.querySelector('#open-it'), film = box.querySelector('video'), steps = [...box.querySelectorAll('.steps li')];
+  const mark = () => {
+    const now = film.ended ? -1 : film.currentTime, end = +steps.at(-1).dataset.until;
+    steps.forEach((step, i) => step.classList.toggle('is-now', now >= +step.dataset.at && now < +(steps[i + 1]?.dataset.at ?? end)));
+  };
+  for (const event of ['timeupdate', 'seeked', 'ended']) film.addEventListener(event, mark);
   document.querySelector('#download').addEventListener('click', () => {
     box.classList.add('is-next');
     box.querySelector('.started').textContent = 'Wholdit is downloading. Here is what to do next.';
     box.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
     box.querySelector('h3').focus({ preventScroll: true });
+    if (!still.matches) film.play().catch(() => {}); // the browser may say no. Then there is still the play button
   });
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Wholdit: see what's holding your drive, file or port</title>
 <meta name="description" content="A free, open-source menu bar app for Mac. It names the app that is holding your drive, your file or your port, and gets it unstuck.">
 <meta name="color-scheme" content="light dark">
@@ -63,7 +63,7 @@
 <section class="card hero">
   <div class="wrap hero-grid">
     <div class="pitch">
-      <h1>“In use.” <span>By what?</span></h1>
+      <h1>“In use.” <span class="by">By what?</span></h1>
       <p>Your Mac won't say which app is holding your drive, your file or your port. Wholdit names it, and gets it unstuck.</p>
       <p class="actions"><a class="button" href="#get">Get Wholdit</a></p>
       <p class="small">Free and open source, for macOS 14 or later.</p>
@@ -107,49 +107,61 @@
 <section class="card mint" id="stuck">
   <div class="wrap">
     <h2>What's stuck?</h2>
-    <div class="cases">
-      <article class="case" id="case-drive" data-tab="My drive won't eject">
-        <h3>My drive won't eject</h3>
-        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/drive-dark.webp"><img src="images/drive-light.webp" width="340" height="274" alt="Wholdit says: Preview is holding SANDISK 64. It has Notes.pdf open. The button says Quit Preview and Eject."></picture></div>
-        <p>Wholdit names the app, and the file that's open in it. Then it asks that app to quit, and ejects the drive.</p>
-        <p>You can also eject in Finder as always. If macOS refuses, Wholdit opens by itself with the answer.</p>
-      </article>
-      <article class="case" id="case-file" data-tab="My file won't delete">
+    <p class="lead">This is as much as you get told. Wholdit tells you the rest.</p>
+    <div class="wall">
+      <article class="stuck" id="case-file">
+        <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/file-dark.webp"><img loading="lazy" src="images/file-light.webp" width="340" height="274" alt="Wholdit says: Preview is using Notes.pdf. The buttons say Show Preview and Quit Preview."></picture></div>
+          <div class="cover file" aria-hidden="true"><b>The operation can't be completed because the item “Notes.pdf” is in use.</b><span class="ok">OK</span></div></div>
         <h3>My file won't delete</h3>
-        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/file-dark.webp"><img loading="lazy" src="images/file-light.webp" width="340" height="274" alt="Wholdit says: Notes.pdf is locked. A locked file can't be deleted. The button says Unlock."></picture></div>
-        <p>It may be open in an app, locked, or protected by macOS. Wholdit finds out which it is, and offers to quit the app or unlock the file.</p>
-        <p>The deleting is up to you.</p>
+        <p>Open in an app, locked, or protected by macOS: Wholdit says which. If it can free the file, it does. The deleting is up to you.</p>
       </article>
-      <article class="case" id="case-windows" data-tab="My drive won't open on Windows">
-        <h3>My drive won't open on Windows</h3>
-        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/windows-dark.webp"><img loading="lazy" src="images/windows-light.webp" width="340" height="445" alt="Wholdit says: Windows can't open SANDISK 64. That can be changed without losing your files, in three steps: copy, erase in Disk Utility, copy back."></picture></div>
-        <p>The cure is another format, but changing it erases the drive. So Wholdit copies your files to your Mac first and compares every byte.</p>
-        <p>Then it shows you how to erase the drive in Disk Utility, and copies everything back.</p>
-      </article>
-      <article class="case" id="case-sleep" data-tab="My Mac won't sleep">
-        <h3>My Mac won't sleep</h3>
-        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/sleep-dark.webp"><img loading="lazy" src="images/sleep-light.webp" width="340" height="342" alt="Wholdit says: Photo Booth is keeping your Mac awake. It has kept it awake for 5 days, and the screen on too. The button says Quit Photo Booth."></picture></div>
-        <p>Wholdit lists the apps that keep your Mac awake, and for how long. Quit the one that has no reason to.</p>
-      </article>
-      <article class="case" id="case-sound" data-tab="Something is making noise">
+      <article class="stuck" id="case-sound">
+        <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/sound-dark.webp"><img loading="lazy" src="images/sound-light.webp" width="340" height="294" alt="Wholdit names the browser tab that is playing: lofi hip hop radio. The buttons say Show Tab and Pause."></picture></div>
+          <div class="cover sound" aria-hidden="true"><span class="tab">Inbox</span><span class="tab">Recipe</span><span class="tab">Flights</span><span class="tab">Docs</span><span class="tab">Docs (2)</span><span class="tab">Untitled</span><span class="tab">How to</span><svg viewBox="0 0 120 64" width="150" height="80"><path d="M8 24h12L36 10v44L20 40H8z" fill="currentColor"/><path d="M52 22q8 10 0 20M66 14q15 18 0 36M80 6q22 26 0 52" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></div></div>
         <h3>Something is making noise</h3>
-        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/sound-dark.webp"><img loading="lazy" src="images/sound-light.webp" width="340" height="294" alt="Wholdit names the browser tab that is playing: lofi hip hop radio. The buttons say Show Tab and Pause."></picture></div>
-        <p>Wholdit names the app, and in Brave, Chrome and Edge even the tab. Pause it, mute it, or close it.</p>
-        <p>Finding the tab needs the Accessibility permission. Wholdit asks for it only when you use this.</p>
+        <p>Wholdit names the app, and in Brave, Chrome and Edge even the tab. Finding the tab needs the Accessibility permission. It asks only when you use this.</p>
       </article>
-      <article class="case" id="case-front" data-tab="An app stole my cursor">
-        <h3>An app stole my cursor</h3>
-        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/front-dark.webp"><img loading="lazy" src="images/front-light.webp" width="340" height="306" alt="Wholdit says: App Store jumped to the front while you were typing, 3 times in the last hour. The buttons say Show App Store and Quit App Store."></picture></div>
-        <p>You were typing, and a window came forward by itself. Wholdit says which app it was, and how often it did that.</p>
-        <p>It only knows when you last pressed a key, never which one.</p>
-      </article>
-      <article class="case" id="case-port" data-tab="Port 3000 is taken">
+      <article class="stuck" id="case-port">
+        <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/port-dark.webp"><img loading="lazy" src="images/port-light.webp" width="340" height="274" alt="Wholdit says: Node is using port 3000, from the project jewellery-app, running for 2 hours. The button says Free Port 3000."></picture></div>
+          <div class="cover port" aria-hidden="true"><code>$ npm run dev
+
+<i>Error: listen EADDRINUSE:
+address already in use :::3000</i>
+
+$ <u></u></code></div></div>
         <h3>Port 3000 is taken</h3>
-        <div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/port-dark.webp"><img loading="lazy" src="images/port-light.webp" width="340" height="274" alt="Wholdit says: Node is using port 3000, from the project jewellery-app, running for 2 hours. The button says Free Port 3000."></picture></div>
         <p>For developers: Wholdit names the program, the project it was started from, and how long it has been running. Then it frees the port.</p>
       </article>
+      <article class="stuck" id="case-sleep">
+        <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/sleep-dark.webp"><img loading="lazy" src="images/sleep-light.webp" width="340" height="342" alt="Wholdit says: Photo Booth is keeping your Mac awake. It has kept it awake for 5 days, and the screen on too. The button says Quit Photo Booth."></picture></div>
+          <div class="cover sleep" aria-hidden="true"><span class="day">Tuesday</span><span class="clock">3:12</span><span class="day">at night, and the screen is still on</span></div></div>
+        <h3>My Mac won't sleep</h3>
+        <p>Wholdit lists the apps that keep your Mac awake, and for how long. Quit the one that has no reason to.</p>
+      </article>
+      <article class="stuck" id="case-windows">
+        <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/windows-dark.webp"><img loading="lazy" src="images/windows-light.webp" width="340" height="445" alt="Wholdit says: Windows can't open SANDISK 64. That can be changed without losing your files, in three steps: copy, erase in Disk Utility, copy back."></picture></div>
+          <div class="cover windows" aria-hidden="true"><span class="bar">Microsoft Windows</span><b>You need to format the disk in drive E: before you can use it.</b><span>Do you want to format it?</span><span class="pair"><span>Format disk</span><span>Cancel</span></span></div></div>
+        <h3>My drive won't open on Windows</h3>
+        <p>Formatting erases it. So Wholdit first copies your files to your Mac and compares every byte. Then it shows you how to erase the drive, and copies everything back.</p>
+      </article>
+      <article class="stuck" id="case-front">
+        <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/front-dark.webp"><img loading="lazy" src="images/front-light.webp" width="340" height="306" alt="Wholdit says: App Store jumped to the front while you were typing, 3 times in the last hour. The buttons say Show App Store and Quit App Store."></picture></div>
+          <div class="cover front" aria-hidden="true"><span>Dear Mrs Novak,</span><span>thank you for your letter. I would be happy to meet you on Thursday at<u></u></span><span class="lost">ha lf past ni</span></div></div>
+        <h3>An app stole my cursor</h3>
+        <p>Wholdit says which app came forward by itself, and how often. It only knows when you last pressed a key, never which one.</p>
+      </article>
+      <article class="stuck" id="case-hidden">
+        <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/hidden-dark.webp"><img loading="lazy" src="images/hidden-light.webp" width="340" height="322" alt="Wholdit says: An invisible Google Chrome is running. It has been open for 19 hours. The button says Quit This Copy."></picture></div>
+          <div class="cover hidden" aria-hidden="true"><span class="dock"><i></i><i></i><i class="lit"></i><i></i></span><span class="day">A dot under the icon, and no window anywhere.</span></div></div>
+        <h3>It's running, but where?</h3>
+        <p>Tests and AI tools start invisible copies of apps, and sometimes leave them behind. Wholdit finds them, and quits just that one.</p>
+      </article>
+      <div class="score">
+        <p class="count" role="status"></p>
+        <p class="ways">Click the plunger in your menu bar, drop something on it, right-click in Finder, or just eject as always. If macOS refuses, Wholdit opens with the answer.</p>
+        <p class="score-actions"><a class="button" href="#get">Get Wholdit</a><button class="quiet reset" type="button" hidden>Stick Them Back On</button></p>
+      </div>
     </div>
-    <p class="ways">Click the plunger in your menu bar, drop something on it, right-click in Finder, or just eject as always.</p>
   </div>
 </section>
 
@@ -169,25 +181,14 @@
 
 <section class="card paper" id="get">
   <div class="wrap get-grid">
-    <div>
+    <div class="take">
       <h2>Get Wholdit</h2>
       <p class="lead">Free, for macOS 14 or later, on Apple Silicon and Intel.</p>
       <p class="actions"><a class="button" id="download" href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip">Download Wholdit</a></p>
       <p class="release"><!--release-->Version 0.5.0<!--/release--></p>
+    </div>
+    <div class="extras">
       <details class="news"><summary>What's new in <!--version-->0.5.0<!--/version--></summary><div tabindex="0" role="region" aria-label="What's new"><!--news--><p>Everything is in the <a href="https://github.com/shreyascode11/Wholdit/blob/main/CHANGELOG.md">changelog</a>.</p><!--/news--></div></details>
-      <div class="opening" id="open-it">
-        <p class="started" role="status"></p>
-        <h3 tabindex="-1">Opening it the first time</h3>
-        <p>macOS will say “Wholdit” Not Opened. Nothing is broken: it says so because Wholdit isn't registered with Apple, which costs $99 a year. You allow it once:</p>
-        <ol class="steps">
-          <li>Open <strong>Wholdit.zip</strong> in your Downloads, and drag Wholdit into <strong>Applications</strong>.</li>
-          <li>Open Wholdit. When the warning comes, click <span class="mac-button">Done</span>. The blue button, Move to Bin (or Trash), throws Wholdit away.</li>
-          <li>Open <a href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security">Privacy &amp; Security</a> in System Settings. That link takes you there, and your browser may ask first.</li>
-          <li>Scroll to the bottom, click <span class="mac-button">Open Anyway</span>, and confirm.</li>
-        </ol>
-        <p>No <strong>Open Anyway</strong>? It's there for about an hour after step 2. Open Wholdit again, and it comes back.</p>
-      </div>
-      <p>macOS remembers this, but may ask again for a new version. Now look for the plunger in your menu bar. A short tour shows you around.</p>
       <details class="build"><summary>I'd rather build it myself</summary>
         <p>You need <a href="https://apps.apple.com/app/xcode/id497799835">Xcode</a> and <a href="https://brew.sh">Homebrew</a>. Paste this into Terminal:</p>
         <div class="code"><pre tabindex="0" aria-label="Commands for Terminal"><code>brew install xcodegen
@@ -196,14 +197,35 @@ cd Wholdit
 open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="button" hidden>Copy</button></div>
       </details>
     </div>
+    <div class="opening" id="open-it">
+      <p class="started" role="status"></p>
+      <div class="film">
+        <video controls muted playsinline preload="none" width="1200" height="900" poster="images/install.jpg" aria-label="How to install Wholdit, 37 seconds, no sound" aria-describedby="steps"><source src="images/install.mp4" type="video/mp4"><a href="images/install.mp4">Watch how to install Wholdit</a></video>
+        <p class="hint">37 seconds, no sound. It's drawn, so your Mac can look a little different.</p>
+      </div>
+      <div class="guide">
+        <h3 tabindex="-1">Opening it the first time</h3>
+        <p>macOS will say “Wholdit” Not Opened. Nothing is broken: it says so because Wholdit isn't registered with Apple, which costs $99 a year. You allow it once:</p>
+        <ol class="steps" id="steps">
+          <li data-at="4.5">Open <strong>Wholdit.zip</strong> in your Downloads, and drag Wholdit into <strong>Applications</strong>. Safari may have opened the zip already.</li>
+          <li data-at="14">Open Wholdit. When the warning comes, click <span class="mac-button">Done</span>. The blue button, Move to Bin (or Trash), throws Wholdit away.</li>
+          <li data-at="21">Open <a href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security">Privacy &amp; Security</a> in System Settings. That link takes you there, and your browser may ask first.</li>
+          <li data-at="25.5" data-until="33">Scroll to the bottom, click <span class="mac-button">Open Anyway</span>, and confirm. Your Mac may want your password.</li>
+        </ol>
+        <p>No <strong>Open Anyway</strong>? It's there for about an hour after step 2. Open Wholdit again, and it comes back.</p>
+        <p>macOS remembers this, but may ask again for a new version. Now look for the plunger in your menu bar. A short tour shows you around.</p>
+      </div>
+    </div>
     <div class="questions">
       <h2>Questions</h2>
+      <div class="answers">
       <details><summary>Will I lose unsaved work?</summary><p>Not from a normal quit: the app asks you to save, as if you had quit it yourself, and Wholdit waits. A force quit can lose work. That's why it comes last, and says so.</p></details>
       <details><summary>What permissions does it need?</summary><p>None to start. macOS may ask once before Wholdit looks at a drive or folder that you gave it. Accessibility is optional, and only for finding a browser tab.</p></details>
       <details><summary>Does it go online?</summary><p>Version 0.5.0 never does. From 0.6.0 on, it asks this website once a day whether there's a new version, and you can switch that off. It sends nothing about you or your Mac, and never installs anything by itself.</p></details>
       <details><summary>What does it cost?</summary><p>Nothing. There's no account and nothing to buy. The code is open, under the MIT license.</p></details>
       <details><summary>Why isn't it on the App Store?</summary><p>Apps from there may not look at other apps or quit them, and that's what Wholdit is for.</p></details>
       <details><summary>Why a plunger?</summary><p>That's Plunk. A plunger has one job: getting things unstuck.</p></details>
+      </div>
     </div>
   </div>
 </section>

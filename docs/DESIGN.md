@@ -236,7 +236,9 @@ Name the thing, say what it is doing, then offer the fix.
 One page in `site/`, in plain HTML, CSS and JavaScript. Open `site/index.html` through any small web server, for example `python3 -m http.server -d site`.
 
 - **The idea:** the message from macOS is stuck to the page. Pull it off with the plunger, and the answer from Wholdit is under it. The page is a stack of cards in the colours of the tour.
-- **Only real pictures of the app.** They come from `--snapshots`, in light and dark, and are turned into WebP.
+- **The wall:** "What's stuck?" is seven things, each drawn the way people meet it: a message from macOS, one from Windows, a Terminal, a clock at night. Under each is the real answer. A click pulls it off, or a pull on Plunk, who goes to whatever is pointed at. The message at the top counts too, and even the headline gets its answer.
+- **The film** shows the way from the download to the first start, and plays after a click on Download. The step it shows lights up beside it. `node scripts/video/make.mjs <folder>` draws it from `scripts/video/scene.html`; then copy both files to `site/images`. When its times change, change `data-at` in `site/index.html` too.
+- **Only real pictures of the app.** Everything else is drawn, and the page says so about the film. They come from `--snapshots`, in light and dark, and are turned into WebP.
 - It keeps the promise of the app: no cookies, no tracking, no request to another server. Its Content Security Policy enforces that.
 - Headlines are in Baloo 2 (Open Font License, in `site/fonts`), text is in the system font.
 - It works with the keyboard, with a screen reader, without JavaScript, and with Reduce Motion.

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- The film on the website: from the download to the first start. make.mjs calls seek(seconds) for every frame.
+     Everything is drawn, so no real screen or file is in it. The last window is a picture of the real app. -->
+<html lang="en"><meta charset="utf-8"><title>Installing Wholdit</title>
+<style>
+@font-face { font-family: "Baloo 2"; src: url(../../site/fonts/baloo2.woff2); font-weight: 400 800; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 900px; overflow: hidden; background: #0F766E; font: 20px/1.35 -apple-system, system-ui, sans-serif; color: #1B1F23; }
+body > *, #screen > * { position: absolute; }
+#caption { left: 44px; right: 44px; top: 0; height: 158px; display: flex; align-items: center; gap: 22px; color: #fff; font: 800 58px/1 "Baloo 2"; letter-spacing: -.01em; }
+#number { flex: none; display: grid; place-items: center; width: 78px; height: 78px; padding-top: 6px; border-radius: 50%; background: #fff; color: #06302C; font-size: 50px; }
+#screen { left: 40px; top: 158px; width: 1120px; height: 702px; border-radius: 26px; overflow: hidden; background: linear-gradient(160deg, #A9EBDF, #5CC9BA); box-shadow: 0 0 0 8px #10161B, 0 24px 60px rgb(0 0 0 / .35); }
+#menubar { left: 0; right: 0; top: 0; height: 36px; padding: 0 20px; display: flex; align-items: center; gap: 22px; background: rgb(255 255 255 / .6); font-size: 17px; }
+#menubar b { font-weight: 700; } #menubar span { margin-left: auto; }
+#tray { position: absolute; right: 116px; top: 5px; width: 28px; height: 28px; }
+.win { border-radius: 18px; background: #fff; overflow: hidden; box-shadow: 0 22px 60px rgb(0 0 0 / .32), 0 0 0 1px rgb(0 0 0 / .12); transform-origin: 50% 60%; }
+.win > * { position: absolute; }
+.lights { left: 18px; top: 18px; display: flex; gap: 9px; } .lights i { width: 15px; height: 15px; border-radius: 50%; background: #FF5F57; } .lights i + i { background: #FEBC2E; } .lights i + i + i { background: #28C840; }
+#browser { left: 110px; top: 72px; width: 900px; height: 580px; }
+#bar { left: 0; right: 0; top: 0; height: 52px; background: #EDEFF1; }
+#url { left: 200px; width: 500px; top: 10px; height: 32px; border-radius: 10px; background: #fff; text-align: center; font-size: 17px; line-height: 32px; color: #54585D; }
+#loads { right: 22px; top: 8px; width: 36px; height: 36px; }
+#site { left: 0; right: 0; top: 52px; bottom: 0; background: #0F766E; color: #fff; }
+#site > * { position: absolute; }
+#site h1 { left: 60px; top: 74px; font: 800 96px/.95 "Baloo 2"; letter-spacing: -.025em; }
+#get { left: 60px; top: 330px; width: 316px; height: 76px; padding-top: 4px; border-radius: 38px; display: grid; place-items: center; background: #fff; color: #06302C; font: 700 32px/1 "Baloo 2"; box-shadow: 0 8px 20px rgb(0 0 0 / .25); }
+#site svg { right: 60px; top: 110px; width: 270px; }
+#finder { left: 100px; top: 86px; width: 920px; height: 540px; }
+.side { left: 0; top: 0; bottom: 0; width: 250px; padding: 58px 12px; background: #E9EDEE; }
+.side p { height: 46px; padding: 0 14px; border-radius: 10px; display: flex; align-items: center; gap: 12px; font-size: 21px; }
+.side p::before { content: ""; width: 22px; height: 20px; border-radius: 6px; background: var(--c, #0F766E); }
+.side .on { background: #D3DADB; }
+.side .over { background: #0F766E; color: #fff; }
+.title { left: 280px; top: 16px; font-size: 24px; font-weight: 700; }
+.icon { width: 170px; text-align: center; font-size: 21px; font-weight: 500; }
+.icon img, .icon svg, .icon i { display: block; width: 116px; height: 116px; margin: 0 auto 8px; }
+.icon span { padding: 2px 10px; border-radius: 7px; } .icon.sel span { background: #0F766E; color: #fff; }
+.icon i { border-radius: 27px; background: #DDE3E4; }
+.icon u { display: block; width: 80px; height: 12px; margin: 14px auto; border-radius: 6px; background: #DDE3E4; }
+#ghost { width: 170px; text-align: center; font-size: 21px; } #ghost img { width: 116px; display: block; margin: 0 auto; }
+.alert { width: 452px; left: 334px; border-radius: 34px; padding: 28px; background: #F6F7F8; }
+.alert > * { position: static; }
+.alert h2 { margin-top: 18px; font-size: 26px; } .alert p { margin-top: 8px; font-size: 21px; }
+.alert .gate { width: 92px; height: 92px; display: block; }
+.btns { margin-top: 24px; display: flex; gap: 14px; } .btns.up { flex-direction: column; }
+.btns b { position: relative; flex: 1 0 auto; min-height: 54px; border-radius: 27px; display: grid; place-items: center; background: #DDE1E4; font-size: 23px; font-weight: 600; }
+.btns .blue { background: #2F7BF6; color: #fff; }
+#warn { top: 128px; } #sure { top: 46px; }
+#no { left: 580px; top: 496px; padding: 12px 24px 8px; border-radius: 26px; background: #06302C; color: #fff; font: 700 30px/1 "Baloo 2"; }
+#no::before { content: ""; position: absolute; left: 50%; top: -10px; margin-left: -12px; border: 12px solid transparent; border-top: 0; border-bottom-color: #06302C; }
+#settings { left: 80px; top: 66px; width: 960px; height: 596px; background: #F4F6F6; }
+#settings .side { width: 300px; } 
+#pane { left: 300px; right: 0; top: 60px; bottom: 0; overflow: hidden; }
+#roll { padding: 0 32px; }
+#roll h3 { margin: 26px 4px 10px; font-size: 22px; }
+.group { border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
+.group p { min-height: 62px; padding: 12px 20px; display: flex; align-items: center; gap: 16px; font-size: 21px; } .group p + p { border-top: 1px solid #E5E9EA; }
+.group i { width: 34px; height: 34px; border-radius: 9px; background: #C6D2D2; } .group u { height: 13px; border-radius: 7px; background: #DDE3E4; }
+.group .held { justify-content: space-between; min-height: 104px; }
+#anyway { flex: none; padding: 12px 20px; border-radius: 24px; background: #DDE1E4; font-weight: 600; }
+#hello { left: 280px; top: 80px; width: 560px; height: 551px; }
+#hello div { position: absolute; inset: 0; background: url(hello.webp) 0 0 / 100% auto no-repeat; }
+#hello #h-card { clip-path: inset(36px 0 15px round 50px); } #hello #h-stick { clip-path: inset(3px 256px 510px 256px round 19px 19px 8px 8px); }
+#cursor { left: 0; top: 0; width: 46px; height: 58px; filter: drop-shadow(0 3px 3px rgb(0 0 0 / .35)); }
+#ring { left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 6px solid #0F766E; }
+</style>
+<svg width="0" height="0"><defs>
+  <linearGradient id="wood" gradientUnits="userSpaceOnUse" x1="39" y1="0" x2="61" y2="0"><stop offset=".45" stop-color="#E0B27A"/><stop offset=".6" stop-color="#BD8F58"/></linearGradient>
+  <radialGradient id="cup" gradientUnits="userSpaceOnUse" cx="34" cy="67" r="74"><stop offset="0" stop-color="#FDA4B4"/><stop offset=".5" stop-color="#FB7185"/><stop offset="1" stop-color="#E8536C"/></radialGradient>
+</defs></svg>
+<div id="caption"><span id="number"></span><span id="words"></span></div>
+<div id="screen">
+  <div id="menubar"><b id="app">Finder</b> File&ensp; Edit&ensp; View <span>9:41</span>
+    <svg id="tray" viewBox="0 0 100 120" fill="#1B1F23"><rect x="42" y="4" width="16" height="56" rx="6"/><path d="M12 100C18 86 12 52 50 52s32 34 38 48z"/><rect x="4" y="100" width="92" height="15" rx="7"/></svg></div>
+  <div class="win" id="browser"><div id="bar"></div><div class="lights"><i></i><i></i><i></i></div><div id="url">shreyascode11.github.io/Wholdit</div>
+    <svg id="loads" viewBox="0 0 36 36" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="15" stroke="#C9CFD3"/><circle id="ringload" cx="18" cy="18" r="15" stroke="#0F766E" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/><path id="arrow" d="M18 10v14m0 0-5-5m5 5 5-5" stroke="#1B1F23"/></svg>
+    <div id="site"><h1>“In use.”<br>By what?</h1><div id="get">Download Wholdit</div>
+      <svg viewBox="-16 -8 132 126"><rect x="43.500" y="6" width="13" height="56" rx="4" fill="url(#wood)"/><rect x="39" y="0" width="22" height="15" rx="7" fill="url(#wood)"/><rect x="38" y="45" width="24" height="9" rx="4.500" fill="#E8536C"/><rect x="34" y="51" width="32" height="10" rx="4.500" fill="#E8536C"/><path d="M7 106C15 94 5 55 50 55S85 94 93 106Z" fill="url(#cup)"/><path d="M21.200 78A32 32 0 0 1 33 64.900" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/><rect x="4" y="100" width="92" height="15" rx="7.500" fill="#E8536C"/><g fill="none" stroke="#E8536C" stroke-width="6" stroke-linecap="round"><path d="M15 88Q-2 98.500-1 99"/><path d="M85 88Q102 98.500 101 99"/></g><g fill="#FB7185" stroke="#E8536C" stroke-width="1.500"><circle cx="-1" cy="99" r="6.300"/><circle cx="101" cy="99" r="6.300"/></g><g fill="#3B0A17"><ellipse cx="35" cy="80" rx="5.500" ry="6.500"/><ellipse cx="65" cy="80" rx="5.500" ry="6.500"/></g><g fill="#fff"><circle cx="33.700" cy="77.700" r="2.250"/><circle cx="63.700" cy="77.700" r="2.250"/></g><path d="M44.500 88Q50 94 55.500 88" fill="none" stroke="#3B0A17" stroke-width="3" stroke-linecap="round"/></svg></div></div>
+  <div class="win" id="finder"><div class="side"><p id="s-apps">Applications</p><p style="--c:#7F9A95">Desktop</p><p id="s-loads" style="--c:#7F9A95">Downloads</p></div><div class="lights"><i></i><i></i><i></i></div><div class="title" id="folder"></div>
+    <div class="icon" id="zip" style="left:310px;top:120px"><svg viewBox="0 0 116 116"><path d="M22 4h50l24 24v78a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z" fill="#fff" stroke="#B9C2C4" stroke-width="2.500"/><path d="M72 4v24h24z" fill="#DDE3E4" stroke="#B9C2C4" stroke-width="2.500" stroke-linejoin="round"/><path d="M52 6v52" stroke="#7F9A95" stroke-width="8" stroke-dasharray="6 6"/><rect x="43" y="58" width="18" height="24" rx="5" fill="#7F9A95"/></svg><span>Wholdit.zip</span></div>
+    <div class="icon" id="appicon" style="left:520px;top:120px"><img src="../../site/images/icon-180.png" alt=""><span>Wholdit</span></div>
+    <div id="others"></div></div>
+  <div class="win" id="settings"><div class="side"><p style="--c:#7F9A95" id="s-gen">General</p><p style="--c:#4A8FE7">Bluetooth</p><p style="--c:#8E6AD8">Notifications</p><p id="s-priv" style="--c:#0F766E">Privacy &amp; Security</p><p style="--c:#E0A23B">Users</p></div><div class="lights"><i></i><i></i><i></i></div><div class="title" id="pane-name" style="left:332px"></div>
+    <div id="pane"><div id="roll"></div></div></div>
+  <div class="win alert" id="warn"><svg class="gate" viewBox="0 0 92 92"><rect x="2" y="2" width="80" height="80" rx="19" fill="#C5D0D6"/><circle cx="42" cy="42" r="29" fill="#4A5459"/><circle cx="42" cy="42" r="22" fill="none" stroke="#C5D0D6" stroke-width="5" stroke-dasharray="1.500 3"/><circle cx="42" cy="42" r="14" fill="#8D9AA1"/><path d="M66 48 90 88H42z" fill="#F7C93E" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M66 61v13m0 6v.5" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><h2>“Wholdit” Not Opened</h2><p>Apple could not verify “Wholdit” is free of malware that may harm your Mac or compromise your privacy.</p><div class="btns"><b id="done">Done</b><b class="blue" id="bin">Move to Bin</b></div></div>
+  <div id="no">Not the blue one</div>
+  <div class="win alert" id="sure"><svg class="gate" viewBox="0 0 92 92"><rect x="2" y="2" width="80" height="80" rx="19" fill="#C5D0D6"/><circle cx="42" cy="42" r="29" fill="#4A5459"/><circle cx="42" cy="42" r="22" fill="none" stroke="#C5D0D6" stroke-width="5" stroke-dasharray="1.500 3"/><circle cx="42" cy="42" r="14" fill="#8D9AA1"/></svg><h2>Open “Wholdit”?</h2><p>Apple is not able to verify that it is free from malware that could harm your Mac or compromise your privacy. Don't open this unless you are certain it is from a trustworthy source.</p><div class="btns up"><b id="yes">Open Anyway</b><b>Move to Bin</b><b>Done</b></div></div>
+  <div id="hello"><div id="h-card"></div><div id="h-stick"></div></div>
+  <div id="ghost"><img src="../../site/images/icon-180.png" alt="">Wholdit</div>
+  <div id="cursor"><div id="ring" style="position:absolute"></div><svg viewBox="0 0 46 58" width="46" height="58" style="position:absolute"><path d="M3 3v42l10-9 7 17 9-4-7-16h14z" fill="#111" stroke="#fff" stroke-width="3.500" stroke-linejoin="round"/></svg></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const part = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const ease = x => x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2;
+const spring = x => x >= 1 ? 1 : x <= 0 ? 0 : 1 - Math.exp(-6 * x) * Math.cos(9 * x);
+const others = $('others'); others.style.inset = 0;
+others.innerHTML = [[310, 90], [520, 90], [730, 90], [310, 300], [730, 300]].map(([x, y]) => `<div class="icon" style="position:absolute;left:${x - 0}px;top:${y}px"><i></i><u></u></div>`).join('');
+const rows = n => `<div class="group">${Array.from({ length: n }, (_, i) => `<p><i></i><u style="width:${150 + (i * 67) % 130}px"></u></p>`).join('')}</div>`;
+const roll = `<h3 style="margin-top:6px">Privacy</h3>${rows(9)}<h3>Security</h3><div class="group"><p class="held">“Wholdit” was blocked to protect your Mac.<b id="anyway">Open Anyway</b></p></div>`;
+
+// What is said, and from when. The website lights up its steps at the same times (data-at in site/index.html).
+const LENGTH = 37;
+const said = [[0, '', 'Click Download Wholdit'], [4.5, 1, 'Open Wholdit.zip'], [9, 1, 'Drag it into Applications'], [14, 2, 'Open Wholdit, click Done'], [21, 3, 'Open Privacy &amp; Security'], [25.5, 4, 'Scroll down, Open Anyway'], [30, 4, 'Confirm: Open Anyway'], [33, '', "That's it. Hi, Plunk!"]];
+// The pointer: when, and at which place of the screen. Two entries with the same place mean that it waits.
+const path = [[0, 900, 560], [1, 900, 560], [2, 330, 500], [4.6, 330, 500], [5.7, 495, 275], [7.6, 495, 275], [9.3, 705, 275], [9.8, 705, 275], [11.7, 306, 172], [12.6, 306, 172], [14.8, 705, 480], [16.6, 705, 480], [18.6, 452, 456], [20.2, 452, 456], [22.6, 210, 290], [24, 210, 290], [25.6, 700, 420], [28, 700, 420], [29, 962, 580], [30.2, 962, 580], [31.6, 648, 430], [32.6, 648, 430], [34, 960, 640], [40, 960, 640]];
+const clicks = [2.2, 5.95, 6.2, 15.1, 15.35, 19.4, 23, 29.4, 32];
+const show = (id, t, a, b) => { // opens at a, closes at b
+  const x = spring(part(t, a, a + .5)), out = part(t, b, b + .22), e = $(id);
+  e.style.visibility = t >= a && out < 1 ? 'visible' : 'hidden';
+  e.style.opacity = Math.min(1, part(t, a, a + .15)) * (1 - out);
+  e.style.transform = `scale(${(.9 + .1 * x) * (1 - .05 * out)})`;
+};
+
+function seek(t) {
+  const now = said.findLast(s => t >= s[0]) ?? said[0], since = part(t, now[0], now[0] + .35);
+  $('words').innerHTML = now[2]; $('number').textContent = now[1]; $('number').hidden = !now[1]; $('number').style.display = now[1] ? '' : 'none';
+  $('words').style.opacity = now[0] ? since : 1; $('words').style.transform = `translateY(${now[0] ? (1 - ease(since)) * 18 : 0}px)`; $('words').style.display = 'block';
+  $('app').textContent = t < 4.5 ? 'Browser' : t < 21 ? 'Finder' : t < 33 ? 'System Settings' : 'Wholdit';
+
+  show('browser', t, -1, 4.4); show('finder', t, 4.5, 20.8); show('settings', t, 21.1, 32.7);
+  show('warn', t, 15.8, 19.7); show('no', t, 17, 19.5); show('sure', t, 29.8, 32.2); show('hello', t, 33.2, 99);
+
+  $('get').style.transform = `scale(${1 - .05 * (part(t, 2.1, 2.2) - part(t, 2.3, 2.45))})`;
+  $('ringload').setAttribute('stroke-dasharray', `${100 * part(t, 2.5, 3.7)} 100`); $('ringload').style.opacity = t > 2.5 ? 1 : 0;
+  $('arrow').setAttribute('transform', `translate(0 ${-5 * Math.abs(Math.sin(part(t, 3.7, 4.3) * Math.PI))})`);
+
+  const inApps = t >= 12.6, drag = t >= 9.9 && t < 12.1;
+  $('folder').textContent = inApps ? 'Applications' : 'Downloads';
+  $('s-apps').className = inApps ? 'on' : t > 11.4 && drag ? 'over' : ''; $('s-loads').className = inApps ? '' : 'on';
+  $('zip').style.visibility = inApps || t < 4.5 || t > 20.8 ? 'hidden' : 'visible'; $('zip').classList.toggle('sel', t > 5.95 && t < 6.9);
+  others.style.visibility = inApps && t < 20.8 ? 'visible' : 'hidden';
+  const icon = $('appicon'), born = spring(part(t, 6.9, 7.5));
+  icon.style.visibility = t >= 6.9 && t < 20.8 ? 'visible' : 'hidden';
+  icon.style.top = inApps ? '300px' : '120px'; icon.style.transform = `scale(${born})`; icon.style.opacity = drag ? .35 : inApps || t < 12.1 ? 1 : 0;
+  icon.classList.toggle('sel', (t > 9.6 && t < 12.1) || t > 15.1);
+
+  let i = path.findIndex(p => p[0] > t); i = i < 1 ? 1 : i;
+  const [a, b] = [path[i - 1], path[i]], k = ease(part(t, a[0], b[0])), x = a[1] + (b[1] - a[1]) * k, y = a[2] + (b[2] - a[2]) * k;
+  $('cursor').style.transform = `translate(${x}px, ${y}px)`; $('cursor').style.opacity = 1 - part(t, 33.6, 34);
+  const click = clicks.findLast(c => t >= c) ?? -9, r = part(t, click, click + .4);
+  $('ring').style.opacity = r > 0 && r < 1 ? 1 - r : 0; $('ring').style.transform = `scale(${.3 + r})`;
+  const drop = part(t, 12.1, 12.35);
+  $('ghost').style.visibility = t >= 9.9 && drop < 1 ? 'visible' : 'hidden'; $('ghost').style.transform = `translate(${x - 85}px, ${y - 62}px) scale(${1 - .8 * drop})`; $('ghost').style.opacity = .92 - drop * .9;
+
+  const priv = t >= 23.05;
+  $('pane-name').textContent = priv ? 'Privacy & Security' : 'General'; $('s-priv').className = priv ? 'on' : ''; $('s-gen').className = priv ? '' : 'on';
+  const want = priv ? 'p' : 'g'; if ($('roll').dataset.is !== want) { $('roll').dataset.is = want; $('roll').innerHTML = priv ? roll : rows(4) + '<br>' + rows(3); }
+  $('pane').scrollTop = priv ? ease(part(t, 26, 27.8)) * 999 : 0; if (priv) $('pane').scrollTop = ease(part(t, 26, 27.8)) * ($('roll').offsetHeight + 28 - $('pane').offsetHeight);
+  $('roll').style.paddingBottom = '28px';
+  if (priv) $('anyway').style.boxShadow = `0 0 0 ${4 * part(t, 28, 28.3)}px #0F766E`;
+  $('yes').style.boxShadow = `0 0 0 ${4 * part(t, 30.4, 30.7)}px #0F766E`; $('done').style.boxShadow = `0 0 0 ${4 * part(t, 17, 17.3)}px #0F766E`;
+  $('tray').style.transform = `scale(${spring(part(t, 32.8, 33.4))})`;
+}
+// The picture for before the film starts.
+function poster() { seek(11.1); $('number').style.display = 'none'; $('words').textContent = 'From download to open'; $('words').style.opacity = 1; $('words').style.transform = ''; }
+if (location.protocol === 'file:' || location.hash === '#play') { const from = performance.now(); (function tick() { if (!window.isRecording) { seek((performance.now() - from) / 1000 % LENGTH); requestAnimationFrame(tick); } })(); }
+</script>
+</html>
