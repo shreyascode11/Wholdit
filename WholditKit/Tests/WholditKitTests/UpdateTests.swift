@@ -84,10 +84,10 @@ private actor Website {
 
     @Test func switchingItOffWhileItAsksCounts() async {
         let m = UpdateModel(current: "0.6.0", store: store, now: Date.init) { try await Task.sleep(for: .milliseconds(200)); return Data(#"{"version": "0.7.0"}"#.utf8) }
-        async let check: Void = m.checkIfDue()
+        let check = Task { await m.checkIfDue() }
         try? await Task.sleep(for: .milliseconds(50))
         m.isOn = false
-        await check
+        await check.value
         #expect(m.available == nil)
     }
 
@@ -161,9 +161,8 @@ private actor Website {
 
     @Test func twoClicksAskOnce() async {
         let site = Website("0.7.0"), m = model(site)
-        async let a: Void = m.checkNow()
-        async let b: Void = m.checkNow()
-        _ = await (a, b)
+        let a = Task { await m.checkNow() }, b = Task { await m.checkNow() }
+        await a.value; await b.value
         #expect(await site.asked == 1)
     }
 

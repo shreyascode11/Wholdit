@@ -66,9 +66,9 @@ final class FakeQuitter: ProcessQuitting {
     }
     /// A drive that is failing can keep macOS busy for half a minute.
     @Test func aSlowEjectCanBeLeftAloneAndIsForgotten() async throws {
-        let d = FakeDisks([drive("USB")], [.failed("slow"), .ejected], delay: .milliseconds(80)); let m = model(d)
+        let d = FakeDisks([drive("USB")], [.failed("slow"), .ejected], delay: .milliseconds(600)); let m = model(d)
         m.eject(drive("USB")); try await Task.sleep(for: .milliseconds(20)); #expect(m.state.isBusy)
-        m.reset(); try await Task.sleep(for: .milliseconds(150)); #expect(m.state.isIdle, "the old answer comes too late")
+        m.reset(); try await Task.sleep(for: .milliseconds(800)); #expect(m.state.isIdle, "the old answer comes too late")
         m.eject(drive("USB")); try await settle(m) { $0.isDone }
     }
     @Test func freeDriveEjectsInOneStep() async throws {
@@ -197,9 +197,10 @@ final class FakeQuitter: ProcessQuitting {
             #expect(disks.mounted().filter { [a, b].contains($0.name) }.count == 2)
 
             holder.terminate() // not waitUntilExit(): it can hang forever in async code
-            var result = await disks.eject(va)
-            for _ in 0..<20 where result != .ejected { try await Task.sleep(for: .milliseconds(250)); result = await disks.eject(va) }
-            #expect(result == .ejected)
+            var results = [await disks.eject(va)]
+            for _ in 0..<20 where ![.ejected, .vanished].contains(results.last) { try await Task.sleep(for: .milliseconds(250)); results.append(await disks.eject(va)) }
+            // A slow Mac can need longer than we wait. Then the disk is gone at the next look.
+            #expect(results.last == .ejected || results.suffix(2) == [.noAnswer, .vanished], "\(results)")
             #expect(disks.mounted().filter { [a, b].contains($0.name) }.isEmpty)
             #expect(await disks.eject(va) == .vanished)
         } catch {

@@ -25,9 +25,8 @@ public struct FileInspector: Sendable {
         if facts.kind == .shortcut { return only(Self.lockFindings(facts, TreeReport()) + facts.otherFindings) }
 
         let isFolder = facts.kind != .file
-        async let openFiles = isFolder ? scanner.folder(url) : scanner.file(url)
-        async let inside = isFolder ? tree.walk(url, progress: progress) : TreeReport()
-        let (scan, report) = await (openFiles, inside)
+        let (scan, report) = await both({ [scanner] in isFolder ? await scanner.folder(url) : await scanner.file(url) },
+                                        { [tree] in isFolder ? await tree.walk(url, progress: progress) : TreeReport() })
 
         var rows = scan.processes
         if facts.kind == .app {

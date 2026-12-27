@@ -35,6 +35,11 @@ import Testing
         #expect(Set(rows.filter { $0.port == 63858 }.map(\.pid)) == [88183])
         #expect(Set(rows.map(\.port)) == [5432, 63858, 445])
     }
+    /// macOS 15 has the number in a column of its own, without the name of the program.
+    @Test func netstatOfMacOS15() throws {
+        let rows = NetstatParser.listeners(try fixture("netstat-macos15.txt"))
+        #expect(rows == [Listener(port: 22, pid: 1), Listener(port: 22, pid: 1)])
+    }
 }
 final class ArgumentsBox: @unchecked Sendable {
     private let lock = NSLock(); private var v: (String, [String]) = ("", [])

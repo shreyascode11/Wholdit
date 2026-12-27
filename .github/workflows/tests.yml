@@ -51,7 +51,9 @@ jobs:
         with:
           name: debug-app
       - run: ditto -x -k Wholdit-debug.zip . && sw_vers && uname -m
+      # On GitHub's Intel Macs with macOS 26, macOS never answers when a program asks for an icon. See docs/FINDINGS.md.
       - name: Draw every screen
+        if: matrix.os != 'macos-26-intel'
         run: |
           mkdir pictures
           Wholdit.app/Contents/MacOS/Wholdit --snapshots pictures --only light 2> drawn.txt & app=$!
@@ -63,6 +65,7 @@ jobs:
           test "$(ls pictures | wc -l)" -gt 150
       - name: Open the app and leave it open
         run: |
+          mkdir -p pictures
           Wholdit.app/Contents/MacOS/Wholdit & app=$!
           sleep 10
           kill $app # fails when the app has already ended

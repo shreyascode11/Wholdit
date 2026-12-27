@@ -19,8 +19,8 @@ public struct SleepInspector: Sendable {
     }
 
     public func look() async -> SleepReport {
-        async let never = power.neverSleeps()
-        guard let claims = power.claims() else { return await SleepReport(mine: [], system: [], neverSleeps: never, isReliable: false) }
+        let never = await power.neverSleeps()
+        guard let claims = power.claims() else { return SleepReport(mine: [], system: [], neverSleeps: never, isReliable: false) }
         var pids: [pid_t] = []
         for claim in claims where !pids.contains(claim.pid) { pids.append(claim.pid) }
         let holders = builder.blockers(from: pids.map { OpenFileProcess(pid: $0, command: "", user: "", files: []) }).map { blocker in
@@ -28,7 +28,7 @@ public struct SleepInspector: Sendable {
             return SleepHolder(blocker: blocker, keepsScreenOn: own.contains { $0.what == .screen }, usesSound: own.contains(where: \.usesSound),
                                age: own.compactMap(\.since).min().map { max(0, now().timeIntervalSince($0)) })
         }.sorted { ($0.age ?? 0) > ($1.age ?? 0) }
-        return await SleepReport(mine: holders.filter { $0.blocker.kind != .system }, system: holders.filter { $0.blocker.kind == .system }, neverSleeps: never, isReliable: true)
+        return SleepReport(mine: holders.filter { $0.blocker.kind != .system }, system: holders.filter { $0.blocker.kind == .system }, neverSleeps: never, isReliable: true)
     }
 }
 

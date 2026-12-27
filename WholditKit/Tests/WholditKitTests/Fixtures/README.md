@@ -1,6 +1,6 @@
 # Fixtures
 
-Real output from macOS 27.2.1, lsof 4.91. Only the user name, private paths and the test volume's name were replaced (the volume was renamed with the project, at the same length). `.bin` files contain NUL bytes, so don't open and save them in a text editor.
+Real output from macOS 27.2.1, lsof 4.91, unless a line says otherwise. Only the user name, private paths and the test volume's name were replaced (the volume was renamed with the project, at the same length). `.bin` files contain NUL bytes, so don't open and save them in a text editor.
 
 | File | Command (`lsof -n -P -w` plus) | Exit |
 |---|---|---|
@@ -11,6 +11,7 @@ Real output from macOS 27.2.1, lsof 4.91. Only the user name, private paths and 
 | `port-ipv4-ipv6.bin` | `-F0pcLfn -iTCP:<port> -sTCP:LISTEN` | 0 |
 | `port-ipv4-ipv6-with-type.bin` | The same with the `t` field | 0 |
 | `netstat-listeners.txt` | `netstat -anv -p tcp`, filtered to a few listeners | 0 |
+| `netstat-macos15.txt` | The same on macOS 15.8.3, on one of GitHub's computers | 0 |
 | `power-claims.plist` | Not lsof: the answer of `IOPMCopyAssertionsByProcess`, with a `caffeinate -di` and an `afplay` running. A device address was replaced | |
 | `pmset.txt` | Not lsof: `pmset -g` | 0 |
 

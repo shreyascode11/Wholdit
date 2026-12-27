@@ -8,6 +8,8 @@
 
 **Fixed**
 - Things that are over leave the list sooner. A sound stays for 2 minutes instead of 10. An app that jumped to the front and closed stays for 2 minutes instead of an hour, and one that did it only once for 10 minutes.
+- On macOS 15, checking a file could end Wholdit.
+- On macOS 15, Wholdit couldn't name who holds a port when it belongs to another user or to macOS.
 
 ## 0.7.0 (27 December 2026)
 

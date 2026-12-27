@@ -4,7 +4,7 @@ What was seen on a real Mac. **This file wins over the other docs.**
 
 ## The first experiments (26 December 2026)
 
-Tested on macOS 27.2.1 (26B131), Mac16,12, Apple M4, lsof 4.91. Nothing here was tested on macOS 14 to 26 or on Intel. All drive tests used disk images made for the test, not physical drives.
+Tested on macOS 27.2.1 (26B131), Mac16,12, Apple M4, lsof 4.91. Nothing in this part was tested on macOS 14 to 26 or on Intel. See "Older Macs" for those. All drive tests used disk images made for the test, not physical drives.
 
 ### Answers
 
@@ -341,3 +341,15 @@ Found on this Mac: two copies of Chrome, neither with a window. One had run for 
 - Notes, Mail and others own a square of 500 pt that is never on screen. A test app got one from a single text field, so it says nothing about a window.
 - Checked with the real code: a headless Chrome made for the test was found, closed and gone after 1.2 s, and both other copies were still there.
 - Not tested: Firefox and other apps with `--headless`, Edge, a second display, and Stage Manager.
+
+## Older Macs (27 December 2026, GitHub's computers)
+
+These are virtual Macs without a person in front of them: macOS 15.8 (Apple chip and Intel) and macOS 26 (Apple chip and 26.7.3 Intel). They show whether the app builds, opens, draws its screens and passes the tests. They say nothing about real drives, dragging, sounds or permissions. **Nobody has tried macOS 12, 13 or 14.**
+
+| What | Result |
+|---|---|
+| Wholdit opens and stays open | Yes, on macOS 15 with both chips |
+| Checking a file on macOS 15 | **The whole app could end.** Swift's `async let` crashed in the system's own code (`asyncLet_finish_after_task_completion`, `swift_task_dealloc`, SIGABRT) in `FileInspector`. The code now uses two ordinary tasks, see `both`. Don't use `async let` |
+| `netstat -anv -p tcp` on macOS 15 | It has separate `pid` and `epid` columns instead of `process:pid`. Wholdit couldn't read who holds a port of another user. Fixed, with the real lines as a fixture |
+| Ejecting on a slow Intel Mac | Took longer than the 30 s we wait. We say that macOS gave no answer, and at the next look the disk was gone |
+| Icons on macOS 26 for Intel | Asking macOS for the icon of an app never returned. A tiny program that asks only for TextEdit's icon got no answer in 40 s either, so it's that computer and not Wholdit. The screens aren't drawn there in the tests |
