@@ -274,7 +274,7 @@ struct BlockerIcon: View {
     var body: some View {
         Group {
             if let path = blocker.bundlePath, blocker.kind == .app {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable()
+                Image(nsImage: NSWorkspace.shared.icon(forFile: URL(fileURLWithPath: path).resolvingSymlinksInPath().path)).resizable()
             } else {
                 SymbolTile(symbol: blocker.kind == .system ? "gearshape.fill" : "terminal.fill", tint: blocker.kind == .system ? .grey : .dark, size: size)
             }

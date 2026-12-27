@@ -7,6 +7,9 @@
 - "Camera, Microphone, Screen…" in the **…** menu answers at any time, also with "Nobody".
 - Wholdit never opens your camera or microphone for this, so it needs no permission. It reads what macOS writes down about its own dots.
 
+**Fixed**
+- Safari's icon could have a small arrow on it, like a shortcut.
+
 ## 0.8.0 (27 December 2026)
 
 **New**

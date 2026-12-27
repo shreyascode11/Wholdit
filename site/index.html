@@ -123,6 +123,12 @@
         <h3>My file won't delete</h3>
         <p>Open in an app, locked, or protected by macOS: Wholdit says which. If it can free the file, it does. The deleting is up to you.</p>
       </article>
+      <article class="stuck" id="case-trash">
+        <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/trash-dark.webp"><img loading="lazy" src="images/trash-light.webp" width="340" height="294" alt="Wholdit says: Preview is using something in the Trash. It has Notes.pdf open. The buttons say Show Preview and Quit Preview."></picture></div>
+          <div class="cover trash" aria-hidden="true"><svg viewBox="0 0 96 104" width="118" height="128"><path d="M22 30 30 12l14 6 10-12 12 12 10-2-2 14z" fill="#fff" stroke="#7C9A9B" stroke-width="2" stroke-linejoin="round"/><path d="M14 28h68l-8 70H22z" fill="#C5D5D6"/><path d="M34 40l4 46m10-46v46m14-46-4 46" fill="none" stroke="#7C9A9B" stroke-width="3" stroke-linecap="round"/><rect x="9" y="25" width="78" height="8" rx="4" fill="#7C9A9B"/></svg><span class="day">Emptied it twice. It's still full.</span></div></div>
+        <h3>The Trash won't empty</h3>
+        <p>Wholdit looks for what is still open in there, or locked, and names it. Free that one thing, and the Trash empties as usual.</p>
+      </article>
       <article class="stuck" id="case-sound">
         <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/sound-dark.webp"><img loading="lazy" src="images/sound-light.webp" width="340" height="294" alt="Wholdit names the browser tab that is playing: lofi hip hop radio. The buttons say Show Tab and Pause."></picture></div>
           <div class="cover sound" aria-hidden="true"><span class="tab">Inbox</span><span class="tab">Recipe</span><span class="tab">Flights</span><span class="tab">Docs</span><span class="tab">Docs (2)</span><span class="tab">Untitled</span><span class="tab">How to</span><svg viewBox="0 0 120 64" width="150" height="80"><path d="M8 24h12L36 10v44L20 40H8z" fill="currentColor"/><path d="M52 22q8 10 0 20M66 14q15 18 0 36M80 6q22 26 0 52" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></div></div>
@@ -154,14 +160,20 @@ $ <u></u></code></div></div>
       </article>
       <article class="stuck" id="case-hidden">
         <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/hidden-dark.webp"><img loading="lazy" src="images/hidden-light.webp" width="340" height="322" alt="Wholdit says: An invisible Google Chrome is running. It has been open for 19 hours. The button says Quit This Copy."></picture></div>
-          <div class="cover hidden" aria-hidden="true"><span class="dock"><i></i><i></i><i class="lit"></i><i></i></span><span class="day">A dot under the icon, and no window anywhere.</span></div></div>
+          <div class="cover hidden" aria-hidden="true"><span class="row"><span>Finder</span><span>open</span></span><span class="row"><span>Mail</span><span>open</span></span><span class="row lit"><span>Google Chrome</span><span>open</span></span><span class="day">But I closed that yesterday!</span></div></div>
         <h3>It's running, but where?</h3>
         <p>Tests and AI tools start invisible copies of apps, and sometimes leave them behind. Wholdit finds them, and quits just that one.</p>
+      </article>
+      <article class="stuck" id="case-dock">
+        <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dock-dark.webp"><img loading="lazy" src="images/dock-light.webp" width="340" height="485" alt="Wholdit says: They only look open. macOS closed Preview, QuickTime Player and Safari by itself, and the Dock still shows them as open. Each one has a button Remove Dot."></picture></div>
+          <div class="cover dot" aria-hidden="true"><span class="dock"><i></i><i></i><i class="lit"></i><i></i></span><span class="day">It says open. A click shows no window.</span></div></div>
+        <h3>The Dock says it's open</h3>
+        <p>macOS closes some apps by itself and leaves the dot under their icon. Wholdit tells you which ones only look open, and takes the dots away.</p>
       </article>
       <article class="stuck" id="case-windows">
         <div class="spot"><div class="window"><picture><source media="(prefers-color-scheme: dark)" srcset="images/windows-dark.webp"><img loading="lazy" src="images/windows-light.webp" width="340" height="445" alt="Wholdit says: Windows can't open SANDISK 64. That can be changed without losing your files, in three steps: copy, erase in Disk Utility, copy back."></picture></div>
           <div class="cover windows" aria-hidden="true"><span class="bar">Microsoft Windows</span><b>You need to format the disk in drive E: before you can use it.</b><span>Do you want to format it?</span><span class="pair"><span>Format disk</span><span>Cancel</span></span></div></div>
-        <h3>My drive won't open on Windows</h3>
+        <h3>Windows can't read my drive</h3>
         <p>Formatting erases it. So Wholdit first copies your files to your Mac and compares every byte. Then it shows you how to erase the drive, and copies everything back.</p>
       </article>
       <div class="score">

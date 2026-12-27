@@ -25,7 +25,7 @@ import WholditKit
 
     private static func icon(_ url: URL, orElse other: @autoclosure () -> NSImage) -> NSImage {
         if let icon = kept[url] { return icon }
-        let icon = FileManager.default.fileExists(atPath: url.path) ? NSWorkspace.shared.icon(forFile: url.path) : other()
+        let icon = FileManager.default.fileExists(atPath: url.path) ? NSWorkspace.shared.icon(forFile: url.resolvingSymlinksInPath().path) : other()
         kept[url] = icon
         return icon
     }
