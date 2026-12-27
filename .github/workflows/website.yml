@@ -30,7 +30,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
   publish:
     # Anyone can write a report. Only confirmed ones are on the website. Of a rating, only the stars are used.
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'confirmed') || github.event.label.name == 'confirmed' || startsWith(github.event.issue.title, 'Rating: '))
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'confirmed') || github.event.label.name == 'confirmed' || startsWith(github.event.issue.title, 'Rating: '))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
