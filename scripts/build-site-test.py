@@ -81,6 +81,16 @@ class News(unittest.TestCase):
 
 
 class Version(unittest.TestCase):
+    def test_a_changed_file_gets_a_new_address(self):
+        with tempfile.TemporaryDirectory() as folder:
+            style, page = pathlib.Path(folder, "style.css"), '<link href="style.css"> <a href="https://example.com/style.css">'
+            style.write_text("a")
+            first = site.stamped(page, style.parent)
+            self.assertRegex(first, r'^<link href="style\.css\?[0-9a-f]{10}"> <a href="https://example\.com/style\.css">$')
+            self.assertEqual(first, site.stamped(page, style.parent))
+            style.write_text("b")
+            self.assertNotEqual(first, site.stamped(page, style.parent))
+
     def test_the_app_can_ask_for_the_newest_version(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             site.main(folder, True)

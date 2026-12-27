@@ -9,7 +9,7 @@ It fills the places between <!--name--> and <!--/name--> in site/index.html:
 version, size, date, news, problems, ratings. It also writes version.json, which tells the app
 what the newest version is. .github/workflows/website.yml runs it.
 """
-import html, json, os, pathlib, re, shutil, sys, urllib.request
+import hashlib, html, json, os, pathlib, re, shutil, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "shreyascode11/Wholdit"
@@ -108,6 +108,13 @@ def fill(page, name, content):
     return page
 
 
+def stamped(page, folder):
+    """Browsers keep every file for ten minutes. With its content in the address, a changed file is always asked for again."""
+    def stamp(m):
+        return f"{m[1]}?{hashlib.sha256((folder / m[1]).read_bytes()).hexdigest()[:10]}"
+    return re.sub(r'(?<=")((?:style\.css|script\.js|images/[\w.-]+))(?=")', stamp, page)
+
+
 def main(folder, is_sample):
     if is_sample:
         release = {"tag_name": "v0.5.0", "published_at": "2026-12-26T18:50:00Z", "assets": [{"name": "Wholdit.zip", "size": 2646531}]}
@@ -137,7 +144,7 @@ def main(folder, is_sample):
     page = fill(page, "problems", known)
     folder = pathlib.Path(folder)
     shutil.copytree(ROOT / "site", folder, dirs_exist_ok=True)
-    (folder / "index.html").write_text(page)
+    (folder / "index.html").write_text(stamped(page, folder))
     (folder / "version.json").write_text(json.dumps({"version": version}) + "\n")
     print(f"✓ {folder}: version {version}, {known.count('<li')} known problems")
 
