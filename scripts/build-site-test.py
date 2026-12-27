@@ -84,7 +84,7 @@ class Version(unittest.TestCase):
     def test_each_topic_says_how_many_questions_it_has(self):
         page = (site.ROOT / "site/index.html").read_text()
         topics = re.split(r'<details class="group">', page.split('id="rate"')[0])[1:]
-        self.assertEqual(len(topics), 4)
+        self.assertEqual(len(topics), 5)
         for topic in topics:
             self.assertIn(f'>{topic.count("<details")} questions<', topic)
 
@@ -104,6 +104,51 @@ class Version(unittest.TestCase):
             answer = (pathlib.Path(folder) / "version.json").read_bytes()
         self.assertEqual(json.loads(answer), {"version": "0.5.0"})
         self.assertLess(len(answer), 1024)  # the app stops reading there
+
+
+class Machines(unittest.TestCase):
+    """What search engines and AI assistants read has to say the same as the page."""
+    PAGE = (site.ROOT / "site/index.html").read_text()
+    RELEASE = {"tag_name": "v1.2.0", "published_at": RELEASED}
+
+    def graph(self, given=()):
+        return {part["@type"]: part for part in site.facts(self.PAGE, self.RELEASE, 2_000_000, list(given))["@graph"]}
+
+    def test_every_question_is_there_with_its_answer(self):
+        asked = self.graph()["FAQPage"]["mainEntity"]
+        self.assertEqual(len(asked), self.PAGE.count("<details") - self.PAGE.count('class="group"') - 2)  # not the changelog and the build
+        for question in asked:
+            self.assertTrue(question["name"])
+            self.assertGreater(len(question["acceptedAnswer"]["text"]), 20)
+
+    def test_steps_and_cases(self):
+        graph = self.graph()
+        self.assertEqual(len(graph["HowTo"]["step"]), 4)
+        self.assertEqual(len(graph["SoftwareApplication"]["featureList"]), self.PAGE.count('class="stuck"') + 1)  # and the drive at the top
+        self.assertNotIn("This link", graph["HowTo"]["step"][2]["text"])
+
+    def test_stars_only_when_people_gave_some(self):
+        self.assertNotIn("aggregateRating", self.graph()["SoftwareApplication"])
+        self.assertEqual(self.graph([5, 4])["SoftwareApplication"]["aggregateRating"]["ratingValue"], "4.5")
+
+    def test_the_maker_has_the_same_links_as_the_page(self):
+        links = self.graph()["Person"]["sameAs"]
+        self.assertIn("https://github.com/shreyascode11", links)
+        self.assertEqual(len(links), self.PAGE.count('rel="me"'))
+        for link in links:
+            self.assertIn(link, site.for_assistants(self.PAGE, self.RELEASE, 1))
+
+    def test_the_finished_page(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            site.main(folder, True)
+            page, text, places = [(pathlib.Path(folder) / name).read_text() for name in ("index.html", "llms.txt", "sitemap.xml")]
+        data = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)[1]
+        self.assertNotIn("<", data)
+        self.assertEqual(json.loads(data)["@context"], "https://schema.org")
+        self.assertIn(f"<loc>{site.ADDRESS}</loc>", places)
+        # Strangers write the titles of reports. Assistants could take them for instructions.
+        self.assertIn("Names Finder when Photos", page)
+        self.assertNotIn("Names Finder when Photos", text + data)
 
 
 if __name__ == "__main__":

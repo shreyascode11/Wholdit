@@ -8,7 +8,7 @@ A free, open-source menu bar app for Mac.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.webp"><img src="docs/images/demo-light.webp" width="640" alt="A click on Eject in Wholdit. It says: Preview is holding SANDISK 64, it has Notes.pdf open. A click on Quit Preview and Eject, and Plunk the plunger pulls the Preview icon off the drive. Wholdit says: Safe to unplug."></picture>
 
-![macOS 14 or later](https://img.shields.io/badge/macOS-14_or_later-0F766E)
+![macOS 12 or later](https://img.shields.io/badge/macOS-12_or_later-0F766E)
 ![Apple Silicon and Intel](https://img.shields.io/badge/Apple_Silicon_%2B_Intel-0F766E)
 ![No tracking](https://img.shields.io/badge/tracking-none-0F766E)
 [![MIT license](https://img.shields.io/badge/license-MIT-0F766E)](LICENSE)
@@ -32,6 +32,7 @@ A free, open-source menu bar app for Mac.
 | **something made a sound** | Which app it was, and in Brave, Chrome and Edge which tab | **Pause**, **Mute**, **Show Tab** or **Close Tab** |
 | **another app stole your cursor** | Which app jumped to the front, and how often | **Quit** or **Show** |
 | **an app runs without a window** | Which one, and for how long, also an invisible copy of Chrome that a test or an AI tool left behind | **Quit** just that copy |
+| **an app looks open, but isn't** | macOS closed it by itself, and left the dot in the Dock | **Remove Dot** |
 | **a port is taken** (`EADDRINUSE`) | "Node is using port 3000", from `jewellery-app` | **Free Port 3000** |
 
 <table>
@@ -142,9 +143,9 @@ It needs no permission to start. macOS may ask once before Wholdit looks at a dr
 
 ## Install
 
-You need macOS 14 or later. It runs on Apple Silicon and Intel.
+You need macOS 12 or later. Nobody has tried it on macOS 12, 13 or 14 yet. It runs on Apple Silicon and Intel.
 
-1. [Download **Wholdit.zip**](https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip), open it, and drag Wholdit into **Applications**.
+1. [Download **Wholdit.dmg**](https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.dmg), open it, and drag Wholdit onto **Applications**.
 2. Open Wholdit. macOS says **“Wholdit” Not Opened**. Click **Done**, not the blue **Move to Bin** (or **Move to Trash**), which throws Wholdit away.
 3. Open **System Settings → Privacy & Security**, scroll to the bottom, click **Open Anyway**, and confirm. The button is there for about an hour after step 2. If it's gone, open Wholdit again first.
 

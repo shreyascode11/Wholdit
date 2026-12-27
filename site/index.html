@@ -3,18 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Wholdit: see what's holding your drive, file or port</title>
-<meta name="description" content="A free, open-source menu bar app for Mac. It names the app that is holding your drive, your file or your port, and gets it unstuck.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Wholdit for Mac: see which app is using your drive, file or port</title>
+<meta name="description" content="Mac says the disk or file is “in use”? Wholdit is a free, open-source menu bar app that names the app holding your drive, file or port, and gets it unstuck.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0F766E">
-<meta property="og:title" content="Wholdit">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Shreyas">
+<meta property="og:title" content="Wholdit: see what's holding your drive, file or port">
+<meta property="og:site_name" content="Wholdit">
+<meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shreyascode11.github.io/Wholdit/">
 <meta property="og:image" content="https://shreyascode11.github.io/Wholdit/images/share.png">
 <meta property="og:image:alt" content="In use. By what? Plunk the plunger stands on a message from macOS.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://shreyascode11.github.io/Wholdit/">
+<link rel="alternate" type="text/plain" href="llms.txt" title="This page as plain text, for AI assistants">
+<!--facts--><!--/facts-->
 <meta property="og:description" content="Your Mac says it's “in use”. Wholdit tells you by what.">
 <link rel="icon" href="images/icon-64.png">
 <link rel="apple-touch-icon" href="images/icon-180.png">
@@ -55,7 +61,7 @@
       <li><a href="#questions">Questions</a></li>
       <li><a href="#rate">Rate it</a></li>
       <li><a href="#report">Report a problem</a></li>
-      <li class="keep"><a class="button small-button" data-download href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip">Download</a></li>
+      <li class="keep"><a class="button small-button" data-download href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.dmg">Download</a></li>
     </ul>
   </nav>
 </header>
@@ -66,8 +72,8 @@
     <div class="pitch">
       <h1>“In use.” <span class="by">By what?</span></h1>
       <p>Your Mac won't say which app is holding your drive, your file or your port. Wholdit names it, and gets it unstuck.</p>
-      <p class="actions"><a class="button" data-download href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip">Download Wholdit</a><a class="more" href="#open-it">How to open it</a></p>
-      <p class="small">Free and open source, <!--size-->2.6 MB<!--/size-->, for macOS 14 or later.</p>
+      <p class="actions"><a class="button" data-download href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.dmg">Download Wholdit</a><a class="more" href="#open-it">How to open it</a></p>
+      <p class="small">Free and open source, <!--size-->2.6 MB<!--/size-->, for macOS 12 or later.</p>
       <p class="elsewhere" hidden>Wholdit needs a Mac. Open this page there to download it.</p>
     </div>
 
@@ -161,7 +167,7 @@ $ <u></u></code></div></div>
       <div class="score">
         <p class="count" role="status"></p>
         <p class="ways">Click the plunger in your menu bar, drop something on it, right-click in Finder, or just eject as always. If macOS refuses, Wholdit opens with the answer.</p>
-        <p class="score-actions"><a class="button" data-download href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip">Download Wholdit</a><button class="quiet reset" type="button" hidden>Stick Them Back On</button></p>
+        <p class="score-actions"><a class="button" data-download href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.dmg">Download Wholdit</a><button class="quiet reset" type="button" hidden>Stick Them Back On</button></p>
       </div>
     </div>
   </div>
@@ -187,13 +193,13 @@ $ <u></u></code></div></div>
       <div>
         <h2>Get Wholdit</h2>
         <p class="lead">One small app. Drag it into Applications, allow it once, and it's ready.</p>
-        <p class="actions"><a class="button" data-download href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip">Download Wholdit</a></p>
+        <p class="actions"><a class="button" data-download href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.dmg">Download Wholdit</a></p>
         <p class="release">Version <!--version-->0.5.0<!--/version--><!--date--><!--/date--></p>
         <p class="elsewhere" hidden>Wholdit needs a Mac. Open this page there to download it.</p>
       </div>
       <dl class="facts">
         <div><dt>Price</dt><dd>Free, with nothing to buy and no account</dd></div>
-        <div><dt>Runs on</dt><dd>macOS 14 or later, Apple Silicon and Intel</dd></div>
+        <div><dt>Runs on</dt><dd>macOS 12 or later, Apple Silicon and Intel</dd></div>
         <div><dt>Size</dt><dd><!--size-->2.6 MB<!--/size--></dd></div>
         <div><dt>Permissions</dt><dd>None to start</dd></div>
         <div><dt>Goes online</dt><dd>Once a day, only to ask for the newest version number</dd></div>
@@ -209,13 +215,13 @@ $ <u></u></code></div></div>
       <div class="guide">
         <h3 tabindex="-1">Opening it the first time</h3>
         <ol class="steps" id="steps">
-          <li data-at="4.5">Open <strong>Wholdit.zip</strong> in your Downloads, and drag Wholdit into <strong>Applications</strong>.</li>
+          <li data-at="4.5">Open <strong>Wholdit.dmg</strong> in your Downloads. In the window that opens, drag Wholdit onto <strong>Applications</strong>.</li>
           <li data-at="14">Open Wholdit. macOS says it's not opened. Click <span class="mac-button">Done</span>, not the blue Move to Bin (or Trash).</li>
           <li data-at="21">Open <a href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security">Privacy &amp; Security</a> in System Settings.<span class="on-mac"> This link takes you there.</span></li>
           <li data-at="25.5" data-until="33">Scroll to the bottom, click <span class="mac-button">Open Anyway</span>, and confirm.</li>
         </ol>
         <p>Now look for the plunger in your menu bar. A short tour shows you around.</p>
-        <p class="hint"><strong>On macOS 14 it's quicker:</strong> Control-click Wholdit in Applications, choose Open, then click Open again.</p>
+        <p class="hint"><strong>On macOS 14 or older it's quicker:</strong> Control-click Wholdit in Applications, choose Open, then click Open again.</p>
         <p><a class="alone" href="#q-warning">Why does macOS warn me?</a></p>
       </div>
     </div>
@@ -248,11 +254,20 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
     <div class="halves answers">
       <div class="column">
       <details class="group">
+        <summary class="topic"><h3>Stuck right now?</h3> <span class="count">6 questions</span></summary>
+        <details data-words="usb pendrive external disk unplug remove"><summary>Why won't my Mac eject my drive?</summary><p>Because a program still has something open on it: a video player, Preview, a Terminal window, or macOS itself. Drop the drive on Wholdit, and it names the program and can ask it to quit. Without Wholdit, type <code>lsof /Volumes/NAME</code> in Terminal, with the name of your drive. It lists the programs that have something open there.</p></details>
+        <details data-words="delete trash bin empty in use locked"><summary>How do I see which app is using a file?</summary><p>Drop the file on Wholdit. It says which app has it open, or that the file is locked or protected by macOS. Without Wholdit, type <code>lsof</code> and a space in Terminal, drag the file into the window, and press Return.</p></details>
+        <details data-words="eaddrinuse address already in use localhost kill 5000 7000 8080"><summary>What is using port 3000 on my Mac?</summary><p>In Wholdit, open Ports: it names the program and the project it was started from, and Free Port 3000 stops it. Without Wholdit, type <code>lsof -nP -iTCP:3000 -sTCP:LISTEN</code> in Terminal. The number under PID belongs to the program. Ports 5000 and 7000 are often AirPlay Receiver, a part of macOS.</p></details>
+        <details data-words="awake battery insomnia caffeinate"><summary>Why won't my Mac go to sleep?</summary><p>Mostly because an app keeps it awake on purpose, for a video, a call or a download, and sometimes forgets to stop. Wholdit lists those apps and how long they have done it. Without Wholdit, look in Activity Monitor under Energy, in the column Preventing Sleep.</p></details>
+        <details data-words="noise beep music tab speakers"><summary>Which app just made a sound?</summary><p>Open Wholdit: it lists what is using the speakers now, and what used them in the last 2 minutes, also for beeps and notifications. In Brave, Chrome, Edge and Chromium it finds the tab, too.</p></details>
+        <details data-words="dot dock quicktime preview running background closed remove dot"><summary>Why does the Dock say that an app is open when it isn't?</summary><p>macOS closes some apps by itself when they have no window, such as Preview or QuickTime Player, and leaves the dot under the icon. Wholdit tells you which ones only look open, and Remove Dot clears them.</p></details>
+      </details>
+      <details class="group">
         <summary class="topic"><h3>Installing</h3> <span class="count">8 questions</span></summary>
         <details id="q-warning" data-words="gatekeeper unidentified developer safe virus malware not opened blocked trust"><summary>Why does macOS warn me about it?</summary><p>Apple warns about every app whose maker isn't registered there. That costs $99 a year, and Wholdit is free. The warning doesn't mean that anything was found. All of the code is open, so anyone can check it, or build the app from it.</p></details>
         <details><summary>Where is the Open Anyway button?</summary><p>In System Settings, under Privacy &amp; Security, at the very bottom. It's there for about an hour after macOS refused to open Wholdit. If it's gone, open Wholdit again, click Done, and look once more. Your Mac may ask for your password.</p></details>
         <details><summary>I clicked Move to Bin. What now?</summary><p>Nothing is lost. Download Wholdit again, and click Done the next time.</p></details>
-        <details data-words="requirements ventura monterey sonoma sequoia tahoe m1 m2 m3 m4 compatible version"><summary>Which Macs does it run on?</summary><p>Macs with macOS 14 or later, with Apple Silicon or Intel. The version is in the Apple menu, under About This Mac. The next version of Wholdit is being made for macOS 12 and 13, too.</p></details>
+        <details data-words="requirements ventura monterey sonoma sequoia tahoe m1 m2 m3 m4 compatible version"><summary>Which Macs does it run on?</summary><p>Macs with macOS 12 or later, with Apple Silicon or Intel. The version is in the Apple menu, under About This Mac. Nobody has tried it on macOS 12, 13 or 14 yet. If you do, please <a href="#report">tell how it went</a>.</p></details>
         <details><summary>How do I update it?</summary><p>Wholdit tells you when there's a new version. Quit it, download the new one here, drag it into Applications, and choose Replace. Your settings stay. macOS may ask you to allow it again.</p></details>
         <details data-words="uninstall delete deinstall quit"><summary>How do I remove it?</summary><p>Right-click the plunger in the menu bar, choose Quit Wholdit, and drag the app from Applications to the Trash. All that stays is a tiny file with your settings: dev.wholdit.Wholdit.plist, in the folder Library, Preferences.</p></details>
         <details data-words="price cost money pay free"><summary>What does it cost?</summary><p>Nothing. There's no account and nothing to buy. The code is open, under the MIT license.</p></details>
@@ -269,7 +284,8 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
       </div>
       <div class="column">
       <details class="group">
-        <summary class="topic"><h3>Using it</h3> <span class="count">8 questions</span></summary>
+        <summary class="topic"><h3>Using it</h3> <span class="count">9 questions</span></summary>
+        <details data-words="about app plunger"><summary>What is Wholdit?</summary><p>A free, open-source menu bar app for the Mac. You drop in what is stuck, such as a drive, a file or a port. Wholdit names the app that is holding it, and offers one safe way to free it.</p></details>
         <details data-words="icon plunger missing gone hidden notch find"><summary>I opened it. Where is it?</summary><p>In the menu bar, at the top right of your screen: look for a small plunger. If the menu bar is full, macOS hides it. Then just open Wholdit again, and its window appears.</p></details>
         <details><summary>How do I ask it something?</summary><p>Click the plunger, and it shows what is happening now. Or drop a drive, a file or a folder on it. Or right-click something in Finder, and choose Check with Wholdit.</p></details>
         <details><summary>Does it have to be open all the time?</summary><p>Only if it should notice by itself when Finder can't eject a drive. For that, switch on Open Wholdit when I log in, in its Settings. Otherwise, open it when something is stuck.</p></details>
@@ -280,10 +296,11 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
         <details><summary>Which languages does it speak?</summary><p>Only English, so far.</p></details>
       </details>
       <details class="group">
-        <summary class="topic"><h3>Help</h3> <span class="count">4 questions</span></summary>
+        <summary class="topic"><h3>Help</h3> <span class="count">5 questions</span></summary>
         <details><summary>It named the wrong app. What should I do?</summary><p>Please <a href="#report">report it</a>. That's the most important kind of bug. Tell what you did and the exact words that Wholdit showed.</p></details>
         <details><summary>It asks for Accessibility, but that's on already</summary><p>The switch may belong to an older version. In System Settings, under Privacy &amp; Security and then Accessibility, select Wholdit, click the minus button, and press Give Permission… in Wholdit again.</p></details>
         <details><summary>Can I help?</summary><p>Yes. <a href="#rate">Rate it</a>, tell someone whose drive is stuck, or <a href="https://github.com/shreyascode11/Wholdit/blob/main/CONTRIBUTING.md">change the code</a>.</p></details>
+        <details data-words="maker developer author creator shreyas company contact linkedin github"><summary>Who makes Wholdit?</summary><p>Shreyas. Wholdit is a personal project, not a company, and it doesn't belong to Apple. <a href="#about">More about the project</a>.</p></details>
         <details><summary>Why a plunger?</summary><p>That's Plunk. A plunger has one job: getting things unstuck.</p></details>
       </details>
       </div>
@@ -302,13 +319,13 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
     <div class="paperwork" id="rate-it">
       <div class="clerk" aria-hidden="true"></div>
       <div class="sheet without-script"><p>How many stars? GitHub opens, and you send it there.</p><ul><li><a href="https://github.com/shreyascode11/Wholdit/issues/new?title=Rating%3A%205%20of%205">5 stars</a></li><li><a href="https://github.com/shreyascode11/Wholdit/issues/new?title=Rating%3A%204%20of%205">4 stars</a></li><li><a href="https://github.com/shreyascode11/Wholdit/issues/new?title=Rating%3A%203%20of%205">3 stars</a></li><li><a href="https://github.com/shreyascode11/Wholdit/issues/new?title=Rating%3A%202%20of%205">2 stars</a></li><li><a href="https://github.com/shreyascode11/Wholdit/issues/new?title=Rating%3A%201%20of%205">1 star</a></li></ul></div>
-      <form class="sheet" novalidate hidden>
+      <form class="sheet" novalidate hidden toolname="rate_wholdit" tooldescription="Fills in a rating of the Mac app Wholdit, from 1 to 5 stars. Only for people who have used it. The person presses the button and sends it on GitHub, where it is public.">
         <fieldset class="stars" aria-describedby="s-wrong"><legend>How did Wholdit do?</legend>
           <div><label><input type="radio" name="stars" value="1" required><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8L9 8.5z"/></svg><span>1 star</span></label><label><input type="radio" name="stars" value="2" required><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8L9 8.5z"/></svg><span>2 stars</span></label><label><input type="radio" name="stars" value="3" required><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8L9 8.5z"/></svg><span>3 stars</span></label><label><input type="radio" name="stars" value="4" required><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8L9 8.5z"/></svg><span>4 stars</span></label><label><input type="radio" name="stars" value="5" required><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8L9 8.5z"/></svg><span>5 stars</span></label></div>
         </fieldset>
         <p class="verdict" id="s-wrong" role="status">Choose from 1 to 5.</p>
         <p class="field"><label for="s-words">What was stuck, and did it come free? <span>(optional)</span></label>
-          <textarea id="s-words" rows="3" maxlength="1200"></textarea></p>
+          <textarea id="s-words" name="words" rows="3" maxlength="1200"></textarea></p>
         <p class="outcome" role="status"></p>
         <p><button class="button" type="submit">Continue on GitHub</button></p>
         <p class="where">GitHub opens with everything filled in, and you send it there. You need a free account. Your rating is public, with your GitHub name. A new one shows up here a few minutes later.</p>
@@ -338,29 +355,29 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
         </svg>
       </div>
       <p class="sheet without-script"><a class="button" href="https://github.com/shreyascode11/Wholdit/issues/new/choose">Report it on GitHub</a></p>
-      <form class="sheet" novalidate hidden>
+      <form class="sheet" novalidate hidden toolname="report_problem" tooldescription="Fills in a report about a mistake in the Mac app Wholdit, or an idea for it. The person presses the button and sends it on GitHub, where it is public.">
         <fieldset class="kinds"><legend>What is it?</legend>
           <label><input type="radio" name="kind" value="bug" checked><span>Something went wrong</span></label>
           <label><input type="radio" name="kind" value="idea"><span>I have an idea</span></label>
         </fieldset>
         <div class="for-bug">
           <p class="field"><label for="r-case">What was stuck?</label>
-            <select id="r-case" required><option value="">Choose one</option><option>A drive</option><option>A file or folder</option><option>The Trash</option><option>A port</option><option>A Mac that won't sleep</option><option>A sound or a browser tab</option><option>An app that jumped to the front</option><option>A drive that works only on Mac or only on Windows</option><option>The tour or the website</option><option>Something else</option></select></p>
+            <select id="r-case" name="case" required><option value="">Choose one</option><option>A drive</option><option>A file or folder</option><option>The Trash</option><option>A port</option><option>A Mac that won't sleep</option><option>A sound or a browser tab</option><option>An app that jumped to the front</option><option>A drive that works only on Mac or only on Windows</option><option>The tour or the website</option><option>Something else</option></select></p>
           <p class="field"><label for="r-expected">What did you do, and what did you expect?</label>
-            <textarea id="r-expected" rows="3" maxlength="1200" required placeholder="I clicked Eject while a video was open in VLC."></textarea></p>
+            <textarea id="r-expected" name="expected" rows="3" maxlength="1200" required placeholder="I clicked Eject while a video was open in VLC."></textarea></p>
           <p class="field"><label for="r-got">What did Wholdit say?</label>
-            <textarea id="r-got" rows="3" maxlength="1200" required placeholder="The exact words help the most."></textarea></p>
+            <textarea id="r-got" name="got" rows="3" maxlength="1200" required placeholder="The exact words help the most."></textarea></p>
           <div class="pair">
-            <p class="field"><label for="r-macos">macOS version</label><input id="r-macos" type="text" inputmode="decimal" maxlength="20" required placeholder="15.2" aria-describedby="r-where"></p>
-            <p class="field"><label for="r-version">Wholdit version</label><input id="r-version" type="text" inputmode="decimal" maxlength="20" required aria-describedby="r-where"></p>
+            <p class="field"><label for="r-macos">macOS version</label><input id="r-macos" name="macos" type="text" inputmode="decimal" maxlength="20" required placeholder="15.2" aria-describedby="r-where"></p>
+            <p class="field"><label for="r-version">Wholdit version</label><input id="r-version" name="version" type="text" inputmode="decimal" maxlength="20" required aria-describedby="r-where"></p>
           </div>
           <p class="where" id="r-where">macOS: Apple menu, About This Mac. Wholdit: in its Settings.</p>
         </div>
         <div class="for-idea" hidden>
           <p class="field"><label for="r-problem">What were you stuck on?</label>
-            <textarea id="r-problem" rows="4" maxlength="1200" required placeholder="When did your Mac leave you guessing?"></textarea></p>
+            <textarea id="r-problem" name="problem" rows="4" maxlength="1200" required placeholder="When did your Mac leave you guessing?"></textarea></p>
           <p class="field"><label for="r-idea">What would have helped? <span>(optional)</span></label>
-            <textarea id="r-idea" rows="3" maxlength="1200"></textarea></p>
+            <textarea id="r-idea" name="idea" rows="3" maxlength="1200"></textarea></p>
         </div>
         <p class="outcome" role="status"></p>
         <p><button class="button" type="submit">Continue on GitHub</button></p>
@@ -369,12 +386,30 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
     </div>
   </div>
 </section>
+
+<section class="card paper" id="about">
+  <div class="wrap halves">
+    <div>
+      <h2>Who makes this?</h2>
+      <p class="lead">Wholdit is made by Shreyas. It answers the question that macOS leaves open: in use by what?</p>
+      <ul class="profiles">
+        <li><a rel="me" href="https://github.com/shreyascode11">Shreyas on GitHub</a></li>
+      </ul>
+    </div>
+    <dl class="facts">
+      <div><dt>The project</dt><dd>A personal one, open to everyone. It has no company behind it, and doesn't belong to Apple</dd></div>
+      <div><dt>First version</dt><dd>December 2026</dd></div>
+      <div><dt>Made with</dt><dd>Swift, and no code from others inside the app</dd></div>
+      <div><dt>Join in</dt><dd><a href="https://github.com/shreyascode11/Wholdit/blob/main/CONTRIBUTING.md">Change the code</a>, or <a href="#report">report what went wrong</a></dd></div>
+    </dl>
+  </div>
+</section>
 </main>
 
 <footer class="card foot">
   <div class="wrap">
     <div class="about"><a class="name" href="#top"><img src="images/icon-180.png" alt="" width="40" height="40">Wholdit</a>
-      <p>Made by <a href="https://github.com/shreyascode11">Shreyas</a>. No cookies and no tracking here either.</p></div>
+      <p>Made by <a href="#about">Shreyas</a>. No cookies and no tracking here either.</p></div>
     <nav aria-label="Wholdit"><h2>Wholdit</h2><ul>
       <li><a href="#stuck">What it finds</a></li>
       <li><a href="#careful">How it's careful</a></li>
@@ -386,6 +421,7 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
       <li><a href="#report">Report a problem</a></li>
       <li><a href="#rate">Rate it</a></li></ul></nav>
     <nav aria-label="Project"><h2>Project</h2><ul>
+      <li><a href="#about">Who makes it</a></li>
       <li><a href="https://github.com/shreyascode11/Wholdit">Source code</a></li>
       <li><a href="https://github.com/shreyascode11/Wholdit/blob/main/docs/SAFETY.md">Safety rules</a></li>
       <li><a href="https://github.com/shreyascode11/Wholdit/blob/main/CONTRIBUTING.md">Help out</a></li>

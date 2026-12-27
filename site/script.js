@@ -1,6 +1,32 @@
 'use strict';
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
+// Pictures and the film: a shape stands in until they are here. Without them, their description does.
+for (const picture of document.querySelectorAll('.window picture')) {
+  const img = picture.querySelector('img');
+  const ready = () => { picture.classList.remove('is-loading'); picture.classList.add('is-ready'); };
+  const broken = () => {
+    picture.classList.remove('is-loading');
+    picture.classList.add('is-broken');
+    img.hidden = true;
+    picture.append(Object.assign(document.createElement('span'), { className: 'instead', textContent: img.alt }));
+  };
+  if (img.complete && img.naturalWidth) ready();
+  else {
+    picture.classList.add('is-loading');
+    img.addEventListener('load', ready, { once: true });
+    img.addEventListener('error', broken, { once: true });
+    if (img.complete && img.currentSrc) broken(); // it failed before this script was here
+  }
+}
+{
+  const film = document.querySelector('.film'), still = new Image(), done = () => film.classList.remove('is-loading');
+  film.classList.add('is-loading');
+  still.onload = still.onerror = done;
+  still.src = film.querySelector('video').getAttribute('poster');
+  film.querySelector('source').addEventListener('error', () => { film.querySelector('.hint').textContent = "The film didn't load. The steps say the same."; });
+}
+
 // How often something was pulled off, the message at the top included. The wall shows it.
 const unstuck = new Set();
 let onUnstuck = () => {};
@@ -235,6 +261,9 @@ const stickOn = thing => still.matches || thing.animate([{ transform: 'translate
 }
 
 // The page has no server: GitHub opens with everything filled in, and the person sends it there.
+// When an AI assistant filled the form in, it gets told what happened, too.
+const tell = (e, words) => { if (e.agentInvoked) e.respondWith(Promise.resolve(words)); };
+const NOT_SENT = 'GitHub opened in a new tab with everything filled in. Nothing is sent until the person presses the button there.';
 const openOnGitHub = (title, body, outcome, words) => {
   const url = 'https://github.com/shreyascode11/Wholdit/issues/new?' + new URLSearchParams(body ? { title, body } : { title });
   if (url.length > 7500) { outcome.textContent = 'This is too long for GitHub to take over. Please shorten it a little.'; return; }
@@ -278,12 +307,13 @@ const openOnGitHub = (title, body, outcome, words) => {
     e.preventDefault();
     const empty = fields().filter(field => !field.value.trim());
     for (const field of fields()) complain(field, empty.includes(field) ? (field.tagName === 'SELECT' ? 'Choose what was stuck.' : 'Please fill this in.') : '');
-    if (empty.length) return empty[0].focus();
+    if (empty.length) { tell(e, 'Not filled in yet: ' + empty.map(field => field.name).join(', ')); return empty[0].focus(); }
     const short = words => { const line = words.replace(/\s+/g, ' '); return line.length > 70 ? line.slice(0, 69) + '…' : line; };
     const [title, sections] = kind() === 'bug'
       ? [text('case') + ': ' + short(text('got')), [['What was stuck?', text('case')], ['What did you do, and what did you expect?', text('expected')], ['What did Wholdit say?', text('got')], ['Versions', `Wholdit ${text('version')}, macOS ${text('macos')}`]]]
       : ['Idea: ' + short(text('problem')), [['What were you stuck on?', text('problem')], ['What would have helped?', text('idea') || 'No answer']]];
     openOnGitHub(title, sections.map(([head, words]) => `### ${head}\n\n${words}`).join('\n\n'), outcome, 'GitHub opened in a new tab. Send the report there.');
+    tell(e, outcome.querySelector('a') ? NOT_SENT : outcome.textContent);
   });
 }
 
@@ -306,8 +336,9 @@ const openOnGitHub = (title, body, outcome, words) => {
   form.addEventListener('submit', e => {
     e.preventDefault();
     const stars = form.elements.stars.value;
-    if (!stars) { say('Please choose from 1 to 5 stars.', true); return form.elements.stars[0].focus(); }
+    if (!stars) { say('Please choose from 1 to 5 stars.', true); tell(e, 'Choose from 1 to 5 stars first.'); return form.elements.stars[0].focus(); }
     openOnGitHub(`Rating: ${stars} of 5`, form.querySelector('#s-words').value.trim(), form.querySelector('.outcome'), 'GitHub opened in a new tab. Send your rating there. Thank you!');
+    tell(e, form.querySelector('.outcome a') ? NOT_SENT : form.querySelector('.outcome').textContent);
   });
 }
 
@@ -360,4 +391,34 @@ const openOnGitHub = (title, body, outcome, words) => {
     box.querySelector('h3').focus({ preventScroll: true });
     if (!still.matches) film.play().catch(() => {}); // the browser may say no. Then there is still the play button
   });
+}
+
+// For AI assistants in the browser (WebMCP): two questions they can ask this page. Both only read. Most browsers don't have this yet.
+if (document.modelContext?.registerTool) {
+  const answers = [...document.querySelectorAll('.group details')].map(item => ({
+    question: item.querySelector('summary').textContent, answer: [...item.querySelectorAll('p')].map(p => p.textContent).join(' '), more: item.dataset.words ?? '' }));
+  const small = new Set('a an and are be by can do does for from how i in is it my of on or the to what when where which who why will with wholdit mac'.split(' '));
+  const wordsOf = text => text.toLowerCase().split(/[^a-z0-9]+/).filter(word => word && !small.has(word));
+  const tools = [{
+    name: 'find_answer',
+    description: 'Finds answers about Wholdit, a free Mac app that names what is holding a drive, a file or a port: what it does, installing, safety, privacy, and who makes it.',
+    inputSchema: { type: 'object', properties: { question: { type: 'string', description: 'The question, in English' } }, required: ['question'] },
+    execute: async ({ question }) => {
+      const asked = [...new Set(wordsOf(String(question)))];
+      const best = answers.map(a => {
+        const title = wordsOf(`${a.question} ${a.more}`), all = wordsOf(a.answer);
+        return [asked.reduce((sum, word) => sum + (title.includes(word) ? 3 : all.includes(word) ? 1 : 0), 0), a];
+      }).filter(([points]) => points > 0).sort((a, b) => b[0] - a[0]).slice(0, 3);
+      return best.length ? best.map(([, a]) => `${a.question}\n${a.answer}`).join('\n\n') : 'This page has no answer to that. The person can ask it on https://github.com/shreyascode11/Wholdit/issues';
+    },
+  }, {
+    name: 'get_download',
+    description: 'Says how to get Wholdit: the newest version, the download address, which Macs it runs on, and the steps to open it the first time.',
+    inputSchema: { type: 'object', properties: {} },
+    execute: async () => [
+      document.querySelector('.release').textContent.trim(), 'Download: ' + document.querySelector('[data-download]').href,
+      ...[...document.querySelectorAll('#get .facts div')].map(row => `${row.querySelector('dt').textContent}: ${row.querySelector('dd').textContent}`),
+      ...[...document.querySelectorAll('#steps li')].map((step, i) => `Step ${i + 1}: ${step.textContent.replace(step.querySelector('.on-mac')?.textContent ?? '', '').trim()}`)].join('\n'),
+  }];
+  for (const tool of tools) Promise.resolve(document.modelContext.registerTool({ ...tool, annotations: { readOnlyHint: true } })).catch(() => {});
 }
