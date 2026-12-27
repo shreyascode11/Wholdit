@@ -117,6 +117,7 @@ import WholditKit
             let only = CommandLine.arguments.firstIndex(of: "--only").map { CommandLine.arguments[$0 + 1] }
             for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua), ("light-contrast", .aqua), ("dark-contrast", .darkAqua)] where only == nil || mode.hasPrefix(only!) {
                 for sample in screens() where !mode.hasSuffix("contrast") || few.contains(sample.name) {
+                    FileHandle.standardError.write(Data("\(sample.name)-\(mode)\n".utf8)) // so that a screen that hangs can be named
                     let host = NSHostingView(rootView: sample.view.background(Color(nsColor: .windowBackgroundColor)).environment(\._colorSchemeContrast, mode.hasSuffix("contrast") ? .increased : .standard))
                     let window = NSWindow(contentRect: NSRect(origin: .zero, size: host.fittingSize), styleMask: .borderless, backing: .buffered, defer: false)
                     window.appearance = NSAppearance(named: name)

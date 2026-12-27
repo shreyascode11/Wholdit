@@ -209,6 +209,9 @@ public enum FormatState: Sendable, Hashable {
         become(first)
         job = copy
         let turn = turn
+        let tell: @Sendable (FormatState) -> Void = { [weak self] news in
+            Task { @MainActor in if let self, self.turn == turn, self.state.isBusy { self.state = news } }
+        }
         task = Task { [weak self] in
             // A sleeping Mac would stop half-way.
             let activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Copying a drive")
@@ -219,7 +222,7 @@ public enum FormatState: Sendable, Hashable {
                     return try work { news in
                         guard .now - last > Span.milliseconds(100) else { return }
                         last = .now
-                        Task { @MainActor in if let self, self.turn == turn, self.state.isBusy { self.state = news } }
+                        tell(news)
                     }
                 } catch {
                     let folder = (error as? Unfinished)?.folder, cause = (error as? Unfinished)?.error ?? error

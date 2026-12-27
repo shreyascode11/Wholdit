@@ -54,7 +54,12 @@ jobs:
       - name: Draw every screen
         run: |
           mkdir pictures
-          Wholdit.app/Contents/MacOS/Wholdit --snapshots pictures --only light
+          Wholdit.app/Contents/MacOS/Wholdit --snapshots pictures --only light 2> drawn.txt & app=$!
+          for i in $(seq 180); do kill -0 $app 2>/dev/null || break; sleep 1; done
+          if kill -0 $app 2>/dev/null; then
+            echo "Not done after 3 minutes. $(wc -l < drawn.txt) screens, the last one: $(tail -1 drawn.txt)"
+            sample $app 5 -file sample.txt >/dev/null; head -120 sample.txt; kill -9 $app; exit 1
+          fi
           test "$(ls pictures | wc -l)" -gt 150
       - name: Open the app and leave it open
         run: |

@@ -187,7 +187,8 @@ actor BrowserTabs: TabControlling {
     private func tabElements(_ e: AXUIElement, depth: Int) -> [AXUIElement] {
         if value(e, kAXSubroleAttribute) as? String == "AXTabButton" { return [e] }
         // Pages can be huge, and what is in them is none of our business.
-        if depth > 20 || value(e, kAXRoleAttribute) as? String == "AXWebArea" { return [] }
+        if depth > 20 { return [] }
+        if value(e, kAXRoleAttribute) as? String == "AXWebArea" { return [] }
         return elements(e, kAXChildrenAttribute).flatMap { tabElements($0, depth: depth + 1) }
     }
     private func buttons(_ tab: AXUIElement) -> [AXUIElement] { elements(tab, kAXChildrenAttribute).filter { value($0, kAXRoleAttribute) as? String == kAXButtonRole } }
