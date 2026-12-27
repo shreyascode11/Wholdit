@@ -318,20 +318,14 @@ const openOnGitHub = (title, body, outcome, words) => {
   const plain = text => text.toLowerCase().replace(/[’‘]/g, "'");
   const texts = new Map(all.map(item => [item, plain(`${item.textContent} ${item.dataset.words ?? ''}`)]));
   box.hidden = false;
-  // The page itself shows only the topics, and a tap opens one. With room for two columns, all of them are open, and their names are plain headings.
-  const wide = matchMedia('(min-width: 901px)');
+  // The page shows only the topics, and a click opens one. A search opens those with an answer.
   const arrange = () => {
     for (const group of groups) {
-      const topic = group.querySelector('.topic'), count = group.querySelectorAll('details:not([hidden])').length;
-      group.classList.toggle('is-flat', wide.matches);
-      group.open = wide.matches || field.value.trim() !== '';
-      topic.tabIndex = wide.matches ? -1 : 0;
-      topic.querySelector('.count').textContent = count === 1 ? '1 question' : `${count} questions`;
+      const count = group.querySelectorAll('details:not([hidden])').length;
+      group.open = field.value.trim() !== '';
+      group.querySelector('.count').textContent = count === 1 ? '1 question' : `${count} questions`;
     }
   };
-  for (const group of groups) group.querySelector('.topic').addEventListener('click', event => { if (wide.matches) event.preventDefault(); });
-  wide.addEventListener('change', arrange);
-  arrange();
   field.addEventListener('input', () => {
     const words = plain(field.value).split(/[\s?,.!]+/).filter(Boolean), hits = all.filter(item => words.every(word => texts.get(item).includes(word)));
     for (const item of all) { item.hidden = !hits.includes(item); item.open = words.length > 0 && hits.length === 1 && hits[0] === item; }
