@@ -245,7 +245,7 @@ One page in `site/`, in plain HTML, CSS and JavaScript. Open `site/index.html` t
 - It works with the keyboard, with a screen reader, without JavaScript, and with Reduce Motion.
 - It says only what is true today, also about the warning that macOS shows for a download.
 - **Download** is one click everywhere: every button is the file itself, and then the page goes to the film and the steps. On anything but a Mac it says that Wholdit needs one.
-- **Questions** are in four groups. The search looks for every word that is typed, in the question, its answer and `data-words`, which holds words that people use and the text doesn't.
+- **Questions** are in four groups. In one column, only the four topics show, and a tap opens one, because 25 questions in a row are a wall. The search looks for every word that is typed, in the question, its answer and `data-words`, which holds words that people use and the text doesn't.
 - **Ratings** go the same way as reports: GitHub opens with "Rating: 4 of 5" as the title. `build-site.py` uses only that number, one for each account, never the maker's own. What people write is behind a link, because it can be changed after anyone has checked it. Spam gets the label `invalid`. Without ratings the page says that there are none.
 - **Reports:** the form opens GitHub with everything filled in, and the person sends it there. Plunk looks worried until the form is complete.
 - **It keeps itself up to date.** `scripts/build-site.py` fills in the version, "What's new" (from `CHANGELOG.md`) and the known problems (from GitHub issues). `.github/workflows/website.yml` runs it after a change to the site, a release, a confirmed report, or a rating. `scripts/build-site.py build/site --sample` shows the page with made-up reports.

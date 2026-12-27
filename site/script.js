@@ -318,16 +318,38 @@ const openOnGitHub = (title, body, outcome, words) => {
   const plain = text => text.toLowerCase().replace(/[’‘]/g, "'");
   const texts = new Map(all.map(item => [item, plain(`${item.textContent} ${item.dataset.words ?? ''}`)]));
   box.hidden = false;
+  // In one column, 25 questions are a wall. There, the headings are buttons, and each opens its own questions.
+  const narrow = matchMedia('(max-width: 900px)'), names = new Map(groups.map(group => [group, group.querySelector('h3').textContent])), shown = new Set();
+  const span = (name, text) => Object.assign(document.createElement('span'), { className: name, textContent: text });
+  const arrange = () => {
+    for (const group of groups) {
+      const title = group.querySelector('h3'), count = group.querySelectorAll('details:not([hidden])').length;
+      group.classList.toggle('is-shut', narrow.matches && !shown.has(group));
+      if (!narrow.matches) { title.textContent = names.get(group); continue; }
+      let button = title.querySelector('button');
+      if (!button) {
+        button = Object.assign(document.createElement('button'), { type: 'button' });
+        button.append(span('name', names.get(group)), ' ', span('count', ''));
+        button.addEventListener('click', () => { if (!shown.delete(group)) shown.add(group); arrange(); });
+        title.replaceChildren(button);
+      }
+      button.setAttribute('aria-expanded', shown.has(group));
+      button.querySelector('.count').textContent = count === 1 ? '1 question' : `${count} questions`;
+    }
+  };
+  narrow.addEventListener('change', arrange);
+  arrange();
   field.addEventListener('input', () => {
     const words = plain(field.value).split(/[\s?,.!]+/).filter(Boolean), hits = all.filter(item => words.every(word => texts.get(item).includes(word)));
     for (const item of all) { item.hidden = !hits.includes(item); item.open = words.length > 0 && hits.length === 1 && hits[0] === item; }
-    for (const group of groups) group.hidden = !group.querySelector('details:not([hidden])');
+    for (const group of groups) { group.hidden = !group.querySelector('details:not([hidden])'); if (words.length) shown.add(group); else shown.delete(group); }
+    arrange();
     if (!words.length) found.textContent = '';
     else if (hits.length) found.textContent = hits.length === 1 ? '1 answer' : `${hits.length} answers`;
     else found.replaceChildren('Nothing about that yet. ', Object.assign(document.createElement('a'), { href: 'https://github.com/shreyascode11/Wholdit/issues/new?' + new URLSearchParams({ title: 'Question: ' + field.value.trim().slice(0, 200) }), target: '_blank', rel: 'noopener', textContent: 'Ask it on GitHub' }), '.');
   });
   // A link to a question opens it.
-  const openLinked = () => { const item = all.find(item => item.id && '#' + item.id === location.hash); if (item) { if (item.hidden) { field.value = ''; field.dispatchEvent(new Event('input')); } item.open = true; } };
+  const openLinked = () => { const item = all.find(item => item.id && '#' + item.id === location.hash); if (item) { if (item.hidden) { field.value = ''; field.dispatchEvent(new Event('input')); } item.open = true; shown.add(item.closest('.group')); arrange(); item.scrollIntoView(); } };
   addEventListener('hashchange', openLinked);
   openLinked();
 }
