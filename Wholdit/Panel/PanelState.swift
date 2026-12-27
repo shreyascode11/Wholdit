@@ -22,6 +22,8 @@ import WholditKit
     @Published var showsPorts = false
     /// The list of apps without a window, instead of the start screen.
     @Published var showsHidden = false
+    /// Who uses the camera, microphone and screen, instead of the start screen.
+    @Published var showsSensors = false
     /// Whether the numbers and paths are unfolded under the card.
     @Published var showsDetails = false
     /// The blocker that the user is asked about before it is forced to quit.

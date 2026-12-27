@@ -44,6 +44,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
     private let focus: FocusModel
     private let format: FormatModel
     private let hidden: HiddenModel
+    private let sensors: SensorModel
     private let update: UpdateModel
     private var freshness: Task<Void, Never>?
     private let host: FirstClickHost
@@ -52,8 +53,9 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
     var onShown: (Bool) -> Void = { _ in }
     var onTour: () -> Void = {}
 
-    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, update: UpdateModel, format: FormatModel = FormatModel(), hidden: HiddenModel = HiddenModel()) {
+    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, update: UpdateModel, format: FormatModel = FormatModel(), hidden: HiddenModel = HiddenModel(), sensors: SensorModel = SensorModel()) {
         self.hidden = hidden
+        self.sensors = sensors
         self.update = update
         self.format = format
         self.model = model
@@ -65,7 +67,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         self.preferences = preferences
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: preferences.width, height: 200),
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
-        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, update: update, format: format, hidden: hidden, scrolls: true))
+        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, update: update, format: format, hidden: hidden, sensors: sensors, scrolls: true))
         super.init()
         state.startHeight = preferences.startHeight
         state.cardHeight = preferences.cardHeight
@@ -232,7 +234,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
     func close() { panel.close() }
     /// A drop always wins over whatever was being looked at.
     func drop(_ urls: [URL], asksFirst: Bool = false) {
-        (state.showsSettings, state.showsPorts, state.showsHidden) = (false, false, false)
+        (state.showsSettings, state.showsPorts, state.showsHidden, state.showsSensors) = (false, false, false, false)
         preferences.hasSeenWelcome = true
         format.hide() // a copy goes on by itself
         if !ports.state.isIdle { ports.reset() }
@@ -241,6 +243,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         if !sounds.state.isIdle { sounds.reset() }
         if !focus.state.isIdle { focus.reset() }
         if !hidden.state.isIdle { hidden.reset() }
+        if !sensors.state.isIdle { sensors.reset() }
         if !model.drop(urls, asksFirst: asksFirst) {
             if !model.state.isIdle { model.reset() }
             files.check(urls)
@@ -254,7 +257,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
 
     /// For news nobody asked for: the window appears, but typing keeps going where it went before.
     func showNotice(under icon: NSRect?) {
-        (state.showsSettings, state.showsPorts, state.showsHidden) = (false, false, false)
+        (state.showsSettings, state.showsPorts, state.showsHidden, state.showsSensors) = (false, false, false, false)
         open(under: icon, takesFocus: false)
     }
 
@@ -266,6 +269,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
                 guard let self, self.panel.isVisible else { return }
                 if self.sleep.state.isIdle { self.sleep.refresh() }
                 if self.hidden.state.isIdle { self.hidden.refresh() }
+                if self.sensors.state.isIdle { self.sensors.tick() }
                 self.sounds.updateAges()
                 self.focus.updateAges()
             }
@@ -281,10 +285,12 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         if case .stopped = sounds.state { sounds.reset() }
         if focus.state.isClosed { focus.reset() }
         if hidden.state.isClosed { hidden.reset() }
+        if sensors.state.isReleased { sensors.reset() }
         if case .finished = format.state { format.hide() }
         if case .free = ports.state { ports.reset() }
         if ports.state.isIdle { state.showsPorts = false }
         if hidden.state.isIdle { state.showsHidden = false }
+        if sensors.state.isIdle { state.showsSensors = false }
     }
 
     /// Under the menu bar icon, or near the top right when the icon is hidden.
@@ -296,6 +302,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         sounds.refresh()
         focus.updateAges()
         hidden.refresh()
+        sensors.refresh()
         guard !panel.isVisible else { sleep.refresh(); return show() }
         keepFresh()
         forgetOldResults()

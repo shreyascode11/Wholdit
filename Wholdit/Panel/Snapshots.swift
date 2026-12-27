@@ -38,6 +38,12 @@ import WholditKit
             shot(sample.name, onHidden)
             if ["hidden-list", "hidden-failed", "hidden-ended"].contains(sample.name) { shot("idle-\(sample.name)", PanelState()) }
         }
+        for sample in SensorModel.samples() {
+            func shot(_ name: String, _ panel: PanelState) { all.append((name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: panel, preferences: seen, update: newest, sensors: sample.model)))) }
+            let onSensors = PanelState(); onSensors.showsSensors = true
+            shot(sample.name, onSensors)
+            if ["sensor-list", "sensor-many", "sensor-nobody-says"].contains(sample.name) { shot("idle-\(sample.name)", PanelState()) }
+        }
         let hiddenCopy = FormatModel.samples().first { $0.name == "format-copying" }!.model
         hiddenCopy.hide()
         all.append(("idle-copying", AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, update: newest, format: hiddenCopy))))

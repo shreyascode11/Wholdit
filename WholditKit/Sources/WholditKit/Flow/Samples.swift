@@ -206,6 +206,28 @@ extension FocusModel {
     }
 }
 
+extension SensorModel {
+    public static func samples() -> [(name: String, model: SensorModel)] {
+        func use(_ name: String?, _ path: String, _ sensors: [Sensor], age: TimeInterval? = 840, ended: TimeInterval? = nil, kind: Blocker.Kind = .app, quit: Bool = true) -> SensorUse {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path + "/Contents/MacOS/x", userID: 501)
+            return SensorUse(id: UUID(), blocker: name.map { Blocker(id: UUID(), displayName: $0, kind: kind, processes: [i], evidence: [], quitTarget: quit ? i : nil, host: nil, bundlePath: path) }, sensors: sensors, age: age, ended: ended)
+        }
+        func report(_ u: [SensorUse], ok: Bool = true) -> SensorReport { SensorReport(uses: u, isReliable: ok) }
+        let call = use("FaceTime", "/System/Applications/FaceTime.app", [.camera, .microphone]), booth = use("Photo Booth", "/System/Applications/Photo Booth.app", [.camera], age: 7300), memo = use("Voice Memos", "/System/Applications/VoiceMemos.app", [.microphone], age: 20)
+        let screen = use("QuickTime Player", "/System/Applications/QuickTime Player.app", [.screen], age: 300), system = use("Siri", "/System/Library/CoreServices/Siri.app", [.microphone], age: 4, kind: .system, quit: false), unknown = use(nil, "", [.camera], age: nil)
+        let past = use("Photo Booth", "/System/Applications/Photo Booth.app", [.camera], age: nil, ended: 70)
+        let usual = report([booth])
+        let states: [(String, SensorState, SensorReport?)] = [
+            ("sensor-list", .idle, usual), ("sensor-many", .idle, report([call, memo, screen, past])), ("sensor-none", .idle, report([])), ("sensor-ended", .idle, report([past])), ("sensor-nobody-says", .idle, report([unknown])), ("sensor-failed", .idle, report([], ok: false)), ("sensor-loading", .idle, nil),
+            ("sensor-camera", .shown(booth, note: nil), usual), ("sensor-call", .shown(call, note: nil), usual), ("sensor-microphone", .shown(memo, note: nil), usual), ("sensor-screen", .shown(screen, note: nil), usual), ("sensor-system", .shown(system, note: nil), usual), ("sensor-unknown", .shown(unknown, note: nil), usual),
+            ("sensor-again", .shown(booth, note: Sentences.sensorAgain(booth)), usual), ("sensor-not-sure", .shown(booth, note: Sentences.sensorNotSure(booth)), report([], ok: false)),
+        ] + (booth.blocker.map { [("sensor-waiting", .waiting(booth, $0, stage: .asked), usual), ("sensor-force", .waiting(booth, $0, stage: .canForce), usual)] } ?? []) + [
+            ("sensor-checking", .checking(booth), usual), ("sensor-released", .released(booth, report([past])), report([])), ("sensor-released-left", .released(booth, report([call])), report([call])),
+        ]
+        return states.map { name, state, report in let m = SensorModel(); m.state = state; m.report = report; return (name, m) }
+    }
+}
+
 extension HiddenModel {
     public static func samples() -> [(name: String, model: HiddenModel)] {
         func app(_ name: String, _ path: String, age: TimeInterval, invisible: Bool = false) -> HiddenApp {

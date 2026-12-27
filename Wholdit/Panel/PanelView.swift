@@ -13,6 +13,7 @@ struct PanelView: View {
     @ObservedObject var update: UpdateModel
     @ObservedObject var format = FormatModel()
     @ObservedObject var hidden = HiddenModel()
+    @ObservedObject var sensors = SensorModel()
     /// For things picked with the button instead of dropped.
     var onChoose: ([URL]) -> Void = { _ in }
     var onNormalSize: () -> Void = {}
@@ -23,10 +24,10 @@ struct PanelView: View {
 
     @ViewState private var width = Theme.width
 
-    private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle && hidden.state.isIdle && !showsFormat }
+    private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle && hidden.state.isIdle && sensors.state.isIdle && !showsFormat }
     private var showsFormat: Bool { format.isOpen && !format.state.isIdle }
     /// It has a height of its own, and nobody misses it when a drag that opened it ends somewhere else.
-    var isStartScreen: Bool { !panel.showsSettings && nothingIsOpen && !panel.showsPorts && !panel.showsHidden }
+    var isStartScreen: Bool { !panel.showsSettings && nothingIsOpen && !panel.showsPorts && !panel.showsHidden && !panel.showsSensors }
 
     var isBrief: Bool { card.isBrief }
 
@@ -40,8 +41,9 @@ struct PanelView: View {
         if !sounds.state.isIdle { return soundCard }
         if !focus.state.isIdle { return focusCard }
         if !hidden.state.isIdle { return hiddenCard }
+        if !sensors.state.isIdle { return sensorCard }
         if !ports.state.isIdle { return portCard }
-        return panel.showsPorts ? portsPage : panel.showsHidden ? hiddenPage : startCard
+        return panel.showsPorts ? portsPage : panel.showsHidden ? hiddenPage : panel.showsSensors ? sensorPage : startCard
     }
 
     var body: some View {
@@ -76,6 +78,7 @@ struct PanelView: View {
         .announces(Labels.announcement(sounds.state))
         .announces(Labels.announcement(focus.state))
         .announces(Labels.announcement(hidden.state))
+        .announces(Labels.announcement(sensors.state))
         .announces(Labels.announcement(ports.state) ?? ports.typedError)
         .announces(Labels.announcement(update))
     }

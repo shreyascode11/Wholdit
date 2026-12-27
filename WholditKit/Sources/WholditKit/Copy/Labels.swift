@@ -350,6 +350,66 @@ public enum Labels {
         }
     }
 
+    // MARK: Camera, microphone and screen
+
+    public static let checkSensors = "Camera, Microphone, Screen…"
+    public static let sensorsHeadline = "Who's using your camera?"
+    public static let sensorsFailed = "Couldn't check your camera, microphone and screen"
+    static func sensorNames(_ s: [Sensor]) -> String { list(s.map { switch $0 { case .camera: "camera"; case .microphone: "microphone"; case .screen: "screen" } }) }
+    private static func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+    private static func isScreenOnly(_ u: SensorUse) -> Bool { u.sensors == [.screen] }
+
+    public static func sensorName(_ u: SensorUse) -> String { u.blocker.map { Sentences.clean($0.displayName) } ?? "Your \(sensorNames(u.sensors)) is on" }
+    public static func sensorRowDetail(_ u: SensorUse) -> String {
+        guard u.blocker != nil else { return "macOS doesn't say for which app" }
+        let what = isScreenOnly(u) ? "Capturing your screen" : "Using your \(sensorNames(u.sensors))"
+        if let ended = u.ended { return "\(isScreenOnly(u) ? "Captured your screen" : "Used your \(sensorNames(u.sensors))") until \(ended < 60 ? "just now" : "\(Sentences.duration(ended)) ago")" }
+        return what + (u.age.map { " for \(Sentences.duration($0))" } ?? "")
+    }
+    public static func sensorsLine(_ r: SensorReport?) -> String? {
+        guard let r else { return lookingForSleep }
+        if !r.on.isEmpty { return nil }
+        return r.isReliable ? "Nobody. The camera, the microphone and the screen are not in use." : "\(sensorsFailed). macOS shows a coloured dot in the menu bar while one of them is in use."
+    }
+    public static func sensorHeadline(_ u: SensorUse) -> String {
+        guard let b = u.blocker else { return sensorName(u) }
+        return "\(Sentences.clean(b.displayName)) is \(sensorUsing(u))"
+    }
+    private static func sensorUsing(_ u: SensorUse) -> String { isScreenOnly(u) ? "capturing your screen" : "using your \(sensorNames(u.sensors))" }
+    /// Only that it is on. Whether that is right, only the user knows.
+    public static func sensorExplain(_ u: SensorUse) -> String {
+        guard let b = u.blocker else { return "macOS doesn't tell me for which app. Close the apps that can make calls or take pictures, and look again." }
+        let since = u.age.map { "For \(Sentences.duration($0))." }
+        let why = isScreenOnly(u) ? "That's normal while you share or record your screen." : "That's normal during a call or a recording."
+        let fix = b.kind == .system ? "It's part of macOS, so I leave it alone." : b.quitTarget == nil ? "I can't quit it safely, so close it yourself." : "If you didn't expect it, you can quit it."
+        return [since, why, fix].compactMap { $0 }.joined(separator: " ")
+    }
+    public static func sensorQuit(_ b: Blocker) -> String { (b.kind == .app ? "Quit " : "Stop ") + Sentences.clean(b.displayName) }
+    /// Where macOS lists the apps that may use it.
+    public static let sensorAllowed = "Who may use it?"
+    static func sensorSettings(_ s: Sensor) -> URL {
+        URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_" + (s == .camera ? "Camera" : s == .microphone ? "Microphone" : "ScreenCapture"))!
+    }
+    public static func waitingForSensor(_ u: SensorUse, _ b: Blocker, _ stage: WaitStage) -> String {
+        stage == .asked ? "Then I'll check if your \(sensorNames(u.sensors)) \(u.sensors.count == 1 ? "is" : "are") free." : b.kind == .app ? waiting(b, stage) : "\(Sentences.clean(b.displayName)) hasn't closed yet."
+    }
+    public static let checkingSensors = "Checking if it's off…"
+    /// Only says "off" after a look that really saw it.
+    public static func sensorReleased(_ u: SensorUse, _ left: SensorReport) -> String {
+        let still = left.on.filter { !Set($0.sensors).isDisjoint(with: u.sensors) }
+        if let other = still.first { return other.blocker.map { "\(Sentences.clean($0.displayName)) is still \(sensorUsing(other))." } ?? "Your camera is still on. macOS doesn't say for which app." }
+        return u.sensors == [.screen] ? "Nothing is capturing your screen any more." : "Your \(sensorNames(u.sensors)) \(u.sensors.count == 1 ? "is" : "are") off."
+    }
+    public static func announcement(_ s: SensorState) -> String? {
+        switch s {
+        case .idle: nil
+        case .shown(let u, let note): note ?? sensorHeadline(u)
+        case .waiting(let u, let b, let stage): stage == .asked ? waitingHeadline(b) : waitingForSensor(u, b, stage)
+        case .checking: checkingSensors
+        case .released(let u, let left): "\(sleepReleasedHeadline(u.blocker?.displayName ?? "")). \(sensorReleased(u, left))"
+        }
+    }
+
     // MARK: Files
 
     public static let chooseFile = "Choose…"

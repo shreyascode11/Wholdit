@@ -284,6 +284,30 @@ Two different things, and both need no permission:
 - After closing an invisible copy, look again after a second. If a new one runs, say so, and don't close that one by itself.
 - The arguments can contain passwords, so they are never shown or logged. Who started a copy isn't known, so only say who often does.
 
+## Case 9: camera, microphone and screen
+
+Two sources, and neither ever opens a camera or a microphone:
+
+1. **What macOS writes about its own dots.** Control Center logs every change as a full list of who uses what:
+
+   ```text
+   log show --last 1440m --style ndjson --predicate 'process == "ControlCenter" AND category == "sensor-indicators" AND eventMessage BEGINSWITH "Active activity attributions changed to"'
+   Active activity attributions changed to ["mic:com.example.chat", "cam:com.example.chat"]
+   ```
+
+   `cam`, `mic` and `scr` count. `loc` is the location, and it's left out. The first look reads 24 hours, later ones only what is new.
+2. **The camera itself.** `kCMIODevicePropertyDeviceIsRunningSomewhere` says whether anyone uses it, not who. Virtual cameras are left out, because they have no lens and no light.
+
+Rules:
+- Only lines of the Control Center that runs now count. An older one can't have written that something ended.
+- When both disagree about the camera, the camera is right. If it's on and nobody is named, look again after 0.8 s, then say "macOS doesn't say for which app".
+- Under one second is a screenshot, or an app that checks whether there is a camera. It isn't listed. Off and on again within a second is one use.
+- What ended stays listed for 2 minutes, without a button.
+- macOS writes the identifier of the app, not its PID. **With several running copies it can't be told which one it is**, so the app is named and there is no button to quit it.
+- No lines is "couldn't check", not "nobody". The one exception: a macOS that was seen to write them (27), and a Control Center that started within the time that was read.
+- After quitting, "Your camera is off" is only said after a new look that worked.
+- Users who aren't admins can't read the log. Then only "Your camera is on" is left, without a name.
+
 ## Web pages inside apps
 
 Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

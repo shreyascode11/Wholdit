@@ -6,6 +6,8 @@ struct SceneSpec: Hashable {
     enum Stuck: Hashable {
         /// `nil` is the drive that was shown before. Once it's out, macOS has no icon for it any more.
         case drive(URL?), item(URL), trash, mac, speaker, port(UInt16?)
+        /// The Mac with its light on. `nil` when the light is off.
+        case sensor(Sensor?)
     }
     enum Holder: Hashable { case app(String), terminal, system, lock, hand }
 

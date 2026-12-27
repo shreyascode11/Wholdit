@@ -24,6 +24,10 @@ import WholditKit
             for a in report.apps { print("\(Labels.hiddenHeadline(a.blocker)). \(Labels.hiddenRowDetail(a))  [\(Labels.quitHidden(a.blocker)), \(a.blocker.quitTarget.map { String($0.pid) } ?? "-")]") }
             if !report.isReliable { print(Labels.hiddenFailed) } else if report.apps.isEmpty { print(Labels.noneHidden) }
             if let ended = Labels.hiddenEnded(report) { print(ended) }
+        case ("sensors", nil, 1):
+            let report = await SensorInspector().look()
+            for u in report.uses { print("\(Labels.sensorName(u)). \(Labels.sensorRowDetail(u))\(u.blocker?.quitTarget.map { "  [\($0.pid)]" } ?? "")") }
+            if let line = Labels.sensorsLine(report) { print(line) }
         case ("trash", nil, 1): show(await inspector.inspectTrash())
         case ("sounds", nil, 1):
             let sounds = SoundModel()
@@ -31,7 +35,7 @@ import WholditKit
             for _ in 0..<100 where sounds.report == nil { try? await Task.sleep(for: .milliseconds(100)) }
             for m in sounds.report?.makers ?? [] { print("\(Labels.soundName(m)): \(Labels.soundDetail(m))") }
             if sounds.report?.isReliable != true { print(Labels.soundFailed) }
-        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports\n       wholdit-cli awake\n       wholdit-cli sounds\n       wholdit-cli hidden\n       wholdit-cli trash")
+        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports\n       wholdit-cli awake\n       wholdit-cli sounds\n       wholdit-cli hidden\n       wholdit-cli sensors\n       wholdit-cli trash")
         }
     }
 

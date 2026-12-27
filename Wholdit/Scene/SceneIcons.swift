@@ -43,6 +43,7 @@ struct StuckIcon: View {
             case .item(let url): Image(nsImage: SceneIcons.item(url)).resizable()
             case .trash: Image(nsImage: NSImage(named: NSImage.trashFullName) ?? NSWorkspace.shared.icon(for: .folder)).resizable()
             case .mac: mac
+            case .sensor(let sensor): mac.overlay(alignment: .top) { light(sensor) }
             case .speaker: speaker
             case .port(let number): port(number)
             }
@@ -62,6 +63,12 @@ struct StuckIcon: View {
                 .frame(width: 86, height: 8)
         }
         .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
+    }
+
+    /// Next to the camera, in the colour that macOS uses for it.
+    private func light(_ sensor: Sensor?) -> some View {
+        let color = sensor.map(Theme.light) ?? Theme.thingShade
+        return Circle().fill(color).frame(width: 7, height: 7).background { Circle().fill(color.opacity(sensor == nil ? 0 : 0.35)).frame(width: 17, height: 17) }.offset(y: 5)
     }
 
     /// Light that falls across a screen.

@@ -25,6 +25,8 @@ import WholditKit
     var line: String?
     /// Goes on after that line, as a button.
     var link: CardAction?
+    /// Under the line instead, when the line is longer than a few words.
+    var linkIsBelow = false
     /// News about the last step.
     var note: String?
     var noteWarns = true
@@ -57,8 +59,9 @@ struct CardView: View {
                 if let line = card.line {
                     HStack(alignment: .firstTextBaseline, spacing: Theme.tight) {
                         Balanced { Text(line.withCodeStyle).foregroundStyle(Theme.quiet).monospacedDigit() }
-                        if let link = card.link { Button(link.title, action: link.run).buttonStyle(LinkButtonStyle()) }
+                        if let link = card.link, !card.linkIsBelow { Button(link.title, action: link.run).buttonStyle(LinkButtonStyle()) }
                     }
+                    if let link = card.link, card.linkIsBelow { Button(link.title, action: link.run).buttonStyle(LinkButtonStyle()) }
                 }
             }
             .multilineTextAlignment(.center)

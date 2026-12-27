@@ -353,3 +353,15 @@ These are virtual Macs without a person in front of them: macOS 15.8 (Apple chip
 | `netstat -anv -p tcp` on macOS 15 | It has separate `pid` and `epid` columns instead of `process:pid`. Wholdit couldn't read who holds a port of another user. Fixed, with the real lines as a fixture |
 | Ejecting on a slow Intel Mac | Took longer than the 30 s we wait. We say that macOS gave no answer, and at the next look the disk was gone |
 | Icons on macOS 26 for Intel | Asking macOS for the icon of an app never returned. A tiny program that asks only for TextEdit's icon got no answer in 40 s either, so it's that computer and not Wholdit. The screens aren't drawn there in the tests |
+
+## Who uses the camera? (27 December 2026, macOS 27.2)
+
+| What | Result |
+|---|---|
+| Lines of Control Center, category `sensor-indicators` | After each change, the full list of who uses what: `mic:`, `cam:`, `scr:` or `loc:`, and the identifier of the app. A real call is the fixture, with names and times changed |
+| At the end of that call | Off and on again within a few hundredths of a second |
+| Reading them | About 2 s for 24 hours, 0.75 s for 2 minutes |
+| A screenshot | `scr:com.apple.systemuiserver` for a few thousandths of a second |
+| Asking four cameras whether they are in use | An answer from each, with no permission, no question from macOS, and no light |
+
+- **Not seen yet:** the same lines on macOS 12 to 26, where Wholdit may only be able to say "Your camera is on". Also not tried: a user who isn't an admin, two apps on one camera at the same time, and quitting an app during a real call.

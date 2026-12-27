@@ -51,7 +51,7 @@ wholdit/
 │   ├── Sources/WholditKit/
 │   │   ├── Model/                  Target, Blocker, Reason, Remedy, Diagnosis
 │   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner, TreeWalk
-│   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, HiddenInspector, BrowserTabs, and the watchers for ejects, sound and the front app
+│   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, HiddenInspector, SensorInspector, BrowserTabs, and the watchers for ejects, sound and the front app
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
 │   │   ├── Flow/                   DriveModel, PortModel, FileModel, FormatModel and others: the states of each screen
 │   │   ├── Act/                    ProcessActions, VolumeActions, FileActions, DriveCopier
@@ -140,6 +140,7 @@ public protocol OpenFileScanning: Sendable { /* file, folder, volume, port */ }
 public protocol ProcessInspecting: Sendable { /* identity, parent, cwd, name */ }
 public protocol VolumeUnmounting: Sendable { /* siblings, eject */ }
 public struct SleepInspector { /* who keeps the Mac awake */ }
+public struct SensorInspector { /* who uses the camera, the microphone and the screen */ }
 public final class EjectWatcher { /* hears about ejects started by other programs */ }
 ```
 

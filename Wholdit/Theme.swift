@@ -27,6 +27,8 @@ enum Theme {
     static let thingShade = dynamic(light: 0xAEB4BC, dark: 0x747A84)
     static let thingDark = dynamic(light: 0x2F3339, dark: 0x202327)
     static let thingText = dynamic(light: 0x2F3339, dark: 0x202327)
+    /// The dots that macOS shows in the menu bar.
+    static func light(_ sensor: Sensor) -> Color { Color(nsColor: sensor == .camera ? .systemGreen : sensor == .microphone ? .systemOrange : .systemPurple) }
     static let contact = dynamic(light: 0xE3B95B, dark: 0xE3B95B)
     static let screenLight = dynamic(light: 0x8FD6CE, dark: 0x57B8AE)
     static let screen = dynamic(light: 0x3C9A92, dark: 0x1F6F69)
