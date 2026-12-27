@@ -31,7 +31,7 @@ A free, open-source menu bar app for Mac.
 | **your Mac won't sleep** | Which apps keep it awake, and for how long | **Quit** the one you choose |
 | **something made a sound** | Which app it was, and in Brave, Chrome and Edge which tab | **Pause**, **Mute**, **Show Tab** or **Close Tab** |
 | **another app stole your cursor** | Which app jumped to the front, and how often | **Quit** or **Show** |
-| **an app runs without a window** *(coming in 0.7.0)* | Which one, and for how long, also an invisible copy of Chrome that a test or an AI tool left behind | **Quit** just that copy |
+| **an app runs without a window** | Which one, and for how long, also an invisible copy of Chrome that a test or an AI tool left behind | **Quit** just that copy |
 | **a port is taken** (`EADDRINUSE`) | "Node is using port 3000", from `jewellery-app` | **Free Port 3000** |
 
 <table>
