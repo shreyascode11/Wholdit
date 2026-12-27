@@ -1,22 +1,24 @@
 import AppKit
-import Observation
+import Combine
 import ServiceManagement
+import WholditKit
 
 /// The few things Wholdit remembers.
-@MainActor @Observable final class Preferences {
-    enum LoginItem { case off, on, needsApproval }
+@MainActor final class Preferences: ObservableObject {
+    /// `byHand` is macOS 12, which has no way for an app to add itself.
+    enum LoginItem { case off, on, needsApproval, byHand }
 
-    var playsPop: Bool { didSet { store.set(playsPop, forKey: "playsPop"); if playsPop { pop() } } }
-    var hasSeenWelcome: Bool { didSet { store.set(hasSeenWelcome, forKey: "hasSeenWelcome") } }
+    @Published var playsPop: Bool { didSet { store.set(playsPop, forKey: "playsPop"); if playsPop { pop() } } }
+    @Published var hasSeenWelcome: Bool { didSet { store.set(hasSeenWelcome, forKey: "hasSeenWelcome") } }
     /// The size the user gave the window. Without a height it is as tall as what it shows.
-    var width: CGFloat { didSet { store.set(Double(width), forKey: "width") } }
-    var startHeight: CGFloat? { didSet { save(startHeight, "startHeight") } }
-    var cardHeight: CGFloat? { didSet { save(cardHeight, "cardHeight") } }
+    @Published var width: CGFloat { didSet { store.set(Double(width), forKey: "width") } }
+    @Published var startHeight: CGFloat? { didSet { save(startHeight, "startHeight") } }
+    @Published var cardHeight: CGFloat? { didSet { save(cardHeight, "cardHeight") } }
     var hasOwnSize: Bool { width != Theme.width || startHeight != nil || cardHeight != nil }
-    var loginItem: LoginItem
-    var loginFailed = false
+    @Published var loginItem: LoginItem
+    @Published var loginFailed = false
 
-    @ObservationIgnored private let store: UserDefaults
+    private let store: UserDefaults
 
     init(store: UserDefaults = .standard) {
         self.store = store
@@ -32,6 +34,7 @@ import ServiceManagement
 
     /// macOS keeps the real answer, and people can change it in System Settings.
     func refreshLoginItem() {
+        guard #available(macOS 13, *), !OlderMac.isPretended else { return loginItem = .byHand }
         loginItem = switch SMAppService.mainApp.status {
         case .enabled: .on
         case .requiresApproval: .needsApproval
@@ -40,12 +43,15 @@ import ServiceManagement
     }
 
     func setOpensAtLogin(_ wanted: Bool) {
+        guard #available(macOS 13, *) else { return }
         loginFailed = false
         do { try wanted ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } catch { loginFailed = true }
         refreshLoginItem()
         if loginItem == .needsApproval || wanted == (loginItem == .on) { loginFailed = false }
     }
-    func openLoginSettings() { SMAppService.openSystemSettingsLoginItems() }
+    func openLoginSettings() {
+        if #available(macOS 13, *), loginItem != .byHand { SMAppService.openSystemSettingsLoginItems() } else { NSWorkspace.shared.open(Labels.loginItemSettings) }
+    }
 
     func pop() {
         guard playsPop, let sound = NSSound(named: "Pop") else { return }

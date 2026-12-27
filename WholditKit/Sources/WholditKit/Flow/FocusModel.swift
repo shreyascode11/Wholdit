@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 public enum FocusState: Sendable {
     case idle
@@ -22,10 +22,10 @@ public enum FocusState: Sendable {
 }
 
 /// Remembers which apps came to the front by themselves in the last hour. Only in memory, and gone when Wholdit quits.
-@MainActor @Observable public final class FocusModel {
-    public internal(set) var state: FocusState = .idle
+@MainActor public final class FocusModel: ObservableObject {
+    @Published public internal(set) var state: FocusState = .idle
     /// Latest first.
-    public internal(set) var jumps: [FocusJump] = []
+    @Published public internal(set) var jumps: [FocusJump] = []
 
     private struct Seen { let key: String; var blocker: Blocker; var dates: [Date]; var whileTyping: Bool }
     private static let window: TimeInterval = 3600
@@ -38,15 +38,15 @@ public enum FocusState: Sendable {
     /// 1 in the app. Tests don't want to wait.
     private let pace: Double
     private let now: @Sendable () -> Date
-    @ObservationIgnored private var seen: [Seen] = []
-    @ObservationIgnored private var watcher: FrontWatcher?
-    @ObservationIgnored private var front: pid_t?
-    @ObservationIgnored private var frontWasLockScreen = false
-    @ObservationIgnored private var spaceChange: Date?
+    private var seen: [Seen] = []
+    private var watcher: FrontWatcher?
+    private var front: pid_t?
+    private var frontWasLockScreen = false
+    private var spaceChange: Date?
     /// The last app that jumped, and the one it pushed away.
-    @ObservationIgnored private var last: (thief: pid_t, victim: pid_t?, at: Date)?
-    @ObservationIgnored private var turn = 0
-    @ObservationIgnored private var task: Task<Void, Never>?
+    private var last: (thief: pid_t, victim: pid_t?, at: Date)?
+    private var turn = 0
+    private var task: Task<Void, Never>?
 
     public convenience init() {
         self.init(input: SystemInput(), processes: SystemProcesses(), resolver: ProcessResolver(), quitter: ProcessActions(), ownPID: ProcessInfo.processInfo.processIdentifier)

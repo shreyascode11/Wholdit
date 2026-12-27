@@ -10,7 +10,7 @@ extension PanelView {
 }
 
 private struct PortsList: View {
-    let ports: PortModel
+    @ObservedObject var ports: PortModel
     @ViewState private var showsSystem = false
     @ViewState private var typed = ""
 
@@ -43,7 +43,7 @@ private struct PortsList: View {
                     .textFieldStyle(.roundedBorder).font(Theme.monoBody).frame(width: 72)
                     .accessibilityLabel(Labels.checkAnother)
                     .onSubmit(submit)
-                    .onChange(of: typed) { ports.clearTypedError() }
+                    .onNew(typed) { _ in ports.clearTypedError() }
                 Button(Labels.check, action: submit).buttonStyle(PanelButtonStyle()).disabled(typed.isEmpty)
             }
             if let error = ports.typedError { NoteLine(text: error).font(Theme.detail) }

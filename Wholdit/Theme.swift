@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import WholditKit
 
 /// The same as `@State`. In the macOS 27 SDK that name is a macro which only full Xcode can expand,
 /// and `scripts/build-app.sh` has to work without it.
@@ -7,9 +8,9 @@ typealias ViewState = SwiftUI.State
 
 /// The only place for colours, sizes and spacing. Values come from docs/DESIGN.md.
 enum Theme {
-    static let accent = ContrastStyle(light: 0x0F766E, dark: 0x2DD4BF, strongLight: 0x0B5A54, strongDark: 0x5EEAD4)
+    static let accent = contrast(light: 0x0F766E, dark: 0x2DD4BF, strongLight: 0x0B5A54, strongDark: 0x5EEAD4)
     /// For words that can be clicked. Deeper, because glass over something black makes a light window darker.
-    static let link = ContrastStyle(light: 0x0B5A54, dark: 0x2DD4BF, strongLight: 0x0B5A54, strongDark: 0x5EEAD4)
+    static let link = contrast(light: 0x0B5A54, dark: 0x2DD4BF, strongLight: 0x0B5A54, strongDark: 0x5EEAD4)
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x06302C)
     static let warning = Color(nsColor: .systemOrange)
     /// Raspberry and wood belong to Plunk alone.
@@ -38,16 +39,16 @@ enum Theme {
     static let tileWarmLight = dynamic(light: 0xF0AE4A, dark: 0xF0AE4A)
     static let tileWarm = dynamic(light: 0xC27A12, dark: 0xC27A12)
     /// Lies between the glass of the window and the text, so that nothing behind the window can disturb it.
-    static let frost = ContrastStyle(veil: (0xFAFBFC, 0.7), dark: (0x1B1D21, 0.66), strong: 0.96)
+    static let frost = contrast(veil: (0xFAFBFC, 0.7), dark: (0x1B1D21, 0.66), strong: 0.96)
     static let badge = dynamic(light: 0x2F3339, dark: 0xF4F5F7)
     static let onBadge = dynamic(light: 0xFFFFFF, dark: 0x202327)
     /// For supporting text. The system's own grey is too faint for 4.5:1 on a light panel.
-    static let quiet = ContrastStyle(light: 0x54585D, dark: 0xB9BDC3, strongLight: 0x2E3236, strongDark: 0xE4E7EB)
-    static let subtle = ContrastStyle(ink: 0.06, strong: 0.12)
+    static let quiet = contrast(light: 0x54585D, dark: 0xB9BDC3, strongLight: 0x2E3236, strongDark: 0xE4E7EB)
+    static let subtle = contrast(ink: 0.06, strong: 0.12)
     /// Behind a group of rows, and the line between them.
-    static let group = ContrastStyle(veil: (0xFFFFFF, 0.62), dark: (0xFFFFFF, 0.07), strong: 0.1)
-    static let line = ContrastStyle(ink: 0.08, strong: 0.4)
-    static let subtleHover = ContrastStyle(ink: 0.12, strong: 0.2)
+    static let group = contrast(veil: (0xFFFFFF, 0.62), dark: (0xFFFFFF, 0.07), strong: 0.1)
+    static let line = contrast(ink: 0.08, strong: 0.4)
+    static let subtleHover = contrast(ink: 0.12, strong: 0.2)
 
     static let headline = Font.system(size: 17, weight: .bold, design: .rounded)
     static let body = Font.system(size: 13)
@@ -101,7 +102,7 @@ enum Theme {
 
 /// A colour with a stronger version for people who switched on Increase Contrast.
 /// SwiftUI doesn't tell an `NSColor` about that setting, so this asks for it.
-struct ContrastStyle: ShapeStyle {
+struct ContrastColors {
     private let light: Color, dark: Color, strongLight: Color, strongDark: Color
 
     init(light: Int, dark: Int, strongLight: Int, strongDark: Int, alpha: (Double, Double, Double) = (1, 1, 1)) {
@@ -114,11 +115,24 @@ struct ContrastStyle: ShapeStyle {
     /// The colour of text, seen through.
     init(ink alpha: Double, strong: Double) { (light, dark, strongLight, strongDark) = (.black.opacity(alpha), .white.opacity(alpha), .black.opacity(strong), .white.opacity(strong)) }
 
-    func resolve(in environment: EnvironmentValues) -> Color {
-        let isStrong = environment.colorSchemeContrast == .increased
-        return environment.colorScheme == .dark ? isStrong ? strongDark : dark : isStrong ? strongLight : light
+    func color(isDark: Bool, isStrong: Bool) -> Color { isDark ? isStrong ? strongDark : dark : isStrong ? strongLight : light }
+
+    var style: AnyShapeStyle {
+        if #available(macOS 14, *), !OlderMac.isPretended { return AnyShapeStyle(ContrastStyle(colors: self)) }
+        return AnyShapeStyle(Color(nsColor: NSColor(name: nil) { appearance in
+            NSColor(color(isDark: appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua, isStrong: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast))
+        }))
     }
 }
+
+/// Asks for both settings again whenever something is drawn.
+@available(macOS 14, *) private struct ContrastStyle: ShapeStyle {
+    let colors: ContrastColors
+    func resolve(in environment: EnvironmentValues) -> Color { colors.color(isDark: environment.colorScheme == .dark, isStrong: environment.colorSchemeContrast == .increased) }
+}
+private func contrast(light: Int, dark: Int, strongLight: Int, strongDark: Int) -> AnyShapeStyle { ContrastColors(light: light, dark: dark, strongLight: strongLight, strongDark: strongDark).style }
+private func contrast(veil light: (Int, Double), dark: (Int, Double), strong: Double) -> AnyShapeStyle { ContrastColors(veil: light, dark: dark, strong: strong).style }
+private func contrast(ink alpha: Double, strong: Double) -> AnyShapeStyle { ContrastColors(ink: alpha, strong: strong).style }
 
 /// Small text or icon buttons that stay in the background until they are needed.
 struct QuietButtonStyle: ButtonStyle {
@@ -152,7 +166,7 @@ struct LinkButtonStyle: ButtonStyle {
         @Environment(\.isFocused) private var isFocused
 
         var body: some View {
-            configuration.label.font(Theme.bodyStrong).foregroundStyle(Theme.link).underline(isHovered).opacity(configuration.isPressed ? 0.75 : 1)
+            configuration.label.font(Theme.bodyStrong).foregroundStyle(Theme.link).underlined(isHovered).opacity(configuration.isPressed ? 0.75 : 1)
                 .overlay { RoundedRectangle(cornerRadius: Theme.tight).strokeBorder(Theme.accent, lineWidth: 2).padding(-3).opacity(isFocused ? 1 : 0) }
                 .contentShape(.rect.inset(by: -6))
                 .onHover { isHovered = $0 }

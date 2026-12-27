@@ -162,6 +162,6 @@ final class StartsAgain: ProcessQuitting {
     init(_ p: FakeProcesses, _ next: ProcessIdentity) { processes = p; self.next = next }
     func askToQuit(_ id: ProcessIdentity) async throws { asked.withLock { $0 += 1 }; processes.set(id.pid, ProcessSnapshot(identity: next, parentPID: 1)) }
     func forceQuit(_ id: ProcessIdentity, userConfirmed: Bool) async throws {}
-    func waitForExit(_ id: ProcessIdentity, timeout: Duration) async -> Bool { true }
+    func waitForExit(_ id: ProcessIdentity, timeout: Span) async -> Bool { true }
     func show(_ id: ProcessIdentity) async -> Bool { true }
 }

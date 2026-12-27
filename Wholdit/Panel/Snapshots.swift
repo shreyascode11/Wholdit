@@ -63,6 +63,11 @@ import WholditKit
         let waiting = preferences(seen: true)
         waiting.loginItem = .needsApproval
         all.append(("settings-approval", plain(inSettings, waiting)))
+        // macOS 12 lets nobody but the user add an app there.
+        let byHand = preferences(seen: true), new = preferences(seen: false)
+        (byHand.loginItem, new.loginItem) = (.byHand, .byHand)
+        all.append(("settings-by-hand", plain(inSettings, byHand)))
+        tour("5-by-hand", TourState(.ready), new)
         let moods = HStack(spacing: 0) { ForEach(Mood.allCases, id: \.self) { m in VStack { PlunkFigure(pose: .rest(m)).scaleEffect(0.8).frame(width: 130, height: 110); Text(String(describing: m)).font(Theme.detail) } } }
         all.append(("plunk", AnyView(moods.padding(20))))
         let icons = HStack(alignment: .bottom, spacing: 20) { ForEach([1, 2, 6], id: \.self) { n in Image(nsImage: StatusItemController.plunk()).resizable().scaledToFit().frame(height: 17 * CGFloat(n)) } }

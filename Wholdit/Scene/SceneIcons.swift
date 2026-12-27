@@ -57,8 +57,8 @@ struct StuckIcon: View {
             RoundedRectangle(cornerRadius: 6).fill(Theme.thingDark)
                 .overlay { RoundedRectangle(cornerRadius: 3).fill(LinearGradient(colors: [Theme.screenLight, Theme.screen], startPoint: .topLeading, endPoint: .bottomTrailing)).overlay { glare }.padding(4) }
                 .gloss(.rect(cornerRadius: 6), shine: 0.35, shadow: 0).frame(width: 68, height: 46)
-            UnevenRoundedRectangle(topLeadingRadius: 1, bottomLeadingRadius: 6, bottomTrailingRadius: 6, topTrailingRadius: 1).fill(body3D)
-                .overlay(alignment: .top) { UnevenRoundedRectangle(bottomLeadingRadius: 3, bottomTrailingRadius: 3).fill(Theme.thingShade).frame(width: 16, height: 3) }
+            FlatTopped(top: 1, bottom: 6, fill: AnyShapeStyle(body3D))
+                .overlay(alignment: .top) { FlatTopped(top: 0, bottom: 3, fill: AnyShapeStyle(Theme.thingShade)).frame(width: 16, height: 3) }
                 .frame(width: 86, height: 8)
         }
         .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
@@ -106,8 +106,9 @@ struct StuckIcon: View {
 private struct Socket: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path(roundedRect: CGRect(x: r.minX, y: r.minY, width: r.width, height: r.height * 0.66), cornerRadius: 3)
-        p = p.union(Path(roundedRect: CGRect(x: r.minX + r.width * 0.16, y: r.minY, width: r.width * 0.68, height: r.height * 0.84), cornerRadius: 2))
-        return p.union(Path(roundedRect: CGRect(x: r.minX + r.width * 0.3, y: r.minY, width: r.width * 0.4, height: r.height), cornerRadius: 2))
+        p.addPath(Path(roundedRect: CGRect(x: r.minX + r.width * 0.16, y: r.minY, width: r.width * 0.68, height: r.height * 0.84), cornerRadius: 2))
+        p.addPath(Path(roundedRect: CGRect(x: r.minX + r.width * 0.3, y: r.minY, width: r.width * 0.4, height: r.height), cornerRadius: 2))
+        return p
     }
 }
 

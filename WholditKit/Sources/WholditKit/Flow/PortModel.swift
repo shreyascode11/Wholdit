@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 public enum PortState: Sendable {
     case idle
@@ -23,24 +23,24 @@ public enum PortState: Sendable {
 }
 
 /// What the port screens show, and the only code that moves between them.
-@MainActor @Observable public final class PortModel {
-    public internal(set) var state: PortState = .idle
-    public internal(set) var list: PortList?
+@MainActor public final class PortModel: ObservableObject {
+    @Published public internal(set) var state: PortState = .idle
+    @Published public internal(set) var list: PortList?
     /// Why the typed port was not accepted.
-    public internal(set) var typedError: String?
+    @Published public internal(set) var typedError: String?
     /// Whether Wholdit closed something since this port was first looked at.
-    public internal(set) var hasClosedSomething = false
+    @Published public internal(set) var hasClosedSomething = false
 
     private let inspector: PortInspector
     private let quitter: any ProcessQuitting
     /// Looks more than once after freeing a port, because a server can take a moment to come back.
-    private let rechecks: [Duration]
-    @ObservationIgnored private var turn = 0
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var listing: Task<Void, Never>?
+    private let rechecks: [Span]
+    private var turn = 0
+    private var task: Task<Void, Never>?
+    private var listing: Task<Void, Never>?
 
     public convenience init() { self.init(inspector: PortInspector(), quitter: ProcessActions(), rechecks: [.milliseconds(500), .milliseconds(1500)]) }
-    init(inspector: PortInspector, quitter: any ProcessQuitting, rechecks: [Duration]) {
+    init(inspector: PortInspector, quitter: any ProcessQuitting, rechecks: [Span]) {
         self.inspector = inspector; self.quitter = quitter; self.rechecks = rechecks
     }
 

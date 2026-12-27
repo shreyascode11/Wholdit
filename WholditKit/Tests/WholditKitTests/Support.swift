@@ -46,5 +46,5 @@ final class FakeApps: AppControlling {
 
 struct FakeRunner: CommandRunning {
     var reply: @Sendable (URL, [String]) -> CommandOutput
-    func run(_ executable: URL, _ arguments: [String], timeout: Duration) async throws -> CommandOutput { reply(executable, arguments) }
+    func run(_ executable: URL, _ arguments: [String], timeout: Span) async throws -> CommandOutput { reply(executable, arguments) }
 }

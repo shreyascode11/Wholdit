@@ -22,7 +22,7 @@ struct AppIconView: View {
     @MainActor static func write(to folder: URL) {
         for (points, scale) in [16, 32, 128, 256, 512].flatMap({ [($0, 1), ($0, 2)] }) {
             // Drawn large and then made smaller. Drawn small, thin parts fall between the pixels.
-            guard let large = ImageRenderer(content: AppIconView(isSmall: points <= 32)).cgImage else { continue }
+            guard #available(macOS 13, *), let large = ImageRenderer(content: AppIconView(isSmall: points <= 32)).cgImage else { continue }
             let pixels = points * scale
             guard let canvas = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { continue }

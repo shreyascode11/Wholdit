@@ -12,7 +12,7 @@ private final class TourWindow: NSWindow {
     /// Only the card has to fit on the screen, not the empty room around it.
     override func constrainFrameRect(_ frame: NSRect, to screen: NSScreen?) -> NSRect { frame }
 }
-private final class TourHost: NSHostingView<TourView> {
+private final class TourHost: WindowSizedHost<TourView> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
@@ -47,7 +47,6 @@ private final class TourHost: NSHostingView<TourView> {
             self?.close()
             self?.onPractice(file)
         }))
-        host.sizingOptions = []
         let window = TourWindow(contentRect: NSRect(origin: .zero, size: TourView.size), styleMask: .borderless, backing: .buffered, defer: false)
         window.title = "Wholdit"
         window.isReleasedWhenClosed = false
@@ -63,7 +62,7 @@ private final class TourHost: NSHostingView<TourView> {
         #if DEBUG
         filmed = (window, tour)
         #endif
-        NSApp.activate()
+        comeToFront()
         window.alphaValue = 0
         window.makeKeyAndOrderFront(nil)
         NSAnimationContext.runAnimationGroup { $0.duration = 0.25; window.animator().alphaValue = 1 }

@@ -9,7 +9,7 @@ import Testing
     let row = OpenFileProcess(pid: 50, command: "VLC", user: "user", files: [OpenFile(descriptor: .open("3"), access: "r", name: "/Volumes/USB/lecture.mp4")])
     let usb = drive("USB")
 
-    func make(_ disks: FakeDisks, rows: [OpenFileProcess], quitter: FakeQuitter = FakeQuitter(), quiet: Duration = .seconds(30)) -> (DriveModel, Shown) {
+    func make(_ disks: FakeDisks, rows: [OpenFileProcess], quitter: FakeQuitter = FakeQuitter(), quiet: Span = .seconds(30)) -> (DriveModel, Shown) {
         let vlc = "/Applications/VLC.app"
         let resolver = ProcessResolver(processes: FakeProcesses([snap("\(vlc)/Contents/MacOS/VLC", pid: 50)]),
                                        apps: FakeApps([50: AppInfo(name: "VLC", bundlePath: vlc, isRegular: true)]), guard: ProcessGuard(userID: 501, ownPID: 999))
@@ -119,9 +119,9 @@ import Testing
     @Test func aSingleRequestIsNotWaitedFor() async throws {
         let d = FakeDisks([usb], [.ejected]); let (m, _) = make(d, rows: [row])
         m.noticed(.asked("/Volumes/USB")); try await settle(m) { $0.problem != nil }
-        let start = ContinuousClock.now
+        let start = Moment.now
         m.quit(try #require(m.state.problem?.blockers.first)); try await settle(m) { $0.isDone }
-        #expect(ContinuousClock.now - start < .milliseconds(300)); #expect(d.asked == ["USB"])
+        #expect(Moment.now - start < .milliseconds(300)); #expect(d.asked == ["USB"])
     }
     @Test func pulledOutIsNeverCalledSafe() async throws {
         let d = FakeDisks([usb], [.vanished]); let (m, _) = make(d, rows: [row])

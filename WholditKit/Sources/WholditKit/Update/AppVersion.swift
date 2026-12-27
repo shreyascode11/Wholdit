@@ -6,7 +6,7 @@ public struct AppVersion: Comparable, Sendable, CustomStringConvertible {
     public let description: String
 
     public init?(_ text: String) {
-        guard text.wholeMatch(of: /[0-9]{1,4}(\.[0-9]{1,4}){1,2}/) != nil else { return nil }
+        guard text.range(of: #"\A[0-9]{1,4}(\.[0-9]{1,4}){1,2}\z"#, options: .regularExpression) != nil else { return nil }
         let numbers = text.split(separator: ".").compactMap { Int($0) }
         parts = numbers + Array(repeating: 0, count: 3 - numbers.count)
         description = text

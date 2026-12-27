@@ -64,7 +64,7 @@ enum TabLabel {
     }
     /// "(3) Inbox" and "(4) Inbox" are the same page.
     static func isSame(_ a: String, _ b: String) -> Bool { withoutCount(a) == withoutCount(b) }
-    private static func withoutCount(_ s: String) -> String { s.replacing(#/^\(\d+\+?\) /#, with: "") }
+    private static func withoutCount(_ s: String) -> String { s.replacingOccurrences(of: #"^\(\d+\+?\) "#, with: "", options: .regularExpression) }
 }
 
 /// Reads tab names and presses the buttons on tabs, through macOS's Accessibility interface. Never looks into a web page.

@@ -1,15 +1,15 @@
 /// Keeps track of ejects that were started somewhere else, per disk.
 /// Finder asks again every two seconds while its message is open, and all of that is one attempt to the user.
 struct EjectAttempts {
-    private struct Attempt { var last: ContinuousClock.Instant; var asks: [Volume.ID: Int] = [:]; var told = false; var looking = false; var others = 0; var lastOther: ContinuousClock.Instant? }
+    private struct Attempt { var last: Moment; var asks: [Volume.ID: Int] = [:]; var told = false; var looking = false; var others = 0; var lastOther: Moment? }
     /// After this long without a request, the next one is a new attempt.
-    let quiet: Duration
+    let quiet: Span
     private var disks: [String: Attempt] = [:]
 
-    init(quiet: Duration) { self.quiet = quiet }
+    init(quiet: Span) { self.quiet = quiet }
 
     mutating func add(_ v: Volume, isOurs: Bool) {
-        let now = ContinuousClock.now, old = disks[v.diskKey]
+        let now = Moment.now, old = disks[v.diskKey]
         var attempt = old.flatMap { now - $0.last <= quiet ? $0 : nil } ?? Attempt(last: now, looking: old?.looking ?? false)
         attempt.last = now
         attempt.asks[v.id, default: 0] += 1
@@ -17,8 +17,8 @@ struct EjectAttempts {
         disks[v.diskKey] = attempt
     }
     /// How often another program has asked, while it keeps asking. `nil` when it asked only once or has stopped.
-    func retries(_ v: Volume, within pause: Duration) -> Int? {
-        guard let a = disks[v.diskKey], a.others > 1, let last = a.lastOther, ContinuousClock.now - last <= pause else { return nil }
+    func retries(_ v: Volume, within pause: Span) -> Int? {
+        guard let a = disks[v.diskKey], a.others > 1, let last = a.lastOther, Moment.now - last <= pause else { return nil }
         return a.others
     }
     /// `false` when the user already knows, or when we are looking already.

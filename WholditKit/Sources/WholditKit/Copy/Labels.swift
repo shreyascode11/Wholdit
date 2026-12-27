@@ -105,6 +105,9 @@ public enum Labels {
     public static let settings = "Settings", settingsMenu = "Settings…"
     public static let openAtLogin = "Open Wholdit when I log in"
     public static let loginNeedsApproval = "macOS needs your OK for this, in System Settings under Login Items."
+    /// macOS 12 lets an app add only a helper, not itself.
+    public static let addLoginItemYourself = "On macOS 12, add it yourself under Users & Groups, Login Items."
+    public static let loginItemSettings = URL(string: "x-apple.systempreferences:com.apple.preferences.users")!
     public static let loginFailed = "macOS didn't allow that change."
     public static let windowSize = "Window size"
     public static let windowSizeHint = "Drag any edge or corner to change it."
@@ -298,7 +301,7 @@ public enum Labels {
     // MARK: Sleep
 
     public static let lookingForSleep = "Looking…"
-    public static let neverSleeps = "Your Mac is set to never sleep by itself. You can change that in System Settings, under Battery or Energy."
+    public static let neverSleeps = "Your Mac is set to never sleep by itself. You can change that in \(settingsApp), under Battery or Energy."
     public static let sleepFailed = "Couldn't check what keeps your Mac awake"
     public static let canSleepNow = "Your Mac can sleep again."
     public static let checkingSleep = "Checking if your Mac can sleep…"
@@ -444,7 +447,8 @@ public enum Labels {
     public static let hiddenPorts = "macOS hides ports that belong to other users. Type a number to check one."
     public static let copyCommand = "Copy Command"
     public static let copied = "Copied"
-    public static let openSettings = "Open System Settings"
+    static let settingsApp = OlderMac.hasSystemPreferences ? "System Preferences" : "System Settings"
+    public static let openSettings = "Open \(settingsApp)"
     public static let checkAgain = "Check Again"
     public static let notSureYet = "Not sure yet"
     public static let edit = "Edit", cut = "Cut", copy = "Copy", paste = "Paste", selectAll = "Select All"
@@ -490,7 +494,7 @@ public enum Labels {
         switch h.advice {
         case .quit: h.blocker.isInvisible ? invisibleScope(h.blocker) : h.blocker.kind == .app ? "To free the port, the whole app has to quit." : nil
         case .container: nil
-        case .airPlay: "This is AirPlay Receiver. You can turn it off in System Settings, under AirDrop & Handoff."
+        case .airPlay: "This is AirPlay Receiver. You can turn it off in \(settingsApp), under \(OlderMac.hasSystemPreferences ? "Sharing" : "AirDrop & Handoff")."
         case .brewService: "Homebrew keeps this running and starts it again if it's closed. To stop it, run this in Terminal:"
         case .otherUser: "It belongs to another user, so I can't close it."
         case .system: "It's part of macOS, so I can't close it."
@@ -527,7 +531,7 @@ public enum Labels {
     }
 
     /// For AirPlay Receiver.
-    public static let airPlaySettings = URL(string: "x-apple.systempreferences:com.apple.AirDrop-Handoff-Settings.extension")!
+    public static let airPlaySettings = URL(string: "x-apple.systempreferences:" + (OlderMac.hasSystemPreferences ? "com.apple.preferences.sharing" : "com.apple.AirDrop-Handoff-Settings.extension"))!
 
     static func list(_ names: [String]) -> String { names.map(Sentences.clean).formatted(.list(type: .and).locale(Locale(identifier: "en_US"))) }
 

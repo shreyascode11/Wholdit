@@ -1,38 +1,38 @@
 import Foundation
-import Observation
+import Combine
 
 /// What the drive screen shows, and the only code that moves it from one state to the next.
-@MainActor @Observable public final class DriveModel {
-    public internal(set) var state: DriveState = .idle
-    public internal(set) var drives: [Volume] = []
+@MainActor public final class DriveModel: ObservableObject {
+    @Published public internal(set) var state: DriveState = .idle
+    @Published public internal(set) var drives: [Volume] = []
     /// Drives that eject together, by volume.
-    public internal(set) var companions: [Volume.ID: [String]] = [:]
+    @Published public internal(set) var companions: [Volume.ID: [String]] = [:]
 
     private let disks: any VolumeHandling
     private let scanner: any OpenFileScanning
     private let builder: BlockerBuilder
     private let quitter: any ProcessQuitting
-    private let retryPause: Duration
+    private let retryPause: Span
     /// How long an eject gets before we look at how it went. macOS answers within half a second.
-    private let settle: Duration
+    private let settle: Span
     /// macOS's own message tries again every 2.2 seconds. After this long without a try it has stopped.
-    private let retryGap: Duration
+    private let retryGap: Span
     /// Called when an eject that was started somewhere else has failed, and there is something to show.
-    @ObservationIgnored public var onNoticed: (@MainActor () -> Void)?
-    @ObservationIgnored private var attempts: EjectAttempts
+    public var onNoticed: (@MainActor () -> Void)?
+    private var attempts: EjectAttempts
     /// Disks that Wholdit is ejecting itself, or was a moment ago.
-    @ObservationIgnored private var ours: [String: ContinuousClock.Instant] = [:]
+    private var ours: [String: Moment] = [:]
     /// Volumes that macOS let go of properly, as opposed to being pulled out.
-    @ObservationIgnored private var released: Set<Volume.ID> = []
+    private var released: Set<Volume.ID> = []
     /// Every action gets a new number. A result with an old number is dropped.
-    @ObservationIgnored private var turn = 0
-    @ObservationIgnored private var task: Task<Void, Never>?
+    private var turn = 0
+    private var task: Task<Void, Never>?
 
     public convenience init() {
         self.init(disks: VolumeActions(), scanner: LsofScanner(), resolver: ProcessResolver(), quitter: ProcessActions(), retryPause: .milliseconds(500))
     }
-    init(disks: any VolumeHandling, scanner: any OpenFileScanning, resolver: ProcessResolver, quitter: any ProcessQuitting, retryPause: Duration,
-         settle: Duration = .seconds(1), quiet: Duration = .seconds(4), retryGap: Duration = .seconds(3)) {
+    init(disks: any VolumeHandling, scanner: any OpenFileScanning, resolver: ProcessResolver, quitter: any ProcessQuitting, retryPause: Span,
+         settle: Span = .seconds(1), quiet: Span = .seconds(4), retryGap: Span = .seconds(3)) {
         self.disks = disks; self.scanner = scanner; self.builder = BlockerBuilder(resolver: resolver); self.quitter = quitter; self.retryPause = retryPause
         self.settle = settle; self.retryGap = retryGap; attempts = EjectAttempts(quiet: quiet)
     }

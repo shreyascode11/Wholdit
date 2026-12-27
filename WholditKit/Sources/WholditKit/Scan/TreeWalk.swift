@@ -15,10 +15,10 @@ struct TreeReport: Sendable {
 
 /// Looks at everything inside a folder without following symlinks or entering other drives. Read-only.
 struct TreeWalk: Sendable {
-    var timeout: Duration = .seconds(15)
+    var timeout: Span = .seconds(15)
 
     func walk(_ root: URL, progress: @escaping @Sendable (Int) -> Void) async -> TreeReport {
-        let stop = OSAllocatedUnfairLock(initialState: false)
+        let stop = Locked(initialState: false)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { done in
                 DispatchQueue.global(qos: .userInitiated).async {
@@ -37,12 +37,12 @@ struct TreeWalk: Sendable {
         var roots: [UnsafeMutablePointer<CChar>?] = [path, nil]
         guard let tree = fts_open(&roots, FTS_PHYSICAL | FTS_XDEV | FTS_NOCHDIR, nil) else { report.status = .failed("the folder can't be opened"); return report }
         defer { fts_close(tree) }
-        let user = geteuid(), start = ContinuousClock.now
+        let user = geteuid(), start = Moment.now
         var lastTold = start
 
         while let entry = fts_read(tree) {
             if report.items % 256 == 0 {
-                let now = ContinuousClock.now
+                let now = Moment.now
                 if isCancelled() { report.status = .cancelled; return report }
                 if now - start >= timeout { report.status = .timedOut; return report }
                 if now - lastTold >= .milliseconds(500) { lastTold = now; progress(report.items) }

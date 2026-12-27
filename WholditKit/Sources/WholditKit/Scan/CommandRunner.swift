@@ -11,7 +11,7 @@ public struct CommandOutput: Sendable {
 public enum CommandError: Error, Sendable, Hashable { case notAnAbsolutePath, couldNotLaunch(String) }
 
 public protocol CommandRunning: Sendable {
-    func run(_ executable: URL, _ arguments: [String], timeout: Duration) async throws -> CommandOutput
+    func run(_ executable: URL, _ arguments: [String], timeout: Span) async throws -> CommandOutput
 }
 
 /// Runs a tool directly, never through a shell. A timeout keeps the output so far; cancelling throws.
@@ -21,7 +21,7 @@ public struct CommandRunner: CommandRunning {
     public init() { self.init(signal: { _ = kill($0, $1) }) }
     init(signal: @escaping @Sendable (pid_t, Int32) -> Void) { self.signal = signal }
 
-    public func run(_ executable: URL, _ arguments: [String], timeout: Duration) async throws -> CommandOutput {
+    public func run(_ executable: URL, _ arguments: [String], timeout: Span) async throws -> CommandOutput {
         guard executable.isFileURL, executable.path.hasPrefix("/") else { throw CommandError.notAnAbsolutePath }
         let child = Child(signal: signal)
         return try await withTaskCancellationHandler {
@@ -46,7 +46,7 @@ private final class Child: @unchecked Sendable {
     private let signal: @Sendable (pid_t, Int32) -> Void
     init(signal: @escaping @Sendable (pid_t, Int32) -> Void) { self.signal = signal }
 
-    func start(_ executable: URL, _ arguments: [String], _ timeout: Duration, _ continuation: CheckedContinuation<CommandOutput, any Error>) {
+    func start(_ executable: URL, _ arguments: [String], _ timeout: Span, _ continuation: CheckedContinuation<CommandOutput, any Error>) {
         queue.async { [self] in
             guard stopped == nil else { return continuation.resume(throwing: CancellationError()) }
             self.continuation = continuation
@@ -71,8 +71,7 @@ private final class Child: @unchecked Sendable {
                 return continuation.resume(throwing: CommandError.couldNotLaunch(error.localizedDescription))
             }
             for (i, pipe) in pipes.enumerated() { read(pipe.fileHandleForReading, into: i) }
-            let (seconds, atto) = timeout.components
-            queue.asyncAfter(deadline: .now() + Double(seconds) + Double(atto) / 1e18) { [weak self] in self?.end(.timedOut) }
+            queue.asyncAfter(deadline: .now() + timeout.seconds) { [weak self] in self?.end(.timedOut) }
         }
     }
 

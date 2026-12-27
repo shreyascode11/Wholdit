@@ -1,17 +1,17 @@
 import Foundation
-import Observation
+import Combine
 
 /// Whether there is a newer Wholdit. It never downloads or installs one.
-@MainActor @Observable public final class UpdateModel {
+@MainActor public final class UpdateModel: ObservableObject {
     /// The answer to "Check Now". Checks that nobody asked for stay silent.
     public enum Answer: Sendable { case newest, available, failed }
 
     public let current: String
-    public private(set) var available: AppVersion?
-    public private(set) var isChecking = false
-    public private(set) var result: Answer?
+    @Published public private(set) var available: AppVersion?
+    @Published public private(set) var isChecking = false
+    @Published public private(set) var result: Answer?
     /// On until someone turns it off. Off means that Wholdit only goes online for "Check Now".
-    public var isOn: Bool {
+    @Published public var isOn: Bool {
         didSet {
             guard isOn != oldValue else { return }
             store.set(isOn, forKey: Key.isOn)
@@ -22,10 +22,10 @@ import Observation
 
     private enum Key { static let isOn = "looksForUpdates", next = "nextUpdateCheck", version = "newestVersion" }
     private static let day: TimeInterval = 24 * 3600, hour: TimeInterval = 3600
-    @ObservationIgnored private let store: UserDefaults
-    @ObservationIgnored private let now: () -> Date
-    @ObservationIgnored private let fetch: @Sendable () async throws -> Data
-    @ObservationIgnored private var asking: Task<AppVersion?, Never>?
+    private let store: UserDefaults
+    private let now: () -> Date
+    private let fetch: @Sendable () async throws -> Data
+    private var asking: Task<AppVersion?, Never>?
 
     /// The real one, which goes online.
     public static func live(current: String) -> UpdateModel { UpdateModel(current: current, store: .standard, now: Date.init, fetch: UpdateCheck.fetch) }

@@ -25,12 +25,15 @@ enum PlunkGrid {
     }
 
     /// One colour, for the menu bar. Everything is thicker, so it can be read at 18 points.
-    static var silhouette: Path {
-        var p = Path()
-        p.addRoundedRect(in: CGRect(x: 41, y: 1, width: 18, height: 62), cornerSize: CGSize(width: 9, height: 9))
-        p = p.union(dome).union(Path(roundedRect: lip.insetBy(dx: -4, dy: -1), cornerRadius: 8))
-        for eye in eyes { p = p.subtracting(Path(ellipseIn: CGRect(x: eye.x - 7.5, y: eye.y - 8, width: 15, height: 18))) }
-        return p
+    static func drawSilhouette(in context: CGContext) {
+        context.beginTransparencyLayer(auxiliaryInfo: nil) // the eyes are holes in Plunk, not in what lies behind
+        for part in [Path(roundedRect: CGRect(x: 41, y: 1, width: 18, height: 62), cornerRadius: 9), dome, Path(roundedRect: lip.insetBy(dx: -4, dy: -1), cornerRadius: 8)] {
+            context.addPath(part.cgPath)
+            context.fillPath()
+        }
+        context.setBlendMode(.clear)
+        for eye in eyes { context.fillEllipse(in: CGRect(x: eye.x - 7.5, y: eye.y - 8, width: 15, height: 18)) }
+        context.endTransparencyLayer()
     }
 }
 

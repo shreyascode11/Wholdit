@@ -15,7 +15,7 @@ extension PanelView {
         picker.message = Labels.chooseHint
         picker.prompt = Labels.choose
         picker.level = .modalPanel // above our own floating panel
-        NSApp.activate()
+        comeToFront()
         if picker.runModal() == .OK { onChoose(picker.urls) }
     }
 

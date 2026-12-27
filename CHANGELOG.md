@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 (not released yet)
+
+**New**
+- Wholdit runs on macOS 12 and 13, too. Before, it needed macOS 14. On macOS 12 some things look a little simpler, and you add Wholdit to your login items yourself.
+
 ## 0.7.0 (27 December 2026)
 
 **New**

@@ -27,23 +27,27 @@ struct LongList<Content: View>: View {
     let count: Int
     var most = 4
     @ViewBuilder let content: Content
-    @Environment(PanelState.self) private var panel: PanelState?
+    @NearbyPanel private var panel
     @ViewState private var full = PanelState.listHeight
-    @ViewState private var hasMoreBelow = true
+    /// How far down the end of the list is, and how much of it can be seen.
+    @ViewState private var bottom = CGFloat.infinity
+    @ViewState private var drawn: CGFloat = 0
+    private var hasMoreBelow: Bool { bottom > drawn + Theme.tight }
 
     var body: some View {
         if count > most {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) { content }
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0; panel?.listChanged(full: $0) }
-                    .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY > ($0.bounds(of: .scrollView)?.maxY ?? 0) + Theme.tight } action: { hasMoreBelow = $0 }
+                    .onGeometry({ $0.size.height }) { full = $0; panel?.listChanged(full: $0) }
+                    .onGeometry({ $0.frame(in: .named("LongList")).maxY }) { bottom = $0 }
                     .padding(.horizontal, Theme.gap) // inside, or focus rings would be cut off
             }
+            .coordinateSpace(name: "LongList")
             .padding(.horizontal, -Theme.gap)
             .frame(height: min(full, PanelState.listHeight + (panel?.listRoom ?? 0)))
             // Fades out at the bottom, because rows can end exactly there and look like all of them.
             .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .black.opacity(hasMoreBelow ? 0.05 : 1)], startPoint: .top, endPoint: .bottom).frame(height: 44) }.padding(.horizontal, -Theme.gap) }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel?.listChanged(drawn: $0) }
+            .onGeometry({ $0.size.height }) { drawn = $0; panel?.listChanged(drawn: $0) }
             .onDisappear { panel?.listIsGone() }
         } else { content }
     }

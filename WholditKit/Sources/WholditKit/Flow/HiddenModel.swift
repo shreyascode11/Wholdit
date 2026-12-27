@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 public enum HiddenState: Sendable {
     case idle
@@ -23,21 +23,21 @@ public enum HiddenState: Sendable {
 }
 
 /// What the "running without a window" screens show, and the only code that moves between them.
-@MainActor @Observable public final class HiddenModel {
-    public internal(set) var state: HiddenState = .idle
+@MainActor public final class HiddenModel: ObservableObject {
+    @Published public internal(set) var state: HiddenState = .idle
     /// `nil` until the first look is done.
-    public internal(set) var report: HiddenReport?
+    @Published public internal(set) var report: HiddenReport?
 
     private let inspector: HiddenInspector
     private let quitter: any ProcessQuitting
     /// A copy that is started again comes back within a moment.
-    private let recheck: Duration
-    @ObservationIgnored private var turn = 0
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var looking: Task<Void, Never>?
+    private let recheck: Span
+    private var turn = 0
+    private var task: Task<Void, Never>?
+    private var looking: Task<Void, Never>?
 
     public convenience init() { self.init(inspector: HiddenInspector(), quitter: ProcessActions(), recheck: .seconds(1)) }
-    init(inspector: HiddenInspector, quitter: any ProcessQuitting, recheck: Duration) { self.inspector = inspector; self.quitter = quitter; self.recheck = recheck }
+    init(inspector: HiddenInspector, quitter: any ProcessQuitting, recheck: Span) { self.inspector = inspector; self.quitter = quitter; self.recheck = recheck }
 
     public func refresh() {
         looking?.cancel()

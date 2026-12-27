@@ -19,7 +19,7 @@ ln -sfn "$ROOT/Wholdit" "$WORK/Sources/Wholdit"
 cat > "$WORK/Package.swift" <<P
 // swift-tools-version: 6.0
 import PackageDescription
-let package = Package(name: "WholditApp", platforms: [.macOS(.v14)],
+let package = Package(name: "WholditApp", platforms: [.macOS(.v12)],
     dependencies: [.package(path: "$ROOT/WholditKit")],
     targets: [.executableTarget(name: "Wholdit", dependencies: ["WholditKit"], exclude: ["Info.plist", "Resources"])])
 P

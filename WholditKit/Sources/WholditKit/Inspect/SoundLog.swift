@@ -31,8 +31,8 @@ struct SoundLog: SoundLogReading {
             switch e.processImagePath {
             case "/usr/sbin/usernoted": if let app = appOfShownNotification(e.eventMessage) { shown.append((date, app)) }
             case "/usr/sbin/systemsoundserverd":
-                guard let m = e.eventMessage.firstMatch(of: /inClientPID (\d+)\((.*?)\), inBehavior/), let pid = pid_t(m.1) else { continue }
-                var sound = LoggedSound(date: date, pid: pid, name: String(m.2))
+                guard let m = client.first(in: e.eventMessage), let pid = pid_t(m[1]) else { continue }
+                var sound = LoggedSound(date: date, pid: pid, name: m[2])
                 if sound.name == "NotificationCent" {
                     // The notification is logged a few hundredths of a second before its sound. Two apps at once could be mixed up.
                     let apps = Set(shown.filter { (0...0.5).contains(date.timeIntervalSince($0.date)) }.map(\.app))
@@ -45,10 +45,13 @@ struct SoundLog: SoundLogReading {
         return sounds
     }
 
+    private static let client = Pattern(#"inClientPID (\d+)\((.*?)\), inBehavior"#)
+    private static let ending = Pattern(#"as (\w+) \(\[([^\[\]]*)\]\)\s*$"#)
+    private static let presenting = Pattern(#"^Presenting <NotificationRecord app:"(?:_SYSTEM_CENTER_:)?([A-Za-z0-9._-]+)""#)
     /// `nil` when nothing appeared ("as none"), or when it made no sound.
     private static func appOfShownNotification(_ message: String) -> String? {
-        guard let how = message.firstMatch(of: /as (\w+) \(\[([^\[\]]*)\]\)\s*$/), how.1 != "none", how.2.contains("\"sound\""),
-              let app = message.firstMatch(of: /^Presenting <NotificationRecord app:"(?:_SYSTEM_CENTER_:)?([A-Za-z0-9._-]+)"/) else { return nil }
-        return String(app.1)
+        guard let how = ending.first(in: message), how[1] != "none", how[2].contains("\"sound\""),
+              let app = presenting.first(in: message) else { return nil }
+        return app[1]
     }
 }

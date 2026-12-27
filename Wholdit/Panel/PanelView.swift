@@ -2,17 +2,17 @@ import SwiftUI
 import WholditKit
 
 struct PanelView: View {
-    let model: DriveModel
-    let ports: PortModel
-    let files: FileModel
-    let sleep: SleepModel
-    let sounds: SoundModel
-    let focus: FocusModel
-    let panel: PanelState
-    let preferences: Preferences
-    let update: UpdateModel
-    var format = FormatModel()
-    var hidden = HiddenModel()
+    @ObservedObject var model: DriveModel
+    @ObservedObject var ports: PortModel
+    @ObservedObject var files: FileModel
+    @ObservedObject var sleep: SleepModel
+    @ObservedObject var sounds: SoundModel
+    @ObservedObject var focus: FocusModel
+    @ObservedObject var panel: PanelState
+    @ObservedObject var preferences: Preferences
+    @ObservedObject var update: UpdateModel
+    @ObservedObject var format = FormatModel()
+    @ObservedObject var hidden = HiddenModel()
     /// For things picked with the button instead of dropped.
     var onChoose: ([URL]) -> Void = { _ in }
     var onNormalSize: () -> Void = {}
@@ -50,15 +50,13 @@ struct PanelView: View {
             TopBar(card: card, onClose: onClose) { panel.showsSettings = true }
             SceneView(spec: card.scene, mood: mood, panel: panel, scale: min(panel.sceneHeight / Theme.scene.height, width / Theme.sceneNeeds))
                 .frame(maxWidth: .infinity).frame(height: panel.sceneHeight)
-            if scrolls { ScrollView { content(card) }.scrollBounceBehavior(.basedOnSize).scrollIndicators(panel.needsScrolling ? .automatic : .never) } else { content(card) }
+            if scrolls { ScrollView { content(card) }.scrollsQuietly(showsBar: panel.needsScrolling) } else { content(card) }
         }
         .font(Theme.body)
         .frame(minWidth: scrolls ? 0 : Theme.width, maxWidth: scrolls ? .infinity : Theme.width)
-        .environment(panel)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .onContinuousHover { phase in
-            if case .active(let point) = phase { panel.look(at: point, width: width) } else { panel.look(at: nil, width: width) }
-        }
+        .environment(\.panelState, panel)
+        .onGeometry({ $0.size.width }) { width = $0 }
+        .onPointer { panel.look(at: $0, width: width) }
         .background { if scrolls { RoundedRectangle(cornerRadius: Theme.panelCorner).fill(Theme.frost).allowsHitTesting(false) } }
         .overlay {
             if panel.isOver {
@@ -68,8 +66,8 @@ struct PanelView: View {
             }
         }
         .animation(Theme.quick, value: panel.isOver)
-        .onChange(of: card.id) { _, new in panel.cardChanged(to: new, isBrief: card.isBrief) }
-        .onChange(of: mood) { _, new in panel.onResult?(); if new == .popped { preferences.pop() } }
+        .onNew(card.id) { new in panel.cardChanged(to: new, isBrief: card.isBrief) }
+        .onNew(mood) { new in panel.onResult?(); if new == .popped { preferences.pop() } }
         .announces(card.id == CardInfo.forceID ? "\(card.headline) \(card.line ?? "")" : nil)
         .announces(Labels.announcement(model.state))
         .announces(Labels.announcement(format.state))
@@ -87,23 +85,23 @@ struct PanelView: View {
             CardView(card: card)
                 .fixedSize(horizontal: false, vertical: true) // or rows get squeezed
                 .padding(.top, Theme.gap).padding([.horizontal, .bottom], Theme.padding)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panel.contentChanged($0, of: card.id) }
-                .id(card.id).transition(CardFade())
+                .onGeometry({ $0.size.height }) { panel.contentChanged($0, of: card.id) }
+                .id(card.id).transition(CardFade.transition)
         }
         .animation(SceneView.standsStill ? nil : Theme.fade, value: card.id)
     }
 }
 
 /// The new card can be used at once. The old one can't any more while it fades, not even with the Return key.
-private struct CardFade: Transition {
-    func body(content: Content, phase: TransitionPhase) -> some View {
-        content.opacity(phase.isIdentity ? 1 : 0).allowsHitTesting(phase != .didDisappear).disabled(phase == .didDisappear).accessibilityHidden(phase == .didDisappear)
-    }
+private struct CardFade: ViewModifier {
+    let isGone: Bool
+    func body(content: Content) -> some View { content.opacity(isGone ? 0 : 1).allowsHitTesting(!isGone).disabled(isGone).accessibilityHidden(isGone) }
+    static var transition: AnyTransition { .asymmetric(insertion: .opacity, removal: .modifier(active: CardFade(isGone: true), identity: CardFade(isGone: false))) }
 }
 
 private extension View {
     /// VoiceOver reads it when it changes.
     func announces(_ text: String?) -> some View {
-        onChange(of: text) { _, text in if let text { AccessibilityNotification.Announcement(text).post() } }
+        onNew(text) { text in if let text { announce(text) } }
     }
 }

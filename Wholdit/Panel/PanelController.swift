@@ -28,7 +28,7 @@ private final class FloatingPanel: NSPanel {
 }
 
 /// The window can appear without focus, and its buttons should still work with one click.
-private final class FirstClickHost: NSHostingView<PanelView> {
+private final class FirstClickHost: WindowSizedHost<PanelView> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
@@ -66,8 +66,6 @@ private final class FirstClickHost: NSHostingView<PanelView> {
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: preferences.width, height: 200),
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
         host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, update: update, format: format, hidden: hidden, scrolls: true))
-        host.sizingOptions = [] // the window decides, see `fit`
-        host.safeAreaRegions = [] // our own bar goes where the title bar would be
         super.init()
         state.startHeight = preferences.startHeight
         state.cardHeight = preferences.cardHeight

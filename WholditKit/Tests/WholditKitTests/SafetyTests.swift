@@ -4,9 +4,9 @@ import Testing
 @testable import WholditKit
 
 final class FakeClock: @unchecked Sendable {
-    private let lock = NSLock(); private var t: Duration = .zero
-    var now: Duration { lock.withLock { t } }
-    func advance(_ d: Duration) { lock.withLock { t += d } }
+    private let lock = NSLock(); private var t: Span = .zero
+    var now: Span { lock.withLock { t } }
+    func advance(_ d: Span) { lock.withLock { t = t + d } }
 }
 
 /// The list at the end of docs/SAFETY.md. Signals go to a recorder, never to a real process.

@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "WholditKit",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v12)],
     products: [
         .library(name: "WholditKit", targets: ["WholditKit"]),
         .executable(name: "wholdit-cli", targets: ["wholdit-cli"]),

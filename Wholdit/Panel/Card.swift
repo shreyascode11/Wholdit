@@ -47,7 +47,7 @@ import WholditKit
 /// The part of a card below its scene. Everything is centred.
 struct CardView: View {
     let card: CardInfo
-    @Environment(PanelState.self) private var panel: PanelState?
+    @NearbyPanel private var panel
 
     var body: some View {
         VStack(spacing: Theme.gap) {
@@ -65,10 +65,7 @@ struct CardView: View {
             .fixedSize(horizontal: false, vertical: true)
             if let list = card.list { list.frame(maxWidth: .infinity, alignment: .leading) }
             if card.quiet != nil || card.main != nil {
-                ButtonPair {
-                    if let quiet = card.quiet { button(quiet, isMain: false) }
-                    if let main = card.main { button(main, isMain: true) }
-                }
+                ButtonPair(names: (card.quiet, card.main)) { if let quiet = card.quiet { button(quiet, isMain: false) } } main: { if let main = card.main { button(main, isMain: true) } }
                 .padding(.top, Theme.tight)
             }
             if let late = card.late { ShowsLate { button(late, isMain: false) } }
@@ -90,7 +87,7 @@ struct CardView: View {
 }
 
 /// Centred text with lines of about the same length, instead of a single word on the last one. It takes no more lines than it needs.
-struct Balanced: Layout {
+@available(macOS 13, *) struct BalancedLayout: Layout {
     func makeCache(subviews: Subviews) -> [CGFloat: CGSize] { [:] }
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout [CGFloat: CGSize]) -> CGSize {
         guard let text = subviews.first else { return .zero }
@@ -114,7 +111,7 @@ struct Balanced: Layout {
 }
 
 /// Side by side with the main button on the right and at least as wide, or below each other when a long name needs the room.
-struct ButtonPair: Layout {
+@available(macOS 13, *) struct PairLayout: Layout {
     var gap = Theme.tight * 2
 
     private func widths(_ width: CGFloat, _ views: Subviews) -> (left: CGFloat, right: CGFloat)? {
@@ -148,7 +145,7 @@ struct TopBar: View {
     let card: CardInfo
     let onClose: () -> Void
     let onSettings: () -> Void
-    @Environment(PanelState.self) private var panel: PanelState?
+    @NearbyPanel private var panel
 
     var body: some View {
         HStack(spacing: Theme.tight) {
@@ -166,7 +163,7 @@ struct TopBar: View {
                 if card.id != CardInfo.settingsID { Button(Labels.settingsMenu, action: onSettings) }
                 Button(Labels.quitWholdit) { NSApp.terminate(nil) }
             } label: { Image(systemName: "ellipsis") }
-                .menuStyle(.button).menuIndicator(.hidden).buttonStyle(RoundButtonStyle()).fixedSize().help(Labels.more).accessibilityLabel(Labels.more)
+                .menuLooksLikeButton().menuIndicator(.hidden).buttonStyle(RoundButtonStyle()).fixedSize().help(Labels.more).accessibilityLabel(Labels.more)
         }
         .padding(.horizontal, Theme.tight + 2)
         .frame(height: Theme.topBar)
@@ -203,9 +200,13 @@ struct RowButtons<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Theme.tight * 2) { content }
-            VStack(alignment: .leading, spacing: Theme.tight * 2) { content }
+        Group {
+            if #available(macOS 13, *), !OlderMac.isPretended {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Theme.tight * 2) { content }
+                    VStack(alignment: .leading, spacing: Theme.tight * 2) { content }
+                }
+            } else { VStack(alignment: .leading, spacing: Theme.tight * 2) { content } }
         }
         .buttonStyle(PanelButtonStyle())
     }

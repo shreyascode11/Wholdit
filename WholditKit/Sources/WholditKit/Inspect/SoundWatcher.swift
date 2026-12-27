@@ -18,7 +18,7 @@ final class SoundWatcher: SoundHearing {
         var past: [HeardSound] = []
         var since: Date?
     }
-    private let state = OSAllocatedUnfairLock(initialState: State())
+    private let state = Locked(initialState: State())
     private let queue = DispatchQueue(label: "dev.wholdit.sound-watcher", qos: .utility)
     /// These are only touched on `queue`.
     private nonisolated(unsafe) var devices: Set<AudioObjectID> = []

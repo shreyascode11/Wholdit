@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 public struct FileProblem: Sendable {
     public let url: URL
@@ -48,14 +48,14 @@ public enum FileState: Sendable {
 }
 
 /// What the file screens show, and the only code that moves between them.
-@MainActor @Observable public final class FileModel {
-    public internal(set) var state: FileState = .idle
+@MainActor public final class FileModel: ObservableObject {
+    @Published public internal(set) var state: FileState = .idle
 
     private let inspector: FileInspector
     private let quitter: any ProcessQuitting
     private let unlocker: any FileUnlocking
-    @ObservationIgnored private var turn = 0
-    @ObservationIgnored private var task: Task<Void, Never>?
+    private var turn = 0
+    private var task: Task<Void, Never>?
 
     public convenience init() { self.init(inspector: FileInspector(), quitter: ProcessActions(), unlocker: FileActions()) }
     init(inspector: FileInspector, quitter: any ProcessQuitting, unlocker: any FileUnlocking) {

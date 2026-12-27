@@ -7,6 +7,7 @@ struct SceneView: View {
     let spec: SceneSpec
     let mood: Mood
     var panel: PanelState?
+    @ObservedObject private var plunk: PlunkState
     var scale: CGFloat = 1
     /// How far someone pulls on Plunk with the mouse, from 0 to 1. `nil` while nobody does. Only in the tour.
     var hand: Double?
@@ -47,7 +48,7 @@ struct SceneView: View {
     static let move = Animation.spring(response: 0.45, dampingFraction: 0.72)
 
     init(spec: SceneSpec, mood: Mood, panel: PanelState? = nil, scale: CGFloat = 1, hand: Double? = nil) {
-        self.spec = spec; self.mood = mood; self.panel = panel; self.scale = scale; self.hand = hand
+        self.spec = spec; self.mood = mood; self.panel = panel; plunk = panel?.plunk ?? PlunkState(); self.scale = scale; self.hand = hand
         _pose = ViewState(initialValue: .rest(mood))
         _place = ViewState(initialValue: Place(spec, mood))
         _held = ViewState(initialValue: spec)
@@ -61,8 +62,8 @@ struct SceneView: View {
                 stage(pose: .rest(mood), place: Place(spec, mood), held: spec, flight: 0, pull: 0, isTicked: mood == .popped).id(Act(spec: spec, mood: mood)).transition(.opacity)
             } else {
                 stage(pose: pose, place: place, held: held, flight: flight, pull: pull, isTicked: isTicked)
-                    .task(id: Act(spec: spec, mood: mood, opened: panel?.opened ?? 0, isShown: panel?.isShown ?? true, isHeld: hand != nil)) { await act() }
-                    .onChange(of: hand) { _, new in if let new { stretch(new) } }
+                    .task(id: Act(spec: spec, mood: mood, opened: plunk.opened, isShown: plunk.isShown, isHeld: hand != nil)) { await act() }
+                    .onNew(hand) { new in if let new { stretch(new) } }
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : nil, value: Act(spec: spec, mood: mood))
@@ -84,7 +85,7 @@ struct SceneView: View {
                     .offset(x: 122 + flight * 48 + pull * 2, y: 68 - flight * 92 - pull * 2).opacity(1 - flight)
                     .transition(.opacity.combined(with: .scale(scale: 0.5, anchor: middle(122, 68, HolderIcon.size))))
             }
-            PlunkFigure(pose: pose, gaze: mood == .idle ? panel?.gaze ?? .zero : .zero).animation(Theme.quick, value: panel?.gaze)
+            PlunkFigure(pose: pose, gaze: mood == .idle ? plunk.gaze : .zero).animation(Theme.quick, value: plunk.gaze)
                 .scaleEffect(x: place.isMirrored ? -size : size, y: size, anchor: PlunkGrid.foot)
                 .rotationEffect(.degrees(place.turn), anchor: PlunkGrid.foot)
                 .offset(x: place.foot.x - PlunkGrid.size.width * PlunkGrid.foot.x, y: place.foot.y - PlunkGrid.size.height * PlunkGrid.foot.y)
@@ -112,13 +113,13 @@ struct SceneView: View {
         case .looking:
             // Goes on for as long as the check does, and ends with it.
             var side = 3.0
-            while panel?.isShown != false {
+            while plunk.isShown {
                 guard await move(.easeInOut(duration: 0.45), 0.65, { $0 = rest; $0.look.width += side / 2; $0.right.x += side; $0.right.y -= side * 1.5; $0.tilt += side }) else { return }
                 side = -side
             }
         case .working:
             guard await move(Self.move, 0.4, { $0 = rest }) else { return }
-            while panel?.isShown != false {
+            while plunk.isShown {
                 for _ in 0..<2 {
                     withAnimation(.easeOut(duration: 0.2)) { pull = 0 }
                     guard await move(.easeOut(duration: 0.2), 0.22, { $0 = rest; $0.squash = 0.3 }) else { return }

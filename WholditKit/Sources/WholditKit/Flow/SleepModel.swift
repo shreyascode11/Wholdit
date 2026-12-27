@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 public enum SleepState: Sendable {
     case idle
@@ -24,21 +24,21 @@ public enum SleepState: Sendable {
 }
 
 /// What the "keeping your Mac awake" screens show, and the only code that moves between them.
-@MainActor @Observable public final class SleepModel {
-    public internal(set) var state: SleepState = .idle
+@MainActor public final class SleepModel: ObservableObject {
+    @Published public internal(set) var state: SleepState = .idle
     /// `nil` until the first look is done.
-    public internal(set) var report: SleepReport?
+    @Published public internal(set) var report: SleepReport?
 
     private let inspector: SleepInspector
     private let quitter: any ProcessQuitting
     /// An app that comes back does so within a moment.
-    private let recheck: Duration
-    @ObservationIgnored private var turn = 0
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var looking: Task<Void, Never>?
+    private let recheck: Span
+    private var turn = 0
+    private var task: Task<Void, Never>?
+    private var looking: Task<Void, Never>?
 
     public convenience init() { self.init(inspector: SleepInspector(), quitter: ProcessActions(), recheck: .seconds(1)) }
-    init(inspector: SleepInspector, quitter: any ProcessQuitting, recheck: Duration) { self.inspector = inspector; self.quitter = quitter; self.recheck = recheck }
+    init(inspector: SleepInspector, quitter: any ProcessQuitting, recheck: Span) { self.inspector = inspector; self.quitter = quitter; self.recheck = recheck }
 
     public func refresh() {
         looking?.cancel()

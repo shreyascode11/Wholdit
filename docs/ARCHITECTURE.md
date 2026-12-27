@@ -154,7 +154,7 @@ idle → inspecting → diagnosed → fixing → verifying → fixed
 any state → failed(message) → idle
 ```
 
-Use `@MainActor @Observable` models with an enum for state: one each for drives, ports and files. Only one is active at a time, and a drop resets the others. Avoid several booleans that can contradict each other.
+Use `@MainActor` models that are `ObservableObject`s, with an enum for state: one each for drives, ports and files. Only one is active at a time, and a drop resets the others. Avoid several booleans that can contradict each other.
 
 - A new drop cancels the running inspection.
 - Every result carries the ID of its inspection. Ignore late results from an old one.
@@ -190,4 +190,4 @@ Asking for almost nothing is a feature. Say so in the README.
 | `AppControlling` is internal | The app target can end a process only through `ProcessActions`, which checks first |
 | No admin helper in v1 | Large security risk for a small gain |
 | XcodeGen | A readable project file, and no merge conflicts in a generated one |
-| macOS 14 minimum | Modern SwiftUI and `@Observable` |
+| macOS 12 minimum | The oldest that Apple's current tools can build for. What macOS 13 and 14 added has a stand-in in one of the two files named `OlderMacs.swift`. A debug build with `--snapshots <folder> --as-macos-12` draws every screen the way macOS 12 gets it |

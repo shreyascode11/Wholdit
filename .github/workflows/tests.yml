@@ -22,3 +22,49 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: scripts/release.sh --check
+  # The app is built once, and then has to work on every macOS that GitHub has.
+  debug-app:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -quiet -project Wholdit.xcodeproj -scheme Wholdit -configuration Debug -derivedDataPath build ONLY_ACTIVE_ARCH=NO build
+      - run: ditto -c -k --keepParent build/Build/Products/Debug/Wholdit.app Wholdit-debug.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debug-app
+          path: Wholdit-debug.zip
+          retention-days: 3
+  every-mac:
+    needs: debug-app
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: debug-app
+      - run: ditto -x -k Wholdit-debug.zip . && sw_vers && uname -m
+      - name: Draw every screen
+        run: |
+          mkdir pictures
+          Wholdit.app/Contents/MacOS/Wholdit --snapshots pictures --only light
+          test "$(ls pictures | wc -l)" -gt 150
+      - name: Open the app and leave it open
+        run: |
+          Wholdit.app/Contents/MacOS/Wholdit & app=$!
+          sleep 10
+          kill $app # fails when the app has already ended
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: pictures
+          retention-days: 3
+      - run: scripts/test.sh

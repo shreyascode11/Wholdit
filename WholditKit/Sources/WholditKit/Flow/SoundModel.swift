@@ -1,6 +1,6 @@
 import class AppKit.NSWorkspace
 import Foundation
-import Observation
+import Combine
 
 public enum TabAction: Sendable, Hashable { case pause, mute, close }
 
@@ -35,37 +35,37 @@ public enum SoundState: Sendable {
 }
 
 /// What "Who made that sound?" shows, and the only code that stops a sound.
-@MainActor @Observable public final class SoundModel {
-    public internal(set) var state: SoundState = .idle
+@MainActor public final class SoundModel: ObservableObject {
+    @Published public internal(set) var state: SoundState = .idle
     /// `nil` until the first look is done.
-    public internal(set) var report: SoundReport?
+    @Published public internal(set) var report: SoundReport?
     /// The user has pressed the button for the permission, and may need more help with it.
-    public internal(set) var hasAsked = false
+    @Published public internal(set) var hasAsked = false
     /// The log and the tabs are only read while someone can see the answer.
-    @ObservationIgnored public var isShown = false
+    public var isShown = false
 
     private let inspector: SoundInspector
     private let browser: any TabControlling
     private let quitter: any ProcessQuitting
     /// The log needs a moment to get the entry for a sound that has just started.
-    private let pause: Duration
+    private let pause: Span
     /// How often to check whether something has happened yet.
-    private let tick: Duration
-    @ObservationIgnored private var logged: [LoggedSound]?
-    @ObservationIgnored private var isLooking = false
+    private let tick: Span
+    private var logged: [LoggedSound]?
+    private var isLooking = false
     /// Something was heard while we were looking.
-    @ObservationIgnored private var hasNews = false
-    @ObservationIgnored private var turn = 0
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var watcher: FrontWatcher?
-    @ObservationIgnored private var noticing: Task<Void, Never>?
+    private var hasNews = false
+    private var turn = 0
+    private var task: Task<Void, Never>?
+    private var watcher: FrontWatcher?
+    private var noticing: Task<Void, Never>?
 
     public convenience init() {
         self.init(inspector: SoundInspector(hearing: SoundWatcher(), log: SoundLog(), resolver: ProcessResolver(),
                                             findApp: { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)?.path }, ownPID: getpid()),
                   browser: BrowserTabs(), quitter: ProcessActions(), pause: .milliseconds(400), tick: .milliseconds(150))
     }
-    init(inspector: SoundInspector, browser: any TabControlling, quitter: any ProcessQuitting, pause: Duration, tick: Duration) {
+    init(inspector: SoundInspector, browser: any TabControlling, quitter: any ProcessQuitting, pause: Span, tick: Span) {
         self.inspector = inspector; self.browser = browser; self.quitter = quitter; self.pause = pause; self.tick = tick
     }
 
@@ -87,7 +87,7 @@ public enum SoundState: Sendable {
     private func heardSomething() { if isShown { look(after: pause) } }
 
     public func refresh() { look(after: .zero) }
-    private func look(after pause: Duration) {
+    private func look(after pause: Span) {
         // Never starts over, or steady news would keep the answer away.
         guard !isLooking else { hasNews = true; return }
         isLooking = true
@@ -118,7 +118,7 @@ public enum SoundState: Sendable {
 
     nonisolated static func settings(for maker: SoundMaker) -> URL? {
         guard let app = maker.notificationApp else { return nil }
-        var url = URLComponents(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")
+        var url = URLComponents(string: "x-apple.systempreferences:" + (OlderMac.hasSystemPreferences ? "com.apple.preference.notifications" : "com.apple.Notifications-Settings.extension"))
         url?.queryItems = [URLQueryItem(name: "id", value: app)]
         return url?.url
     }

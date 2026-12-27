@@ -15,7 +15,7 @@ public enum ProcessActionError: Error, Hashable, Sendable {
 protocol ProcessQuitting: Sendable {
     func askToQuit(_ id: ProcessIdentity) async throws
     func forceQuit(_ id: ProcessIdentity, userConfirmed: Bool) async throws
-    func waitForExit(_ id: ProcessIdentity, timeout: Duration) async -> Bool
+    func waitForExit(_ id: ProcessIdentity, timeout: Span) async -> Bool
     func show(_ id: ProcessIdentity) async -> Bool
 }
 
@@ -35,19 +35,19 @@ extension ProcessQuitting {
 
 /// The only way Wholdit ends anything. Ask, wait, then force, and every step checks who it is talking to.
 public actor ProcessActions: ProcessQuitting {
-    public static let waitBeforeForce: Duration = .seconds(10)
+    public static let waitBeforeForce: Span = .seconds(10)
 
     private let processes: any ProcessInspecting
     private let apps: any AppControlling
     private let safety: ProcessGuard
-    private let now: @Sendable () -> Duration
-    private var askedAt: [ProcessIdentity: Duration] = [:]
+    private let now: @Sendable () -> Span
+    private var askedAt: [ProcessIdentity: Span] = [:]
 
     public init() {
-        let start = ContinuousClock.now
-        self.init(processes: SystemProcesses(), apps: RunningApps(), guard: ProcessGuard(), now: { ContinuousClock.now - start })
+        let start = Moment.now
+        self.init(processes: SystemProcesses(), apps: RunningApps(), guard: ProcessGuard(), now: { Moment.now - start })
     }
-    init(processes: any ProcessInspecting, apps: any AppControlling, guard safety: ProcessGuard, now: @escaping @Sendable () -> Duration) {
+    init(processes: any ProcessInspecting, apps: any AppControlling, guard safety: ProcessGuard, now: @escaping @Sendable () -> Span) {
         self.processes = processes; self.apps = apps; self.safety = safety; self.now = now
     }
 
@@ -72,7 +72,7 @@ public actor ProcessActions: ProcessQuitting {
     }
 
     /// `true` only when that exact process is gone.
-    public func waitForExit(_ id: ProcessIdentity, timeout: Duration) async -> Bool {
+    public func waitForExit(_ id: ProcessIdentity, timeout: Span) async -> Bool {
         let end = now() + timeout
         while processes.snapshot(of: id.pid)?.identity == id {
             guard now() < end, (try? await Task.sleep(for: .milliseconds(100))) != nil else { return false }

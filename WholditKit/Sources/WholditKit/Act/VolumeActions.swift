@@ -3,7 +3,7 @@ import os
 
 /// Asks macOS to eject. Never forces.
 public struct VolumeActions: VolumeHandling {
-    static let patience: Duration = .seconds(30)
+    static let patience: Span = .seconds(30)
     private let inspector = VolumeInspector()
     public init() {}
 
@@ -17,7 +17,7 @@ public struct VolumeActions: VolumeHandling {
         guard current.name == volume.name, current.disk == volume.disk else { return .vanished }
 
         let result = await withCheckedContinuation { (continuation: CheckedContinuation<EjectResult, Never>) in
-            let pending = OSAllocatedUnfairLock<CheckedContinuation<EjectResult, Never>?>(initialState: continuation)
+            let pending = Locked<CheckedContinuation<EjectResult, Never>?>(initialState: continuation)
             let answer: @Sendable (EjectResult) -> Void = { result in
                 pending.withLock { c in defer { c = nil }; return c }?.resume(returning: result)
             }

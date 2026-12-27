@@ -10,8 +10,8 @@ func drive(_ name: String, disk: String? = "disk9", isInternal: Bool? = false, i
 final class FakeDisks: VolumeHandling {
     struct State { var volumes: [Volume]; var replies: [EjectResult]; var asked: [String] = [] }
     let state: OSAllocatedUnfairLock<State>
-    let delay: Duration
-    init(_ volumes: [Volume], _ replies: [EjectResult], delay: Duration = .zero) { state = .init(initialState: State(volumes: volumes, replies: replies)); self.delay = delay }
+    let delay: Span
+    init(_ volumes: [Volume], _ replies: [EjectResult], delay: Span = .zero) { state = .init(initialState: State(volumes: volumes, replies: replies)); self.delay = delay }
     var asked: [String] { state.withLock { $0.asked } }
     func mounted() -> [Volume] { state.withLock { $0.volumes } }
     func eject(_ volume: Volume) async -> EjectResult {
@@ -30,7 +30,7 @@ final class FakeQuitter: ProcessQuitting {
     var log: [String] { calls.withLock { $0 } }
     func askToQuit(_ id: ProcessIdentity) async throws { calls.withLock { $0.append("ask \(id.pid)") }; if let error { throw error } }
     func forceQuit(_ id: ProcessIdentity, userConfirmed: Bool) async throws { calls.withLock { $0.append("force \(id.pid) \(userConfirmed)") }; waits.withLock { $0 = 1000 } }
-    func waitForExit(_ id: ProcessIdentity, timeout: Duration) async -> Bool {
+    func waitForExit(_ id: ProcessIdentity, timeout: Span) async -> Bool {
         try? await Task.sleep(for: .milliseconds(5))
         return waits.withLock { $0 += 1; return $0 >= exitsAfter }
     }

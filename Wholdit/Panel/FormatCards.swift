@@ -68,7 +68,7 @@ extension PanelView {
         picker.prompt = Labels.copyHere
         picker.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
         picker.level = .modalPanel // above our own floating panel
-        NSApp.activate()
+        comeToFront()
         if picker.runModal() == .OK, let folder = picker.url { format.save(in: folder) }
     }
 }

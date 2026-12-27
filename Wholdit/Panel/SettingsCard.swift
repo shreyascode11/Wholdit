@@ -8,8 +8,8 @@ extension PanelView {
 }
 
 private struct SettingsList: View {
-    @Bindable var preferences: Preferences
-    @Bindable var update: UpdateModel
+    @ObservedObject var preferences: Preferences
+    @ObservedObject var update: UpdateModel
     let onNormalSize: () -> Void
     let onTour: () -> Void
 
@@ -27,7 +27,7 @@ private struct SettingsList: View {
                     if update.available != nil { UpdateButton() } else { Button(Labels.checkNow) { Task { await update.checkNow() } }.buttonStyle(PanelButtonStyle()).disabled(update.isChecking) }
                 }
                 GroupRow(name: Labels.looksForUpdates, detail: Labels.looksForUpdatesHint, isNameSpoken: false) { EmptyView() } trailing: { PanelSwitch(title: Labels.looksForUpdates, isOn: $update.isOn) }
-                    .onChange(of: update.isOn) { Task { await update.checkIfDue() } }
+                    .onNew(update.isOn) { _ in Task { await update.checkIfDue() } }
                 VStack(alignment: .leading, spacing: Theme.tight) {
                     Text(Labels.about).foregroundStyle(Theme.quiet).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: Theme.padding) {
@@ -51,12 +51,17 @@ struct UpdateButton: View {
 
 /// The switch for opening at login, and what macOS says about it.
 struct LoginRows: View {
-    let preferences: Preferences
+    @ObservedObject var preferences: Preferences
 
     var body: some View {
         let hasNews = preferences.loginItem == .needsApproval || preferences.loginFailed
-        GroupRow(name: Labels.openAtLogin, detail: hasNews ? nil : Labels.welcomeLogin, isNameSpoken: false) { EmptyView() } trailing: {
-            PanelSwitch(title: Labels.openAtLogin, isOn: Binding { preferences.loginItem != .off } set: { preferences.setOpensAtLogin($0) })
+        if preferences.loginItem == .byHand {
+            GroupRow(name: Labels.openAtLogin, detail: Labels.addLoginItemYourself) { EmptyView() } trailing: { EmptyView() }
+            Button(Labels.openSettings) { preferences.openLoginSettings() }.buttonStyle(PanelButtonStyle()).padding(.bottom, Theme.gap)
+        } else {
+            GroupRow(name: Labels.openAtLogin, detail: hasNews ? nil : Labels.welcomeLogin, isNameSpoken: false) { EmptyView() } trailing: {
+                PanelSwitch(title: Labels.openAtLogin, isOn: Binding { preferences.loginItem != .off } set: { preferences.setOpensAtLogin($0) })
+            }
         }
         if preferences.loginItem == .needsApproval {
             GroupNote(Labels.loginNeedsApproval)
@@ -68,5 +73,5 @@ struct LoginRows: View {
 private struct PanelSwitch: View {
     let title: String
     @Binding var isOn: Bool
-    var body: some View { Toggle(title, isOn: $isOn).labelsHidden().toggleStyle(.switch).tint(Theme.accent).accessibilityLabel(title) }
+    var body: some View { Toggle(title, isOn: $isOn).labelsHidden().toggleStyle(SwitchToggleStyle()).switchColor().accessibilityLabel(title) }
 }

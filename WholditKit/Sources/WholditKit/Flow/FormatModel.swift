@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 /// A finished, compared copy of a drive.
 public struct SavedCopy: Sendable, Hashable {
@@ -44,18 +44,18 @@ public enum FormatState: Sendable, Hashable {
 
 /// Helps a drive to work on Mac and Windows without losing files: copy everything off, let the user erase it, copy everything back.
 /// Wholdit never erases a drive, and never deletes the copy.
-@MainActor @Observable public final class FormatModel {
-    public internal(set) var state: FormatState = .idle
+@MainActor public final class FormatModel: ObservableObject {
+    @Published public internal(set) var state: FormatState = .idle
     /// The job goes on while the user looks at something else.
-    public internal(set) var isOpen = false
+    @Published public internal(set) var isOpen = false
 
     private let disks: any VolumeHandling
     private let facts: any DiskFacts
     private let copier = DriveCopier()
     /// Lets a test hold a copy half-way.
     private let whileCopying: @Sendable () -> Void
-    @ObservationIgnored private var turn = 0
-    @ObservationIgnored private var task: Task<Void, Never>?
+    private var turn = 0
+    private var task: Task<Void, Never>?
 
     public convenience init() { self.init(disks: VolumeActions(), facts: RealDiskFacts()) }
     init(disks: any VolumeHandling, facts: any DiskFacts, whileCopying: @escaping @Sendable () -> Void = {}) { self.disks = disks; self.facts = facts; self.whileCopying = whileCopying }
@@ -115,7 +115,7 @@ public enum FormatState: Sendable, Hashable {
         default: break
         }
     }
-    @ObservationIgnored private var job: SavedCopy?
+    private var job: SavedCopy?
 
     /// Compares the drive and the copy with what was copied. Only then may anyone be sent to erase the drive.
     public func prepareToErase(_ ready: @escaping @MainActor () -> Void) {
@@ -214,10 +214,10 @@ public enum FormatState: Sendable, Hashable {
             let activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Copying a drive")
             defer { ProcessInfo.processInfo.endActivity(activity) }
             let worker = Task.detached(priority: .userInitiated) { () -> FormatState in
-                var last = ContinuousClock.now - .seconds(1)
+                var last = Moment.now - .seconds(1)
                 do {
                     return try work { news in
-                        guard last.duration(to: .now) > .milliseconds(100) else { return }
+                        guard .now - last > Span.milliseconds(100) else { return }
                         last = .now
                         Task { @MainActor in if let self, self.turn == turn, self.state.isBusy { self.state = news } }
                     }

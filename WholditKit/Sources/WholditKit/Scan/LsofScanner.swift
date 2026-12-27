@@ -62,7 +62,7 @@ public struct LsofScanner: OpenFileScanning {
         return ScanResult(processes: inTrash, status: all.status)
     }
 
-    private func scan(_ arguments: [String], _ timeout: Duration) async -> ScanResult {
+    private func scan(_ arguments: [String], _ timeout: Span) async -> ScanResult {
         do {
             return Self.interpret(try await runner.run(URL(fileURLWithPath: "/usr/sbin/lsof"), ["-n", "-P", "-w"] + arguments, timeout: timeout))
         } catch is CancellationError {

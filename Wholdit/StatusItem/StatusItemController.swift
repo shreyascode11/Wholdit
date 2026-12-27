@@ -46,10 +46,10 @@ import WholditKit
     /// A template image, so macOS picks the colour that fits the menu bar.
     static func plunk() -> NSImage {
         let height: CGFloat = 17, scale = height / PlunkGrid.size.height
-        let shape = PlunkGrid.silhouette.applying(CGAffineTransform(scaleX: scale, y: scale)).cgPath
         let image = NSImage(size: NSSize(width: PlunkGrid.size.width * scale, height: height), flipped: true) { _ in
-            NSGraphicsContext.current?.cgContext.addPath(shape)
-            NSGraphicsContext.current?.cgContext.fillPath()
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            context.scaleBy(x: scale, y: scale)
+            PlunkGrid.drawSilhouette(in: context)
             return true
         }
         image.isTemplate = true

@@ -2,18 +2,18 @@ import SwiftUI
 import WholditKit
 
 /// Where someone is in the tour, and how hard they pull on Plunk.
-@MainActor @Observable final class TourState {
+@MainActor final class TourState: ObservableObject {
     enum Pull { case held, pulling, free }
-    private(set) var step = TourStep.hello
-    private(set) var pull = Pull.held
+    @Published private(set) var step = TourStep.hello
+    @Published private(set) var pull = Pull.held
     /// How far Plunk is pulled with the mouse, from 0 to 1. `nil` while nobody does.
-    private(set) var hand: Double?
+    @Published private(set) var hand: Double?
     /// The moment before a card comes off.
-    private(set) var isTugging = false
-    var topic = TourTopic.sleep
-    var practiceFailed = false
+    @Published private(set) var isTugging = false
+    @Published var topic = TourTopic.sleep
+    @Published var practiceFailed = false
     /// The menu bar has no room for the icon.
-    var isIconHidden = false
+    @Published var isIconHidden = false
 
     func go(to new: TourStep?) {
         guard let new else { return }
@@ -96,10 +96,10 @@ private struct TourLook {
 
 /// A stack of cards that are stuck to each other. The plunger takes them off one by one.
 struct TourView: View {
-    @Bindable var tour: TourState
-    let preferences: Preferences
+    @ObservedObject var tour: TourState
+    @ObservedObject var preferences: Preferences
     /// Only for Plunk: where it looks, and when it waves.
-    let panel: PanelState
+    @ObservedObject var panel: PanelState
     var onClose: () -> Void = {}
     var onPractice: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -122,15 +122,15 @@ struct TourView: View {
         }
         .animation(SceneView.standsStill ? nil : moves ? .spring(response: 0.5, dampingFraction: 0.74) : Theme.fade, value: tour.step)
         .padding(Self.margins)
-        .onContinuousHover { phase in
+        .onPointer { p in
             // `look` counts from the top of the normal window, where the scene is.
-            if case .active(let p) = phase { panel.look(at: CGPoint(x: p.x, y: p.y - Self.margins.top - 180 + Theme.topBar + panel.sceneHeight * 0.7), width: Self.size.width) } else { panel.look(at: nil, width: Self.size.width) }
+            panel.look(at: p.map { CGPoint(x: $0.x, y: $0.y - Self.margins.top - 180 + Theme.topBar + panel.sceneHeight * 0.7) }, width: Self.size.width)
         }
-        .onChange(of: tour.step) { _, new in
+        .onNew(tour.step) { new in
             if new == .ready { panel.greet() }
-            AccessibilityNotification.Announcement("\(Labels.tourProgress(new)). \(tour.title(of: new)). \(tour.text(of: new))").post()
+            announce("\(Labels.tourProgress(new)). \(tour.title(of: new)). \(tour.text(of: new))")
         }
-        .onChange(of: tour.pull) { _, new in if new == .free { preferences.pop(); AccessibilityNotification.Announcement("\(Labels.tourPulledTitle). \(Labels.tourPulledText)").post() } }
+        .onNew(tour.pull) { new in if new == .free { preferences.pop(); announce("\(Labels.tourPulledTitle). \(Labels.tourPulledText)") } }
     }
     private var moves: Bool { !reduceMotion && !SceneView.standsStill }
 }
@@ -145,16 +145,16 @@ private struct InStack: ViewModifier {
             .rotationEffect(.degrees(isGone && moves ? 10 : 0), anchor: .bottomTrailing)
             .offset(x: isGone && moves ? 60 : 0, y: isGone && moves ? -120 : 0)
             // Solid until it's out of the way, or its words would mix with those of the next card.
-            .animation(SceneView.standsStill ? nil : !moves ? Theme.fade : isGone ? .easeIn(duration: 0.16).delay(0.14) : .easeOut(duration: 0.1)) { $0.opacity(isGone || depth > 3 ? 0 : 1) }
+            .fades(to: isGone || depth > 3 ? 0 : 1, SceneView.standsStill ? nil : !moves ? Theme.fade : isGone ? .easeIn(duration: 0.16).delay(0.14) : .easeOut(duration: 0.1))
     }
 }
 
 /// One card.
 private struct TourPage: View {
     let step: TourStep
-    @Bindable var tour: TourState
-    let preferences: Preferences
-    let panel: PanelState
+    @ObservedObject var tour: TourState
+    @ObservedObject var preferences: Preferences
+    @ObservedObject var panel: PanelState
     /// Cards that wait below are empty, or Plunk would wave where nobody sees it.
     let isFilled: Bool
     let onClose: () -> Void
@@ -204,8 +204,8 @@ private struct TourPage: View {
         Color.clear.contentShape(.rect).frame(width: 330).padding(.top, step == .hello ? -44 : 40)
             .offset(x: step == .hello ? 0 : 110)
             .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .global).onChanged { tour.drag(hypot($0.translation.width, $0.translation.height)) }.onEnded { _ in tour.letGo() })
-            .onContinuousHover { phase in
-                if case .active = phase, tour.canBeGrabbed { (tour.hand == nil ? NSCursor.openHand : .closedHand).set() } else { NSCursor.arrow.set() }
+            .onPointer { point in
+                if point != nil, tour.canBeGrabbed { (tour.hand == nil ? NSCursor.openHand : .closedHand).set() } else { NSCursor.arrow.set() }
             }
             .accessibilityHidden(true) // the button does the same
     }
@@ -257,7 +257,7 @@ private struct TourPage: View {
             }
         case .ready:
             VStack(spacing: Theme.gap) {
-                if preferences.loginItem != .needsApproval, !isHidden { MenuBarPicture() } // no room for both
+                if preferences.loginItem != .needsApproval, preferences.loginItem != .byHand, !isHidden { MenuBarPicture() } // no room for both
                 GroupSurface { LoginRows(preferences: preferences) }.background(.black.opacity(0.3), in: .rect(cornerRadius: Theme.groupCorner)).frame(width: 470)
             }
             .font(Theme.body)
@@ -322,7 +322,7 @@ private struct MenuBarPicture: View {
     var body: some View {
         HStack(spacing: Theme.padding) {
             Image(nsImage: StatusItemController.plunk()).renderingMode(.template).foregroundStyle(Theme.tourInk).padding(.horizontal, Theme.tight * 2).padding(.vertical, 3).background(.white, in: .capsule)
-            Image(systemName: "wifi"); Image(systemName: "battery.75percent"); Image(systemName: "magnifyingglass"); Text(verbatim: "9:41")
+            Image(systemName: "wifi"); Image(systemName: "battery.75"); Image(systemName: "magnifyingglass"); Text(verbatim: "9:41")
         }
         .font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.55))
         .padding(.horizontal, Theme.gap).frame(height: 32).background(.black.opacity(0.25), in: .capsule)
@@ -363,7 +363,7 @@ private struct TourQuietStyle: ButtonStyle {
         @Environment(\.isFocused) private var isFocused
 
         var body: some View {
-            configuration.label.font(Theme.tourStrong).foregroundStyle(look.ink.opacity(isHovered ? 1 : 0.85)).underline(isHovered).padding(.horizontal, Theme.tight * 2).frame(minHeight: 44)
+            configuration.label.font(Theme.tourStrong).foregroundStyle(look.ink.opacity(isHovered ? 1 : 0.85)).underlined(isHovered).padding(.horizontal, Theme.tight * 2).frame(minHeight: 44)
                 .overlay { Capsule().strokeBorder(look.ink, lineWidth: 2).padding(.vertical, 6).opacity(isFocused ? 1 : 0) }
                 .opacity(configuration.isPressed ? 0.75 : 1).contentShape(.rect).onHover { isHovered = $0 }
         }
