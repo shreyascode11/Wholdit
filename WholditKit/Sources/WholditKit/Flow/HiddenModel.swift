@@ -87,7 +87,7 @@ public enum HiddenState: Sendable {
     private func verify(_ app: HiddenApp, _ before: Set<ProcessIdentity>, _ turn: Int) async {
         guard isCurrent(turn) else { return }
         let name = app.blocker.displayName
-        report = report.map { HiddenReport(apps: $0.apps.filter { $0.id != app.id }, isReliable: $0.isReliable) }
+        report = report.map { HiddenReport(apps: $0.apps.filter { $0.id != app.id }, isReliable: $0.isReliable, ended: $0.ended) }
         if app.blocker.isInvisible {
             try? await Task.sleep(for: recheck)
             guard isCurrent(turn) else { return }

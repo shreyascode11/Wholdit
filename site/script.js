@@ -210,3 +210,14 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
     outcome.replaceChildren('GitHub opened in a new tab. Send the report there. ', Object.assign(link, { textContent: "Didn't open? Try again" }), '.');
   });
 }
+
+// After a click on Download, the next thing people need is how to open it.
+{
+  const box = document.querySelector('#open-it');
+  document.querySelector('#download').addEventListener('click', () => {
+    box.classList.add('is-next');
+    box.querySelector('.started').textContent = 'Wholdit is downloading. Here is what to do next.';
+    box.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+    box.querySelector('h3').focus({ preventScroll: true });
+  });
+}

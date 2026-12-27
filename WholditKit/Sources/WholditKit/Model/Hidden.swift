@@ -14,10 +14,13 @@ public struct HiddenReport: Sendable {
     public let apps: [HiddenApp]
     /// `false` when macOS gave no answer, so an empty list means nothing.
     public let isReliable: Bool
+    /// Apps that macOS still lists as open although their program has ended. There is nothing to quit.
+    public var ended: [String] = []
 }
 
 /// Whose window it is, and where. Never its title or what is in it.
 struct WindowFacts: Sendable, Hashable {
     let owner: pid_t
     let frame: CGRect
+    var isOnScreen = false
 }

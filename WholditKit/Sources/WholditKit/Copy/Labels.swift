@@ -257,6 +257,7 @@ public enum Labels {
     public static let hidden = "Running without a window"
     public static let hiddenFailed = "Couldn't check for apps without a window"
     public static let noneHidden = "I didn't find any. An app that only hides its window isn't listed."
+    static let noOthersHidden = "I didn't find any others. An app that only hides its window isn't listed."
     private static func appName(_ b: Blocker) -> String { Sentences.clean(b.bundlePath.map(AppPath.appName) ?? b.displayName) }
     /// In the row on the start screen. Two names fit.
     public static func hiddenSummary(_ apps: [HiddenApp]) -> String {
@@ -265,8 +266,14 @@ public enum Labels {
     }
     public static func hiddenLine(_ r: HiddenReport?) -> String {
         guard let r else { return lookingForSleep }
-        return !r.isReliable ? "\(hiddenFailed)." : r.apps.isEmpty ? noneHidden : "Still open, even though you can't see them."
+        return !r.isReliable ? "\(hiddenFailed)." : r.apps.isEmpty ? (r.ended.isEmpty ? noneHidden : noOthersHidden) : "Still open, even though you can't see them."
     }
+    /// macOS closes some apps by itself when they have no window, and doesn't say so.
+    public static func hiddenEnded(_ r: HiddenReport?) -> String? {
+        guard let names = r?.ended, !names.isEmpty else { return nil }
+        return "\(list(names)) \(names.count == 1 ? "has" : "have") already closed, even if the Dock still shows \(names.count == 1 ? "it" : "them") as open."
+    }
+    public static let checkHidden = "Apps Without a Window…"
     public static func hiddenRowDetail(_ a: HiddenApp) -> String { "\(a.blocker.isInvisible ? "Works out of sight" : "No window"), open for \(Sentences.duration(a.age))" }
     public static func hiddenHeadline(_ b: Blocker) -> String { b.isInvisible ? "An invisible \(appName(b)) is running" : "\(appName(b)) has no window open" }
     static func invisibleScope(_ b: Blocker) -> String { "Only this copy closes, not the normal \(appName(b))." }

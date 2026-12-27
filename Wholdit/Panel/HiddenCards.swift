@@ -5,7 +5,7 @@ extension PanelView {
     /// Everything that is open without a window, one click away from the start screen.
     var hiddenPage: CardInfo {
         let report = hidden.report, isReliable = report?.isReliable != false, apps = report?.apps ?? []
-        return CardInfo(id: "hidden", scene: SceneSpec(.mac, mood: report == nil ? .looking : isReliable ? .idle : .sorry), headline: Labels.hidden, line: Labels.hiddenLine(report),
+        return CardInfo(id: "hidden", scene: SceneSpec(.mac, mood: report == nil ? .looking : isReliable ? .idle : .sorry), headline: Labels.hidden, line: Labels.hiddenLine(report), note: Labels.hiddenEnded(report), noteWarns: false,
                         list: apps.isEmpty ? nil : AnyView(GroupSurface { LongList(count: apps.count, most: 6) { ForEach(apps, content: hiddenRow) } }),
                         main: isReliable ? nil : CardAction(Labels.checkAgain) { hidden.refresh() }, back: { panel.showsHidden = false }, menu: [CardAction(Labels.refresh) { hidden.refresh() }])
     }

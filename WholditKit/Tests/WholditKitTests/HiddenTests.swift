@@ -7,7 +7,9 @@ struct FakeWindows: WindowReading {
     var apps: [pid_t] = []
     var list: [WindowFacts]?
     var screens = [CGRect(x: 0, y: 0, width: 1470, height: 956)]
+    var unfinished: [pid_t: String] = [:]
     func openApps() -> [pid_t] { apps }
+    func unfinishedApps() -> [pid_t: String] { unfinished }
     func windows() -> [WindowFacts]? { list }
     func displays() -> [CGRect] { screens }
 }
@@ -47,6 +49,26 @@ struct FakeWindows: WindowReading {
             w.list = [strip(4034), WindowFacts(owner: 4034, frame: frame), strip(22231)]
             #expect(await inspector(processes(), w).look().apps.map(\.blocker.quitTarget?.pid) == [87563, 22231], "\(frame)")
         }
+    }
+    /// As seen in Notes, Mail and a test app with nothing but a text field.
+    @Test func theHelpersOfATextFieldAreNoWindow() async {
+        var w = usual
+        let helpers = [500, 64].map { WindowFacts(owner: 4034, frame: CGRect(x: 0, y: 456, width: $0, height: $0)) }
+        w.list = (w.list ?? []) + helpers
+        #expect(await inspector(processes(), w).look().apps.count == 3)
+        for other in [WindowFacts(owner: 4034, frame: helpers[0].frame, isOnScreen: true), WindowFacts(owner: 4034, frame: CGRect(x: 200, y: 200, width: 500, height: 500))] {
+            w.list = usual.list! + [other]
+            #expect(await inspector(processes(), w).look().apps.map(\.blocker.quitTarget?.pid) == [87563, 22231])
+        }
+    }
+    /// macOS had closed Preview by itself, and went on listing it as an open app.
+    @Test func anAppThatMacOSClosedIsExplainedAndNeverOffered() async {
+        var w = usual
+        w.unfinished = [86901: "Preview", 4034: "Google Chrome"]
+        let r = await inspector(processes(), w).look()
+        #expect(r.ended == ["Preview"], "Chrome is still there, so it's only opening"); #expect(r.apps.count == 3)
+        #expect(Labels.hiddenEnded(r) == "Preview has already closed, even if the Dock still shows it as open.")
+        #expect(Labels.hiddenLine(HiddenReport(apps: [], isReliable: true, ended: ["Preview"])).contains("any others"))
     }
     @Test func menusOnASecondDisplayAreNoWindow() async {
         var w = usual

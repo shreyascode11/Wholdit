@@ -23,6 +23,7 @@ import WholditKit
             let report = await HiddenInspector().look()
             for a in report.apps { print("\(Labels.hiddenHeadline(a.blocker)). \(Labels.hiddenRowDetail(a))  [\(Labels.quitHidden(a.blocker)), \(a.blocker.quitTarget.map { String($0.pid) } ?? "-")]") }
             if !report.isReliable { print(Labels.hiddenFailed) } else if report.apps.isEmpty { print(Labels.noneHidden) }
+            if let ended = Labels.hiddenEnded(report) { print(ended) }
         case ("trash", nil, 1): show(await inspector.inspectTrash())
         case ("sounds", nil, 1):
             let sounds = SoundModel()

@@ -5,6 +5,8 @@ import Foundation
 protocol WindowReading: Sendable {
     /// Apps with an icon in the Dock that have finished opening.
     func openApps() -> [pid_t]
+    /// Apps with an icon in the Dock that count as not finished opening. macOS says the same about apps that it closed by itself.
+    func unfinishedApps() -> [pid_t: String]
     /// On every desktop, also minimised and hidden ones. `nil` when macOS gives no answer.
     func windows() -> [WindowFacts]?
     func displays() -> [CGRect]
@@ -26,11 +28,12 @@ public struct HiddenInspector: Sendable {
     }
 
     public func look() async -> HiddenReport {
+        let ended = windows.unfinishedApps().filter { processes.snapshot(of: $0.key) == nil }.values.sorted()
         let invisible = invisibleCopies(), seen = windows.windows(), displays = windows.displays()
-        guard let invisible, let seen, !seen.isEmpty, !displays.isEmpty else { return HiddenReport(apps: invisible.map(old) ?? [], isReliable: false) }
-        let withWindow = Set(seen.filter { !Self.isMenuBar($0.frame, displays) }.map(\.owner)), known = Set(invisible.flatMap(\.blocker.processes).map(\.pid))
+        guard let invisible, let seen, !seen.isEmpty, !displays.isEmpty else { return HiddenReport(apps: invisible.map(old) ?? [], isReliable: false, ended: ended) }
+        let withWindow = Set(seen.filter { !Self.isNoWindow($0, displays) }.map(\.owner)), known = Set(invisible.flatMap(\.blocker.processes).map(\.pid))
         let empty = windows.openApps().filter { !withWindow.contains($0) && !known.contains($0) }.compactMap(app)
-        return HiddenReport(apps: old(invisible) + old(empty), isReliable: true)
+        return HiddenReport(apps: old(invisible) + old(empty), isReliable: true, ended: ended)
     }
 
     /// Of any age. `nil` when macOS gives no answer.
@@ -51,8 +54,15 @@ public struct HiddenInspector: Sendable {
 
     /// Every app owns a few invisible strips as wide as a display, for its menus. Anything else counts as a window,
     /// also when it's closed and only kept in memory, because from outside that looks the same as a minimised one.
-    static func isMenuBar(_ frame: CGRect, _ displays: [CGRect]) -> Bool {
-        frame.height <= 50 && displays.contains { abs($0.minX - frame.minX) < 1 && abs($0.minY - frame.minY) < 1 && abs($0.width - frame.width) < 1 }
+    static func isNoWindow(_ window: WindowFacts, _ displays: [CGRect]) -> Bool {
+        let frame = window.frame
+        return displays.contains { display in
+            guard abs(display.minX - frame.minX) < 1 else { return false }
+            let isMenuBar = frame.height <= 50 && abs(display.minY - frame.minY) < 1 && abs(display.width - frame.width) < 1
+            // macOS makes these in every app where text was typed, and never shows them there.
+            let isTextHelper = !window.isOnScreen && [500, 64].contains(frame.width) && frame.width == frame.height && abs(display.maxY - 500 - frame.minY) < 1
+            return isMenuBar || isTextHelper
+        }
     }
 }
 
@@ -61,12 +71,16 @@ struct SystemWindows: WindowReading {
     func openApps() -> [pid_t] {
         NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && $0.isFinishedLaunching }.map(\.processIdentifier)
     }
+    func unfinishedApps() -> [pid_t: String] {
+        Dictionary(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && !$0.isFinishedLaunching && !$0.isTerminated }.map { ($0.processIdentifier, $0.localizedName ?? "") }, uniquingKeysWith: { a, _ in a })
+            .filter { !$0.value.isEmpty }
+    }
     func windows() -> [WindowFacts]? {
         (CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]])?.compactMap { window in
             guard let owner = window[kCGWindowOwnerPID as String] as? pid_t else { return nil }
             // Without a place it still counts as a window. It's better to miss an app than to say something wrong about it.
             let frame = (window[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
-            return WindowFacts(owner: owner, frame: frame ?? .infinite)
+            return WindowFacts(owner: owner, frame: frame ?? .infinite, isOnScreen: window[kCGWindowIsOnscreen as String] as? Bool ?? false)
         }
     }
     func displays() -> [CGRect] {

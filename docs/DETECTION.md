@@ -272,8 +272,10 @@ Two different things, and both need no permission:
 | What | How it is recognised |
 |---|---|
 | **An invisible copy** | The main program of an app (`X.app/Contents/MacOS/…`) with `--headless`, `--headless=…` or `-headless` in its arguments. Helpers, tools inside an app and plain programs don't count |
-| **An app with no window** | It has a Dock icon, has finished opening, and owns nothing in `CGWindowListCopyWindowInfo` except strips for its menus: as wide as a display, at its top, at most 50 pt high |
+| **An app with no window** | It has a Dock icon, has finished opening, and owns nothing in `CGWindowListCopyWindowInfo` except strips for its menus (as wide as a display, at its top, at most 50 pt high) and the helpers below |
 
+- Also no window: two squares of 500 and 64 pt that are never on screen, with their top 500 pt above the bottom left corner of a display. macOS makes them in every app where text is typed.
+- **An app can be listed as open after its program has ended.** macOS closes apps without a window by itself when they allow it (`NSSupportsAutomaticTermination`), and goes on listing them, with `isFinishedLaunching` false. When the PID is gone, say that it has already closed. There is nothing to quit.
 - Look at all windows, not only those on screen, or apps on other desktops and minimised ones would be listed.
 - **A closed window that the app keeps in memory looks like a minimised one.** Such an app isn't listed. So never say "every app has a window".
 - Nothing younger than a minute is listed. It may still be opening, or be in the middle of a short job.

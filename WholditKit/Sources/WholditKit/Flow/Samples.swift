@@ -217,7 +217,7 @@ extension HiddenModel {
         func report(_ apps: [HiddenApp], ok: Bool = true) -> HiddenReport { HiddenReport(apps: apps, isReliable: ok) }
         let usual = report([copy, normal, player])
         let states: [(String, HiddenState, HiddenReport?)] = [
-            ("hidden-list", .idle, usual), ("hidden-many", .idle, report([copy, normal, player] + (1...6).map { app("Music", "/System/Applications/Music.app", age: Double($0) * 400) })), ("hidden-none", .idle, report([])), ("hidden-failed", .idle, report([], ok: false)), ("hidden-loading", .idle, nil),
+            ("hidden-list", .idle, usual), ("hidden-many", .idle, report([copy, normal, player] + (1...6).map { app("Music", "/System/Applications/Music.app", age: Double($0) * 400) })), ("hidden-none", .idle, report([])), ("hidden-ended", .idle, HiddenReport(apps: [], isReliable: true, ended: ["Preview", "QuickTime Player", "Safari"])), ("hidden-list-ended", .idle, HiddenReport(apps: [copy, normal], isReliable: true, ended: ["Preview"])), ("hidden-failed", .idle, report([], ok: false)), ("hidden-loading", .idle, nil),
             ("hidden-copy", .shown(copy, note: nil), usual), ("hidden-window", .shown(player, note: nil), usual), ("hidden-again", .shown(app("Google Chrome", chrome, age: 3, invisible: true), note: Sentences.hiddenAgain(copy.blocker.displayName)), usual),
             ("hidden-waiting", .waiting(copy, stage: .asked), usual), ("hidden-slow", .waiting(copy, stage: .mayBeSaving), usual), ("hidden-force", .waiting(copy, stage: .canForce), usual), ("hidden-closed", .closed(copy.blocker.displayName), report([normal, player])),
         ]

@@ -4,6 +4,7 @@
 
 **New**
 - "Running without a window" lists apps that are open although you can't see them, and quits the one you choose. That includes invisible copies of Chrome and other apps, which tests and AI tools start and sometimes leave behind. The normal way to quit doesn't close those, so Wholdit asks them in the way they listen to.
+- It also names apps that macOS has already closed by itself, such as Preview, although the Dock can still show them as open.
 
 **Fixed**
 - When an invisible copy of an app held a port, a file or a drive, the button could quit the normal copy instead.

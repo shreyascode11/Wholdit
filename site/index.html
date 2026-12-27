@@ -172,16 +172,21 @@
     <div>
       <h2>Get Wholdit</h2>
       <p class="lead">Free, for macOS 14 or later, on Apple Silicon and Intel.</p>
-      <p class="actions"><a class="button" href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip">Download Wholdit</a></p>
+      <p class="actions"><a class="button" id="download" href="https://github.com/shreyascode11/Wholdit/releases/latest/download/Wholdit.zip">Download Wholdit</a></p>
       <p class="release"><!--release-->Version 0.5.0<!--/release--></p>
       <details class="news"><summary>What's new in <!--version-->0.5.0<!--/version--></summary><div tabindex="0" role="region" aria-label="What's new"><!--news--><p>Everything is in the <a href="https://github.com/shreyascode11/Wholdit/blob/main/CHANGELOG.md">changelog</a>.</p><!--/news--></div></details>
-      <h3>Opening it the first time</h3>
-      <p>macOS will say “Wholdit” Not Opened. That's because Wholdit isn't registered with Apple, which costs $99 a year. Nothing is broken, and it takes a minute:</p>
-      <ol class="steps">
-        <li>Open the download, and drag Wholdit into Applications.</li>
-        <li>Open Wholdit. When macOS warns you, click <strong>Done</strong>. Don't click the blue button, Move to Bin (or Trash): it throws Wholdit away.</li>
-        <li>Open <a href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security">Privacy &amp; Security</a> in System Settings. That link takes you there, and your browser may ask first. Scroll down and click <strong>Open Anyway</strong>. The button is there for about an hour. If it's gone, open Wholdit again first.</li>
-      </ol>
+      <div class="opening" id="open-it">
+        <p class="started" role="status"></p>
+        <h3 tabindex="-1">Opening it the first time</h3>
+        <p>macOS will say “Wholdit” Not Opened. Nothing is broken: it says so because Wholdit isn't registered with Apple, which costs $99 a year. You allow it once:</p>
+        <ol class="steps">
+          <li>Open <strong>Wholdit.zip</strong> in your Downloads, and drag Wholdit into <strong>Applications</strong>.</li>
+          <li>Open Wholdit. When the warning comes, click <span class="mac-button">Done</span>. The blue button, Move to Bin (or Trash), throws Wholdit away.</li>
+          <li>Open <a href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security">Privacy &amp; Security</a> in System Settings. That link takes you there, and your browser may ask first.</li>
+          <li>Scroll to the bottom, click <span class="mac-button">Open Anyway</span>, and confirm.</li>
+        </ol>
+        <p>No <strong>Open Anyway</strong>? It's there for about an hour after step 2. Open Wholdit again, and it comes back.</p>
+      </div>
       <p>macOS remembers this, but may ask again for a new version. Now look for the plunger in your menu bar. A short tour shows you around.</p>
       <details class="build"><summary>I'd rather build it myself</summary>
         <p>You need <a href="https://apps.apple.com/app/xcode/id497799835">Xcode</a> and <a href="https://brew.sh">Homebrew</a>. Paste this into Terminal:</p>

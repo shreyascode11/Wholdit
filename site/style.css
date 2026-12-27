@@ -162,6 +162,12 @@ pre { margin: 0; padding: 20px; padding-bottom: 72px; overflow-x: auto; border-r
 .steps li { padding-left: 6px; }
 .steps li + li { margin-top: 8px; }
 .steps li::marker { font: 700 1.1em var(--display); }
+.opening { --in: clamp(10px, 3vw, 20px); margin: 28px calc(-2px - var(--in)) 0; padding: 4px var(--in) 24px; border: 2px solid transparent; border-radius: 22px; scroll-margin-top: 24px; transition: border-color .25s ease-out, background .25s ease-out; }
+.opening h3 { margin-top: 20px; }
+.opening h3:focus { outline: none; }
+.opening.is-next { border-color: var(--teal); background: var(--field); }
+.started:empty { display: none; }
+.mac-button { display: inline-block; padding: 1px 12px; border-radius: 12px; border: 1px solid currentColor; font-weight: 700; white-space: nowrap; }
 .build { margin-top: 28px; border-top: 1px solid var(--line); }
 .build .code { margin-bottom: 20px; }
 details { border-bottom: 1px solid var(--line); }

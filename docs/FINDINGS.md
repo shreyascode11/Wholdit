@@ -335,6 +335,7 @@ Found on this Mac: two copies of Chrome, neither with a window. One had run for 
 | Can a closed window be told from a minimised one? | **No**, when the app keeps it in memory. Both are in the list and not on screen |
 | How long does the look take? | Well under half a second for the whole tool, start included |
 
-- Safari was listed with a Dock icon and no window, but had never finished opening (`isFinishedLaunching` false). Such apps are left out.
+- **macOS closes apps without a window by itself, and goes on listing them.** Preview and QuickTime Player were found without a window, and ten minutes later their programs had ended. `NSWorkspace` still had them as normal apps, with `isFinishedLaunching` false, and `lsappinfo` said `(terminated)`. Safari had been like that for days.
+- Notes, Mail and others own a square of 500 pt that is never on screen. A test app got one from a single text field, so it says nothing about a window.
 - Checked with the real code: a headless Chrome made for the test was found, closed and gone after 1.2 s, and both other copies were still there.
 - Not tested: Firefox and other apps with `--headless`, Edge, a second display, and Stage Manager.
