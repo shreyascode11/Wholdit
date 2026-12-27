@@ -1,5 +1,5 @@
 #!/bin/sh
-# Makes the file people download: build/release/Wholdit.zip
+# Makes the files people download: build/release/Wholdit.dmg, and Wholdit.zip with the same app
 #   scripts/release.sh --check   build and check only. Needs no Apple account
 #   scripts/release.sh --free    also needs none: signs with this Mac's own certificate, so Apple doesn't know the app,
 #                              and people have to allow it once under System Settings, Privacy & Security
@@ -53,12 +53,13 @@ VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Co
 grep -q "^## $VERSION" CHANGELOG.md || fail "CHANGELOG.md says nothing about $VERSION"
 echo "✓ Wholdit $VERSION runs on Apple Silicon and Intel, and passed every check"
 
-if [ "$1" = "--check" ]; then echo "Not signed for other Macs, so don't share this build."; exit 0; fi
+if [ "$1" = "--check" ]; then scripts/disk-image.sh "$APP" "$OUT/Wholdit.dmg"; echo "✓ The disk image has the same app"; echo "Not signed for other Macs, so don't share this build."; exit 0; fi
 
 if [ "$1" = "--free" ]; then
   ditto -c -k --keepParent "$APP" "$OUT/Wholdit.zip"
-  echo "✓ $OUT/Wholdit.zip"
-  shasum -a 256 "$OUT/Wholdit.zip"
+  scripts/disk-image.sh "$APP" "$OUT/Wholdit.dmg"
+  echo "✓ $OUT"
+  shasum -a 256 "$OUT/Wholdit.dmg" "$OUT/Wholdit.zip"
   exit 0
 fi
 
@@ -70,5 +71,6 @@ xcrun stapler validate "$APP"
 spctl --assess --type execute --verbose "$APP"
 rm "$OUT/upload.zip"
 ditto -c -k --keepParent "$APP" "$OUT/Wholdit.zip" # again, now with Apple's ticket inside
-echo "✓ $OUT/Wholdit.zip"
-shasum -a 256 "$OUT/Wholdit.zip"
+scripts/disk-image.sh "$APP" "$OUT/Wholdit.dmg"
+echo "✓ $OUT"
+shasum -a 256 "$OUT/Wholdit.dmg" "$OUT/Wholdit.zip"

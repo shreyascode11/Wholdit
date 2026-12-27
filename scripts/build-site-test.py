@@ -40,6 +40,35 @@ class Problems(unittest.TestCase):
         self.assertIn("Wrong name", self.show(issue(), events=(CONFIRMED, renamed(site.OWNER))))
 
 
+def rating(stars, by, number=1, **changes):
+    return issue(number=number, title=f"Rating: {stars} of 5", user={"login": by, "type": "User"}, labels=[]) | changes
+
+
+class Ratings(unittest.TestCase):
+    def test_without_any_it_says_so(self):
+        self.assertIn("No ratings yet", site.ratings([issue(user={"login": "a", "type": "User"}, labels=[])]))
+
+    def test_average_and_count(self):
+        page = site.ratings([rating(5, "a"), rating(4, "b"), rating(2, "c", state="closed")])
+        self.assertIn("<b>3.7</b>", page)
+        self.assertIn("3 ratings", page)
+        self.assertIn("1 rating<", site.ratings([rating(5, "a")]))
+
+    def test_one_for_each_person_and_the_newest_counts(self):
+        page = site.ratings([rating(1, "a", number=3), rating(5, "a", number=9), rating(1, "a", number=4)])
+        self.assertIn("<b>5.0</b>", page)
+        self.assertIn("1 rating<", page)
+
+    def test_leaves_out_the_maker_bots_and_spam(self):
+        for wrong in (rating(5, site.OWNER), rating(5, "x", user={"login": "x", "type": "Bot"}), rating(5, "x", labels=[{"name": "invalid"}]), rating(5, "x", pull_request={}), rating(5, "x", user=None)):
+            self.assertIn("No ratings yet", site.ratings([wrong]))
+
+    def test_only_the_number_is_used(self):
+        for title in ("Rating: 6 of 5", "Rating: 0 of 5", "My Rating: 5 of 5", "Rating: 55 of 5"):
+            self.assertIn("No ratings yet", site.ratings([rating(5, "a", title=title)]))
+        self.assertNotIn("script", site.ratings([rating(5, "<script>", title="Rating: 5 of 5 <script>alert(1)</script>")]))
+
+
 class News(unittest.TestCase):
     LOG = "# Changelog\n\n## 1.1.0 (soon)\n\n- Later\n\n## 1.0.0 (now)\n\nHello.\n\n**New**\n- One `a<b`\n- **Two**\n\n**Fixed**\n- Three\n\n## 0.9.0\n- Old\n"
 

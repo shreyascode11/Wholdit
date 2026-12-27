@@ -207,10 +207,10 @@ const stickOn = thing => still.matches || thing.animate([{ transform: 'translate
 
   onUnstuck = () => {
     const all = items.length + 1, done = unstuck.size, isAll = !at && done === all;
-    count.textContent = isAll ? `All ${all} unstuck. Your Mac next?` : `${done} of ${all} unstuck` + (at ? '' : '. One is left at the top.');
+    count.textContent = isAll ? `All ${all} unstuck. Your Mac next?` : `${done}\u00a0of\u00a0${all} unstuck` + (at ? '' : '. One is left at the top.');
     reset.hidden = !items.some(isOff);
     if (at) wear(document.querySelector('.demo .plunk svg'), 'calm');
-    else { wear(document.querySelector('.clerk svg'), 'happy'); hopper.querySelector('svg').removeAttribute('class'); }
+    else { wear(document.querySelector('#report-it .clerk svg'), 'happy'); hopper.querySelector('svg').removeAttribute('class'); }
   };
   document.querySelector('#stuck .lead').append(' Pull one off, or just click it.');
   wall.append(hopper);
@@ -234,9 +234,18 @@ const stickOn = thing => still.matches || thing.animate([{ transform: 'translate
   }
 }
 
-// Reports. The page has no server: GitHub opens with everything filled in, and the person sends it there.
+// The page has no server: GitHub opens with everything filled in, and the person sends it there.
+const openOnGitHub = (title, body, outcome, words) => {
+  const url = 'https://github.com/shreyascode11/Wholdit/issues/new?' + new URLSearchParams(body ? { title, body } : { title });
+  if (url.length > 7500) { outcome.textContent = 'This is too long for GitHub to take over. Please shorten it a little.'; return; }
+  const link = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' });
+  link.click();
+  outcome.replaceChildren(words + ' ', Object.assign(link, { textContent: "Didn't open? Try again" }), '.');
+};
+
+// Reports
 {
-  const box = document.querySelector('.paperwork'), form = box.querySelector('form'), outcome = box.querySelector('.outcome');
+  const box = document.querySelector('#report-it'), form = box.querySelector('form'), outcome = box.querySelector('.outcome');
   const $ = id => form.querySelector('#r-' + id), text = id => $(id).value.trim();
   const parts = { bug: form.querySelector('.for-bug'), idea: form.querySelector('.for-idea') };
   const kind = () => form.elements.kind.value;
@@ -274,12 +283,53 @@ const stickOn = thing => still.matches || thing.animate([{ transform: 'translate
     const [title, sections] = kind() === 'bug'
       ? [text('case') + ': ' + short(text('got')), [['What was stuck?', text('case')], ['What did you do, and what did you expect?', text('expected')], ['What did Wholdit say?', text('got')], ['Versions', `Wholdit ${text('version')}, macOS ${text('macos')}`]]]
       : ['Idea: ' + short(text('problem')), [['What were you stuck on?', text('problem')], ['What would have helped?', text('idea') || 'No answer']]];
-    const url = 'https://github.com/shreyascode11/Wholdit/issues/new?' + new URLSearchParams({ title, body: sections.map(([head, words]) => `### ${head}\n\n${words}`).join('\n\n') });
-    if (url.length > 7500) { outcome.textContent = 'This is too long for GitHub to take over. Please shorten it a little.'; return; }
-    const link = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' });
-    link.click();
-    outcome.replaceChildren('GitHub opened in a new tab. Send the report there. ', Object.assign(link, { textContent: "Didn't open? Try again" }), '.');
+    openOnGitHub(title, sections.map(([head, words]) => `### ${head}\n\n${words}`).join('\n\n'), outcome, 'GitHub opened in a new tab. Send the report there.');
   });
+}
+
+// Ratings: the same way, with the stars in the title. scripts/build-site.py counts them.
+{
+  const box = document.querySelector('#rate-it'), form = box.querySelector('form'), verdict = form.querySelector('.verdict'), clerk = box.querySelector('.clerk');
+  const words = ['', "It didn't help", 'Not great', "It's okay", 'Good', 'It got me unstuck'];
+  const wear = mood => { box.dataset.mood = mood; clerk.replaceChildren(document.querySelector(mood === 'calm' ? '.demo .plunk svg' : '#report-it .clerk svg').cloneNode(true)); };
+  const say = (text, isWrong) => { verdict.replaceChildren(...[text].flat()); verdict.classList.toggle('wrong', isWrong); };
+  box.querySelector('.without-script').hidden = true;
+  form.hidden = false;
+  wear('calm');
+  form.addEventListener('change', e => {
+    if (e.target.name !== 'stars') return;
+    const stars = +e.target.value;
+    wear(stars > 3 ? 'happy' : stars < 3 ? 'sorry' : 'calm');
+    say(stars > 3 ? `${stars} of 5. ${words[stars]}.` : [`${stars} of 5. ${words[stars]}. `, Object.assign(document.createElement('a'), { href: '#report', textContent: 'Tell what went wrong' }), ', so it can be fixed.'], false);
+    form.querySelector('.outcome').textContent = '';
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const stars = form.elements.stars.value;
+    if (!stars) { say('Please choose from 1 to 5 stars.', true); return form.elements.stars[0].focus(); }
+    openOnGitHub(`Rating: ${stars} of 5`, form.querySelector('#s-words').value.trim(), form.querySelector('.outcome'), 'GitHub opened in a new tab. Send your rating there. Thank you!');
+  });
+}
+
+// Questions: every word that is typed has to be in the question or its answer.
+{
+  const box = document.querySelector('.finder'), field = box.querySelector('input'), found = box.querySelector('.found');
+  const groups = [...document.querySelectorAll('.group')], all = groups.flatMap(group => [...group.querySelectorAll('details')]);
+  const plain = text => text.toLowerCase().replace(/[’‘]/g, "'");
+  const texts = new Map(all.map(item => [item, plain(`${item.textContent} ${item.dataset.words ?? ''}`)]));
+  box.hidden = false;
+  field.addEventListener('input', () => {
+    const words = plain(field.value).split(/[\s?,.!]+/).filter(Boolean), hits = all.filter(item => words.every(word => texts.get(item).includes(word)));
+    for (const item of all) { item.hidden = !hits.includes(item); item.open = words.length > 0 && hits.length === 1 && hits[0] === item; }
+    for (const group of groups) group.hidden = !group.querySelector('details:not([hidden])');
+    if (!words.length) found.textContent = '';
+    else if (hits.length) found.textContent = hits.length === 1 ? '1 answer' : `${hits.length} answers`;
+    else found.replaceChildren('Nothing about that yet. ', Object.assign(document.createElement('a'), { href: 'https://github.com/shreyascode11/Wholdit/issues/new?' + new URLSearchParams({ title: 'Question: ' + field.value.trim().slice(0, 200) }), target: '_blank', rel: 'noopener', textContent: 'Ask it on GitHub' }), '.');
+  });
+  // A link to a question opens it.
+  const openLinked = () => { const item = all.find(item => item.id && '#' + item.id === location.hash); if (item) { if (item.hidden) { field.value = ''; field.dispatchEvent(new Event('input')); } item.open = true; } };
+  addEventListener('hashchange', openLinked);
+  openLinked();
 }
 
 // After a click on Download, the next thing people need is how to open it. The film plays, and the step it shows lights up.
@@ -290,7 +340,11 @@ const stickOn = thing => still.matches || thing.animate([{ transform: 'translate
     steps.forEach((step, i) => step.classList.toggle('is-now', now >= +step.dataset.at && now < +(steps[i + 1]?.dataset.at ?? end)));
   };
   for (const event of ['timeupdate', 'seeked', 'ended']) film.addEventListener(event, mark);
-  document.querySelector('#download').addEventListener('click', () => {
+  const isMac = /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2; // an iPad says it's a Mac
+  for (const hint of document.querySelectorAll('.elsewhere')) hint.hidden = isMac;
+  for (const words of document.querySelectorAll('.on-mac')) words.hidden = !isMac;
+  for (const button of document.querySelectorAll('[data-download]')) button.addEventListener('click', () => {
+    if (!isMac) return;
     box.classList.add('is-next');
     box.querySelector('.started').textContent = 'Wholdit is downloading. Here is what to do next.';
     box.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });

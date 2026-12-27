@@ -236,6 +236,7 @@ Name the thing, say what it is doing, then offer the fix.
 One page in `site/`, in plain HTML, CSS and JavaScript. Open `site/index.html` through any small web server, for example `python3 -m http.server -d site`.
 
 - **The idea:** the message from macOS is stuck to the page. Pull it off with the plunger, and the answer from Wholdit is under it. The page is a stack of cards in the colours of the tour.
+- **One grid:** 1152 px, in two halves or three thirds with 48 px between them. Everything starts and ends on it. In a row of the wall, the pictures end on one line, so the titles start on one.
 - **The wall:** "What's stuck?" is seven things, each drawn the way people meet it: a message from macOS, one from Windows, a Terminal, a clock at night. Under each is the real answer. A click pulls it off, or a pull on Plunk, who goes to whatever is pointed at. The message at the top counts too, and even the headline gets its answer.
 - **The film** shows the way from the download to the first start, and plays after a click on Download. The step it shows lights up beside it. `node scripts/video/make.mjs <folder>` draws it from `scripts/video/scene.html`; then copy both files to `site/images`. When its times change, change `data-at` in `site/index.html` too.
 - **Only real pictures of the app.** Everything else is drawn, and the page says so about the film. They come from `--snapshots`, in light and dark, and are turned into WebP.
@@ -243,7 +244,10 @@ One page in `site/`, in plain HTML, CSS and JavaScript. Open `site/index.html` t
 - Headlines are in Baloo 2 (Open Font License, in `site/fonts`), text is in the system font.
 - It works with the keyboard, with a screen reader, without JavaScript, and with Reduce Motion.
 - It says only what is true today, also about the warning that macOS shows for a download.
+- **Download** is one click everywhere: every button is the file itself, and then the page goes to the film and the steps. On anything but a Mac it says that Wholdit needs one.
+- **Questions** are in four groups. The search looks for every word that is typed, in the question, its answer and `data-words`, which holds words that people use and the text doesn't.
+- **Ratings** go the same way as reports: GitHub opens with "Rating: 4 of 5" as the title. `build-site.py` uses only that number, one for each account, never the maker's own. What people write is behind a link, because it can be changed after anyone has checked it. Spam gets the label `invalid`. Without ratings the page says that there are none.
 - **Reports:** the form opens GitHub with everything filled in, and the person sends it there. Plunk looks worried until the form is complete.
-- **It keeps itself up to date.** `scripts/build-site.py` fills in the version, "What's new" (from `CHANGELOG.md`) and the known problems (from GitHub issues). `.github/workflows/website.yml` runs it after a change to the site, a release, or a confirmed report. `scripts/build-site.py build/site --sample` shows the page with made-up reports.
+- **It keeps itself up to date.** `scripts/build-site.py` fills in the version, "What's new" (from `CHANGELOG.md`) and the known problems (from GitHub issues). `.github/workflows/website.yml` runs it after a change to the site, a release, a confirmed report, or a rating. `scripts/build-site.py build/site --sample` shows the page with made-up reports.
 - **Titles of reports are written by strangers.** So only issues with the label `confirmed` are shown, their HTML is escaped, and when the writer changes the title later, it has to be confirmed again. `scripts/build-site-test.py` tests this.
 - The address is https://shreyascode11.github.io/Wholdit/

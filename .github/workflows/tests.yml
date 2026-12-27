@@ -67,4 +67,9 @@ jobs:
           name: pictures-${{ matrix.os }}
           path: pictures
           retention-days: 3
+      # The compiler that macOS 15 starts with is too old for the source. A newer one is there, too.
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)" && swift --version
       - run: scripts/test.sh
+      - name: What macOS says here
+        if: always()
+        run: netstat -anv -p tcp | head -8 # its columns change between versions, see NetstatParser

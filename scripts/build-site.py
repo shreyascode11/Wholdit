@@ -3,9 +3,10 @@
 
     scripts/build-site.py <folder>            asks GitHub for the newest release and the known problems
     scripts/build-site.py <folder> --sample   uses made-up ones, to see how the page looks
+    scripts/build-site.py <folder> --sample --unrated   the same, before anyone has rated it
 
 It fills the places between <!--name--> and <!--/name--> in site/index.html:
-version, release, news, problems. It also writes version.json, which tells the app
+version, size, date, news, problems, ratings. It also writes version.json, which tells the app
 what the newest version is. .github/workflows/website.yml runs it.
 """
 import html, json, os, pathlib, re, shutil, sys, urllib.request
@@ -14,6 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "shreyascode11/Wholdit"
 OWNER = REPO.split("/")[0]
 LABEL = "confirmed"  # only people who may write to the repo can set a label
+SPAM = "invalid"  # a rating with this label doesn't count
 
 
 def github(path):
@@ -73,6 +75,32 @@ def problems(issues, released, events):
     return f'<ul class="problems">{"".join(row for _, row in rows)}</ul>' if rows else '<p class="none">None right now.</p>'
 
 
+def ratings(issues):
+    """Everyone's stars. Only the number is taken from the title, so nothing that strangers write gets on the page."""
+    newest = {}
+    for issue in sorted(issues, key=lambda issue: issue["number"]):
+        stars, by = re.match(r"Rating: ([1-5]) of 5(?!\w)", issue["title"]), issue["user"] or {}
+        if stars and "pull_request" not in issue and by.get("type") == "User" and by["login"] != OWNER and SPAM not in [label["name"] for label in issue["labels"]]:
+            newest[by["login"]] = int(stars[1])
+    if not newest:
+        return '<p class="none">No ratings yet. Yours would be the first.</p>'
+    given, bars = list(newest.values()), []
+    for stars in range(5, 0, -1):
+        count = given.count(stars)
+        bars.append(f'<li><span>{stars} star{"s" * (stars > 1)}</span><svg aria-hidden="true"><rect width="100%" height="100%" rx="6"/><rect class="part" width="{100 * count / len(given):.0f}%" height="100%" rx="6"/></svg><span>{count}</span></li>')
+    return f'<p class="average"><b>{sum(given) / len(given):.1f}</b> out of 5</p><p class="from">From {len(given)} rating{"s" * (len(given) > 1)}</p><ul class="bars">{"".join(bars)}</ul>'
+
+
+def every_issue():
+    found = []
+    for number in range(1, 21):
+        page = github(f"issues?state=all&per_page=100&page={number}")
+        found += page
+        if len(page) < 100:
+            break
+    return found
+
+
 def fill(page, name, content):
     page, count = re.subn(rf"(<!--{name}-->).*?(<!--/{name}-->)", lambda m: m[1] + content + m[2], page, flags=re.S)
     if not count:
@@ -86,10 +114,14 @@ def main(folder, is_sample):
         issues = [{"number": 1, "title": "Names Finder when Photos is holding the drive", "state": "open"},
                   {"number": 2, "title": "A <b>very</b> long title about a port that was free again but was still listed", "state": "closed", "state_reason": "completed", "closed_at": "2027-01-02T10:00:00Z"}]
         events = lambda number: [{"event": "labeled", "label": {"name": LABEL}}]
+        rated = [{"number": n, "title": f"Rating: {stars} of 5", "user": {"login": f"sample-{n}", "type": "User"}, "labels": []} for n, stars in enumerate([5, 5, 4, 5, 2])]
+        if "--unrated" in sys.argv:
+            rated = []
     else:
         release = github("releases/latest")
         issues = github(f"issues?labels={LABEL}&state=all&per_page=50")
         events = lambda number: github(f"issues/{number}/events?per_page=100")
+        rated = every_issue()
     version = release["tag_name"].removeprefix("v")
     if not re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,4}){1,2}", version):  # the same rule as AppVersion in the app
         raise SystemExit(f"{version} is no version that the app understands")
@@ -97,7 +129,9 @@ def main(folder, is_sample):
     page, changelog = (ROOT / "site/index.html").read_text(), (ROOT / "CHANGELOG.md").read_text()
     date = re.search(rf"^## {re.escape(version)} \((\d.*?)\)", changelog, re.M)
     page = fill(page, "version", html.escape(version))
-    page = fill(page, "release", f"Version {html.escape(version)}, {size / 1e6:.1f} MB" + (f", from {html.escape(date[1])}" if date else ""))
+    page = fill(page, "size", f"{size / 1e6:.1f} MB")
+    page = fill(page, "date", f", from {html.escape(date[1])}" if date else "")
+    page = fill(page, "ratings", ratings(rated))
     page = fill(page, "news", news(changelog, version))
     known = problems(issues, release["published_at"], events)
     page = fill(page, "problems", known)

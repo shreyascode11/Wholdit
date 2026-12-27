@@ -1,4 +1,4 @@
-# Publishes the website when something on it changes: its files, a release, or a confirmed report.
+# Publishes the website when something on it changes: its files, a release, a confirmed report, or a rating.
 name: Website
 on:
   push:
@@ -7,7 +7,7 @@ on:
   release:
     types: [published, edited]
   issues:
-    types: [labeled, unlabeled, edited, closed, reopened, deleted]
+    types: [opened, labeled, unlabeled, edited, closed, reopened, deleted]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,8 +29,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
   publish:
-    # Anyone can write a report. Only confirmed ones are on the website.
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'confirmed') || github.event.label.name == 'confirmed')
+    # Anyone can write a report. Only confirmed ones are on the website. Of a rating, only the stars are used.
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'confirmed') || github.event.label.name == 'confirmed' || startsWith(github.event.issue.title, 'Rating: '))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
