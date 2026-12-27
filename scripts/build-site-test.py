@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for build-site.py. Titles come from strangers, so they are the interesting part."""
-import contextlib, importlib.util, io, json, pathlib, tempfile, unittest
+import contextlib, importlib.util, io, json, pathlib, re, tempfile, unittest
 
 spec = importlib.util.spec_from_file_location("site", pathlib.Path(__file__).with_name("build-site.py"))
 site = importlib.util.module_from_spec(spec)
@@ -81,6 +81,13 @@ class News(unittest.TestCase):
 
 
 class Version(unittest.TestCase):
+    def test_each_topic_says_how_many_questions_it_has(self):
+        page = (site.ROOT / "site/index.html").read_text()
+        topics = re.split(r'<details class="group">', page.split('id="rate"')[0])[1:]
+        self.assertEqual(len(topics), 4)
+        for topic in topics:
+            self.assertIn(f'>{topic.count("<details")} questions<', topic)
+
     def test_a_changed_file_gets_a_new_address(self):
         with tempfile.TemporaryDirectory() as folder:
             style, page = pathlib.Path(folder, "style.css"), '<link href="style.css"> <a href="https://example.com/style.css">'

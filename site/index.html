@@ -247,8 +247,8 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
     </div>
     <div class="halves answers">
       <div class="column">
-      <div class="group">
-        <h3>Installing</h3>
+      <details class="group">
+        <summary class="topic"><h3>Installing</h3> <span class="count">8 questions</span></summary>
         <details id="q-warning" data-words="gatekeeper unidentified developer safe virus malware not opened blocked trust"><summary>Why does macOS warn me about it?</summary><p>Apple warns about every app whose maker isn't registered there. That costs $99 a year, and Wholdit is free. The warning doesn't mean that anything was found. All of the code is open, so anyone can check it, or build the app from it.</p></details>
         <details><summary>Where is the Open Anyway button?</summary><p>In System Settings, under Privacy &amp; Security, at the very bottom. It's there for about an hour after macOS refused to open Wholdit. If it's gone, open Wholdit again, click Done, and look once more. Your Mac may ask for your password.</p></details>
         <details><summary>I clicked Move to Bin. What now?</summary><p>Nothing is lost. Download Wholdit again, and click Done the next time.</p></details>
@@ -257,19 +257,19 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
         <details data-words="uninstall delete deinstall quit"><summary>How do I remove it?</summary><p>Right-click the plunger in the menu bar, choose Quit Wholdit, and drag the app from Applications to the Trash. All that stays is a tiny file with your settings: dev.wholdit.Wholdit.plist, in the folder Library, Preferences.</p></details>
         <details data-words="price cost money pay free"><summary>What does it cost?</summary><p>Nothing. There's no account and nothing to buy. The code is open, under the MIT license.</p></details>
         <details><summary>Why isn't it on the App Store?</summary><p>Apps from there may not look at other apps or quit them, and that's what Wholdit is for.</p></details>
-      </div>
-      <div class="group">
-        <h3>Safety and privacy</h3>
+      </details>
+      <details class="group">
+        <summary class="topic"><h3>Safety and privacy</h3> <span class="count">5 questions</span></summary>
         <details><summary>Will I lose unsaved work?</summary><p>Not from a normal quit: the app asks you to save, as if you had quit it yourself, and Wholdit waits. A force quit can lose work. That's why it comes last, and says so.</p></details>
         <details><summary>Can it delete my files?</summary><p>No. It removes what is in the way, and the deleting is up to you. It never erases a drive either. For a drive that should work on Windows, it copies your files first, and you erase the drive yourself in Disk Utility.</p></details>
         <details><summary>What permissions does it need?</summary><p>None to start. macOS may ask once before Wholdit looks at a drive or folder that you gave it. Accessibility is optional, and only for finding a browser tab. It never asks for your password, the microphone or Full Disk Access.</p></details>
         <details data-words="privacy tracking internet online data spy"><summary>Does it collect anything about me?</summary><p>No. There's no account and no tracking, and what it saw is gone when you quit it. Once a day it asks this website for the newest version number, and you can switch that off in its Settings. As with any website, GitHub, which runs it, sees your internet address.</p></details>
         <details><summary>Are there things it won't close?</summary><p>Yes: Finder and the other parts of macOS, programs of other users, and engines such as Docker. It tells you what holds the file, the drive or the port, and what you can do yourself.</p></details>
-      </div>
+      </details>
       </div>
       <div class="column">
-      <div class="group">
-        <h3>Using it</h3>
+      <details class="group">
+        <summary class="topic"><h3>Using it</h3> <span class="count">8 questions</span></summary>
         <details data-words="icon plunger missing gone hidden notch find"><summary>I opened it. Where is it?</summary><p>In the menu bar, at the top right of your screen: look for a small plunger. If the menu bar is full, macOS hides it. Then just open Wholdit again, and its window appears.</p></details>
         <details><summary>How do I ask it something?</summary><p>Click the plunger, and it shows what is happening now. Or drop a drive, a file or a folder on it. Or right-click something in Finder, and choose Check with Wholdit.</p></details>
         <details><summary>Does it have to be open all the time?</summary><p>Only if it should notice by itself when Finder can't eject a drive. For that, switch on Open Wholdit when I log in, in its Settings. Otherwise, open it when something is stuck.</p></details>
@@ -278,14 +278,14 @@ open "$(scripts/build-app.sh | tail -1)"</code></pre><button class="copy" type="
         <details><summary>Does it work with Safari and Firefox?</summary><p>It names them when they make a sound or hold a file. It can find the tab that is playing only in Brave, Chrome, Edge and Chromium.</p></details>
         <details><summary>How do I open a Windows drive on my Mac, or the other way round?</summary><p>Connect the drive and drop it on Wholdit. It says where the drive works and why, and can change it so that it works on both. You need as much free space on your Mac as the files on the drive take.</p></details>
         <details><summary>Which languages does it speak?</summary><p>Only English, so far.</p></details>
-      </div>
-      <div class="group">
-        <h3>Help</h3>
+      </details>
+      <details class="group">
+        <summary class="topic"><h3>Help</h3> <span class="count">4 questions</span></summary>
         <details><summary>It named the wrong app. What should I do?</summary><p>Please <a href="#report">report it</a>. That's the most important kind of bug. Tell what you did and the exact words that Wholdit showed.</p></details>
         <details><summary>It asks for Accessibility, but that's on already</summary><p>The switch may belong to an older version. In System Settings, under Privacy &amp; Security and then Accessibility, select Wholdit, click the minus button, and press Give Permission… in Wholdit again.</p></details>
         <details><summary>Can I help?</summary><p>Yes. <a href="#rate">Rate it</a>, tell someone whose drive is stuck, or <a href="https://github.com/shreyascode11/Wholdit/blob/main/CONTRIBUTING.md">change the code</a>.</p></details>
         <details><summary>Why a plunger?</summary><p>That's Plunk. A plunger has one job: getting things unstuck.</p></details>
-      </div>
+      </details>
       </div>
     </div>
   </div>
