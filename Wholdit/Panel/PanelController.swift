@@ -47,6 +47,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
     private let sensors: SensorModel
     private let update: UpdateModel
     private var freshness: Task<Void, Never>?
+    private var closing: Task<Void, Never>?
     private let host: FirstClickHost
     private var heightBeforeDrag: CGFloat = 0
     /// The window opened or closed.
@@ -75,6 +76,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         state.onLayout = { [weak self] in Task { self?.fit() } }
         state.onResult = { [weak self] in self?.comeBack() }
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(otherAppCameForward), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(anAppClosed), name: NSWorkspace.didTerminateApplicationNotification, object: nil)
         panel.delegate = self
         panel.cardChangedAt = { [state] in state.cardChangedAt }
         panel.title = "Wholdit"
@@ -267,11 +269,26 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         freshness = Task { [weak self] in
             while (try? await Task.sleep(for: .seconds(10))) != nil {
                 guard let self, self.panel.isVisible else { return }
-                if self.sleep.state.isIdle { self.sleep.refresh() }
-                if self.hidden.state.isIdle { self.hidden.refresh() }
-                if self.sensors.state.isIdle { self.sensors.tick() }
-                self.sounds.updateAges()
-                self.focus.updateAges()
+                self.lookAgain()
+            }
+        }
+    }
+    private func lookAgain() {
+        if sleep.state.isIdle { sleep.refresh() }
+        if hidden.state.isIdle { hidden.refresh() }
+        if sensors.state.isIdle { sensors.tick() }
+        sounds.updateAges()
+        focus.updateAges()
+    }
+    /// What has closed leaves the list right away, not at the next look.
+    @objc private func anAppClosed() {
+        guard panel.isVisible else { return }
+        closing?.cancel()
+        closing = Task { [weak self] in
+            // Once for the app, and once for what macOS writes down a moment later.
+            for wait in [0.3, 1.5] {
+                guard (try? await Task.sleep(for: .seconds(wait))) != nil, let self, self.panel.isVisible else { return }
+                self.lookAgain()
             }
         }
     }

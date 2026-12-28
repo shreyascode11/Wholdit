@@ -4,10 +4,11 @@
 
 **New**
 - **The light is on. Who's watching?** Wholdit names the app that uses your camera or microphone, or captures your screen, and since when. That is what the green, orange or purple dot in the menu bar stands for. One button quits the app, and then Wholdit checks that the camera is really off.
-- "Camera, Microphone, Screen…" in the **…** menu answers at any time, also with "Nobody".
+- "Camera, Microphone, Screen…" in the **…** menu answers at any time, also with "Nobody". It names what used them in the last 2 minutes, too.
 - Wholdit never opens your camera or microphone for this, so it needs no permission. It reads what macOS writes down about its own dots.
 
 **Fixed**
+- An app that you quit leaves the first screen at once. Before, its sounds stayed for 2 minutes, and so did an app that had jumped to the front.
 - Safari's icon could have a small arrow on it, like a shortcut.
 
 ## 0.8.0 (27 December 2026)

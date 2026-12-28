@@ -27,7 +27,7 @@ extension PanelView {
     private var heard: [SoundMaker] { Array((sounds.report?.makers ?? []).prefix(3)) }
     private var portsInUse: PortList? { ports.list.flatMap { $0.isReliable && $0.mine.isEmpty ? nil : $0 } }
     private var hasRows: Bool {
-        !model.drives.isEmpty || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || sensors.report?.uses.isEmpty == false || !heard.isEmpty || portsInUse != nil || isLooking || hidden.report.map { !$0.isReliable || !$0.apps.isEmpty || !$0.ended.isEmpty } == true
+        !model.drives.isEmpty || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || sensors.report?.on.isEmpty == false || !heard.isEmpty || portsInUse != nil || isLooking || hidden.report.map { !$0.isReliable || !$0.apps.isEmpty || !$0.ended.isEmpty } == true
             || sleep.report.map { !$0.isReliable || Labels.sleepNote($0) != nil } == true || sounds.report?.isReliable == false
     }
 
@@ -45,7 +45,8 @@ extension PanelView {
         ForEach(focus.jumps) { jump in
             RowButton(name: Sentences.clean(jump.blocker.displayName), detail: Labels.focusRowDetail(jump)) { BlockerIcon(blocker: jump.blocker, size: Theme.rowIcon) } run: { focus.open(jump) }
         }
-        ForEach(sensors.report?.uses ?? [], content: sensorRow)
+        // Only what is on. What was on a moment ago is on the page in the menu.
+        ForEach(sensors.report?.on ?? [], content: sensorRow)
         ForEach(awake) { holder in
             RowButton(name: Sentences.clean(holder.blocker.displayName), detail: Labels.sleepRowDetail(holder)) { BlockerIcon(blocker: holder.blocker, size: Theme.rowIcon) } run: { sleep.open(holder) }
         }

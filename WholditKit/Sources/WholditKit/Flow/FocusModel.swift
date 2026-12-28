@@ -29,8 +29,8 @@ public enum FocusState: Sendable {
 
     private struct Seen { let key: String; var blocker: Blocker; var dates: [Date]; var whileTyping: Bool }
     private static let window: TimeInterval = 3600
-    /// How long a jump stays on the list. It is counted for the whole hour anyway, in case the app does it again.
-    private static let onceStays: TimeInterval = 600, closedStays: TimeInterval = 120
+    /// How long a jump stays on the list. An app that has closed leaves it at once. It is counted for the whole hour anyway, in case the app does it again.
+    private static let onceStays: TimeInterval = 600
 
     private let input: any InputReading
     private let processes: any ProcessInspecting
@@ -109,10 +109,10 @@ public enum FocusState: Sendable {
             return entry.dates.isEmpty ? nil : entry
         }
         jumps = seen.compactMap { entry in
-            let isRunning = entry.blocker.processes.contains { processes.snapshot(of: $0.pid)?.identity.startSeconds == $0.startSeconds }
+            guard entry.blocker.processes.contains(where: { processes.snapshot(of: $0.pid)?.identity.startSeconds == $0.startSeconds }) else { return nil }
             let age = max(0, now.timeIntervalSince(entry.dates.last ?? now))
-            guard age < (!isRunning ? Self.closedStays : entry.dates.count == 1 ? Self.onceStays : Self.window) else { return nil }
-            return FocusJump(blocker: entry.blocker, count: entry.dates.count, age: age, whileTyping: entry.whileTyping, hasClosed: !isRunning)
+            guard age < (entry.dates.count == 1 ? Self.onceStays : Self.window) else { return nil }
+            return FocusJump(blocker: entry.blocker, count: entry.dates.count, age: age, whileTyping: entry.whileTyping)
         }
     }
 

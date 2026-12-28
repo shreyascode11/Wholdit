@@ -80,13 +80,11 @@ final class FakeInput: InputReading {
         clock.withLock { $0 += 1300 }
         m.updateAges(); #expect(m.jumps.isEmpty, "only the last hour")
     }
-    @Test func anAppThatClosedLeavesTheListSoonButIsStillCounted() async {
+    @Test func anAppThatClosedLeavesTheListAtOnceButIsStillCounted() async {
         let clock = OSAllocatedUnfairLock(initialState: Self.now), (m, p) = model(clock: clock), zoom = p.snapshot(of: 50)
         await m.cameForward(50)?.value
-        p.set(50, nil); clock.withLock { $0 += 119 }
-        m.updateAges(); #expect(m.jumps.count == 1, "long enough to read who it was")
-        clock.withLock { $0 += 2 }
-        m.updateAges(); #expect(m.jumps.isEmpty)
+        #expect(m.jumps.count == 1)
+        p.set(50, nil); m.updateAges(); #expect(m.jumps.isEmpty)
         p.set(50, zoom); await m.cameForward(60)?.value; clock.withLock { $0 += 61 }; await m.cameForward(50)?.value
         #expect(m.jumps.first { $0.blocker.displayName == "Zoom" }?.count == 2)
     }
@@ -98,8 +96,9 @@ final class FakeInput: InputReading {
     @Test func theNextAppAfterOneClosedIsNoThief() async {
         let (m, p) = model()
         await m.cameForward(60)?.value
-        let task = m.cameForward(50); p.set(60, nil); await task?.value
         #expect(m.jumps.map(\.blocker.displayName) == ["Pages"])
+        let task = m.cameForward(50); p.set(60, nil); await task?.value
+        m.updateAges(); #expect(m.jumps.isEmpty)
     }
     @Test func steppingBackIsNotAnotherJumpButComingAgainIs() async {
         let (m, _) = model()
@@ -107,14 +106,6 @@ final class FakeInput: InputReading {
         #expect(m.jumps.map(\.count) == [1, 1])
         await m.cameForward(50)?.value
         #expect(m.jumps.first?.blocker.displayName == "Zoom"); #expect(m.jumps.first?.count == 2)
-    }
-    @Test func anAppThatClosedStaysOnTheListWithoutAQuitButton() async throws {
-        let (m, p) = model()
-        await m.cameForward(50)?.value; #expect(m.jumps[0].quitTarget != nil)
-        p.set(50, nil); m.updateAges()
-        let jump = try #require(m.jumps.first)
-        #expect(jump.quitTarget == nil); #expect(Labels.focusExplain(jump).hasSuffix("It has closed since then."))
-        m.open(jump); m.quit(); #expect(m.state.waitStage == nil)
     }
     @Test func theLockScreenAndWholditItselfAreLeftOut() async {
         let (m, _) = model()

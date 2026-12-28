@@ -162,6 +162,7 @@ It is a stack of cards that are stuck to each other, and the plunger takes them 
 ```
 
 - One group of rows, 48 pt each, with only what is happening now: drives, who uses the camera, the microphone or the screen, what jumped to the front, what keeps the Mac awake, sounds, apps without a window, ports. Nothing to show means no row.
+- **What has closed isn't listed.** When an app closes, its rows go within a second. Only a notification stays for 2 minutes, because its app may not have been open at all.
 - Drives have an **Eject** button. All other rows can be clicked anywhere and show a chevron. Clicking a row never closes anything.
 - A new version of Wholdit is the last row, with **Get It**. Last, so that it never moves something that is about to be clicked. No badge, no window of its own, and no sound: it isn't what people opened Wholdit for.
 - A check that failed has a row that says so. "Couldn't check" must never look like "nothing".

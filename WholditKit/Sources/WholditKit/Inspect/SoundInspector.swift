@@ -15,6 +15,7 @@ struct SoundInspector: Sendable {
     /// Listens for "Siri" whenever anything plays, and counts as playing itself.
     private static let siriListener = "corespeechd"
 
+    /// What has closed isn't listed: it can't make a sound any more, and there is nothing left to do about it.
     func report(_ logged: [LoggedSound]?) -> SoundReport {
         let now = now(), heard = hearing.heard(), oldest = now.addingTimeInterval(-SoundLog.window)
         var found: [(maker: SoundMaker, key: String)] = []
@@ -25,8 +26,9 @@ struct SoundInspector: Sendable {
             found.append((maker, "\(kind) \(blocker?.isInvisible == true) \(blocker?.bundlePath ?? blocker?.displayName ?? "")"))
         }
         for sound in heard {
-            guard let p = sound.process else { add(nil, .player, sound.end); continue }
-            if p.identity.pid == ownPID { continue }
+            guard let p = sound.process else { if sound.end == nil { add(nil, .player, nil) }; continue }
+            // Of an app, its main process counts. The helper that played often ends by itself.
+            if p.identity.pid == ownPID || !resolver.isRunning(p.quitTarget ?? p.identity) { continue }
             if Self.isSiri(p) { continue }
             if p.identity.executablePath == Self.helper {
                 // Only when the log can't explain it. Then something was heard, but we don't know from whom.
@@ -39,7 +41,7 @@ struct SoundInspector: Sendable {
                 let path = notification.app.flatMap(findApp)
                 add(path.map { Blocker(id: UUID(), displayName: AppPath.appName($0), kind: .app, processes: [], evidence: [], quitTarget: nil, host: nil, bundlePath: $0) },
                     .notification, sound.date, app: path == nil ? nil : notification.app)
-            } else { add(maker(of: sound), .short, sound.date) }
+            } else if let maker = maker(of: sound) { add(maker, .short, sound.date) }
         }
         var seen: Set<String> = []
         let makers = found.sorted { ($0.maker.isPlaying ? -1 : $0.maker.age) < ($1.maker.isPlaying ? -1 : $1.maker.age) }.filter { seen.insert($0.key).inserted }.map(\.maker)
@@ -56,10 +58,8 @@ struct SoundInspector: Sendable {
     private func blocker(_ p: ResolvedProcess) -> Blocker {
         Blocker(id: UUID(), displayName: p.displayName, kind: p.kind, processes: [p.identity], evidence: [], quitTarget: p.quitTarget, host: p.host, bundlePath: p.bundlePath, isInvisible: p.isInvisible)
     }
-    /// The number in the log can belong to a newer program by now. A name with 16 letters may be cut off.
+    /// `nil` when it has closed. The number in the log can belong to a newer program by now.
     private func maker(of sound: LoggedSound) -> Blocker? {
-        if let p = resolver.resolve(sound.pid), TimeInterval(p.identity.startSeconds) <= sound.date.timeIntervalSince1970 { return blocker(p) }
-        guard !sound.name.isEmpty, sound.name.utf8.count < 16 else { return nil }
-        return Blocker(id: UUID(), displayName: ProcessNames.soundTool(sound.name) ?? sound.name, kind: .unknown, processes: [], evidence: [], quitTarget: nil, host: nil, bundlePath: nil)
+        resolver.resolve(sound.pid).flatMap { TimeInterval($0.identity.startSeconds) <= sound.date.timeIntervalSince1970 ? blocker($0) : nil }
     }
 }

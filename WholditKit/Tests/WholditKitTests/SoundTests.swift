@@ -110,17 +110,31 @@ final class SlowSoundLog: SoundLogReading {
         #expect(names(look([beep], [LoggedSound(date: old, pid: 10, name: "Player")])) == ["Player"])
         for log in [nil, []] as [[LoggedSound]?] { let r = look([beep], log); #expect(names(r) == ["A short sound"]); #expect(Labels.soundDetail(r.makers[0]) == "Just now. macOS doesn't say whose") }
     }
-    @Test func aClosedProgramKeepsItsNameOnlyWhenItIsWhole() {
-        func name(_ n: String, pid: pid_t = 77) -> String { names(look([], [LoggedSound(date: ago(100), pid: pid, name: n)]))[0] }
-        #expect(name("osascript") == "osascript"); #expect(name("screencapture") == "Screenshot")
-        #expect(name("com.apple.PassKi") == "A short sound", "cut off"); #expect(name("") == "A short sound")
+    /// The owner closed Photo Booth and still saw it twice: once for its shutter, once for the speakers.
+    @Test func whatHasClosedIsNotListed() throws {
+        let table = FakeProcesses(Self.processes), apps = FakeApps([10: AppInfo(name: "Player", bundlePath: "/Applications/Player.app", isRegular: true)])
+        let resolver = ProcessResolver(processes: table, apps: apps, guard: ProcessGuard(userID: 501, ownPID: 999))
+        let sounds = [heard(10, 50, 40), heard(12, 5, 2), HeardSound(process: nil, start: ago(5), end: ago(4))], log = [LoggedSound(date: ago(30), pid: 10, name: "Player"), LoggedSound(date: ago(20), pid: 77, name: "osascript")]
+        func now() -> SoundReport { SoundInspector(hearing: FakeHearing(sounds, since: ago(9999)), log: FakeSoundLog(reply: log), resolver: resolver, findApp: { _ in nil }, ownPID: 999, now: { Self.now }).report(log) }
+        #expect(names(now()) == ["afplay", "Player", "Player"])
+        table.set(12, nil); #expect(names(now()) == ["Player", "Player"], "a tool that has finished")
+        table.set(10, nil); #expect(now().makers.isEmpty, "an app that was quit"); #expect(now().isReliable)
+        table.set(10, ProcessSnapshot(identity: ProcessIdentity(pid: 10, startSeconds: 1_799_999_999, startMicroseconds: 0, executablePath: "/Applications/Player.app/Contents/MacOS/Player", userID: 501), parentPID: 1))
+        #expect(now().makers.isEmpty, "opened again, and quiet since then")
+    }
+    /// Browsers and others end the helper that played, and stay open themselves.
+    @Test func anAppStaysListedWhenOnlyItsHelperHasEnded() {
+        let table = FakeProcesses(Self.processes), apps = FakeApps([10: AppInfo(name: "Player", bundlePath: "/Applications/Player.app", isRegular: true)]), sound = heard(11, 50, 40)
+        table.set(11, nil)
+        let i = SoundInspector(hearing: FakeHearing([sound], since: nil), log: FakeSoundLog(reply: nil), resolver: ProcessResolver(processes: table, apps: apps, guard: ProcessGuard(userID: 501, ownPID: 999)), findApp: { _ in nil }, ownPID: 999, now: { Self.now })
+        #expect(names(i.report([])) == ["Player"])
     }
     /// The process table starts everything at second 1000, long before `now`. A sound from before that belongs to someone else.
     @Test func aReusedNumberIsNotTheMaker() {
         let early = Date(timeIntervalSince1970: 900)
         let r = SoundInspector(hearing: FakeHearing([], since: nil), log: FakeSoundLog(reply: nil), resolver: Self.resolver, findApp: { _ in nil }, ownPID: 999, now: { early })
             .report([LoggedSound(date: early, pid: 10, name: "Older")])
-        #expect(names(r) == ["Older"]); #expect(r.makers[0].showTarget == nil)
+        #expect(r.makers.isEmpty)
     }
     @Test func notificationsLeadToTheirSettings() throws {
         func note(_ app: String?) -> LoggedSound { LoggedSound(date: ago(100), pid: 5, name: "NotificationCent", notification: .init(app: app)) }
@@ -178,5 +192,8 @@ final class SlowSoundLog: SoundLogReading {
         guard out.outcome == .exited(0) else { return } // nothing to play on
         for _ in 0..<40 where !watcher.heard().contains(where: { $0.end != nil && $0.process?.displayName == "afplay" }) { try await Task.sleep(for: .milliseconds(50)) }
         #expect(watcher.heard().contains { $0.end != nil && $0.process?.displayName == "afplay" })
+        let mine = watcher.heard().filter { $0.process?.displayName == "afplay" && $0.end != nil }
+        let list = SoundInspector(hearing: FakeHearing(mine, since: nil), log: FakeSoundLog(reply: nil), resolver: ProcessResolver(), findApp: { _ in nil }, ownPID: getpid()).report([])
+        #expect(list.makers.isEmpty, "it has finished, so it isn't listed")
     }
 }

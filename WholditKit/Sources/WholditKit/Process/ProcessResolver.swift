@@ -24,6 +24,9 @@ public struct ProcessResolver: Sendable {
         self.processes = processes; self.apps = apps; self.safety = safety
     }
 
+    /// Whether this very process still runs, and not a newer one with the same number.
+    func isRunning(_ id: ProcessIdentity) -> Bool { processes.snapshot(of: id.pid).map { $0.identity.startSeconds == id.startSeconds && $0.identity.startMicroseconds == id.startMicroseconds } ?? false }
+
     /// `nil` when the process is gone.
     public func resolve(_ pid: pid_t) -> ResolvedProcess? {
         guard let snapshot = processes.snapshot(of: pid) else { return nil }

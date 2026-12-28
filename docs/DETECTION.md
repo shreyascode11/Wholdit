@@ -207,12 +207,12 @@ Two sources, because neither knows everything:
 | Source | Knows | Doesn't know |
 |---|---|---|
 | Core Audio's list of programs (`kAudioHardwarePropertyProcessObjectList`, `kAudioProcessPropertyIsRunningOutput`) | Who uses the speakers now, by PID | Who asked for a beep or notification sound. Those all come from `systemsoundserverd` |
-| The system log, read with `/usr/bin/log show --last 10m` | Who asked `systemsoundserverd`, and which app a notification belongs to | Anything that plays its own sound |
+| The system log, read with `/usr/bin/log show --last 2m` | Who asked `systemsoundserverd`, and which app a notification belongs to | Anything that plays its own sound |
 
 - **Listening:** each output device tells when anyone starts to use it. Then look at the list at once and again after 0.05, 0.15 and 0.4 seconds, and once a second while something plays. A program's own "is playing" news never comes for one that has just opened.
 - **The log is only read while the window is open.** It takes about 0.7 seconds.
 - **Notifications:** the app is in the `usernoted` line "Presenting <NotificationRecord app:…", a few hundredths of a second before the sound. It counts only when it says `"sound"`, isn't shown "as none", came at most 0.5 seconds earlier, and no second app fits.
-- **Names in the log are cut off after 16 letters.** If the PID is gone or belongs to a newer program, a shorter name is used as it is, and a 16-letter name isn't used at all.
+- **What has closed isn't listed.** If the PID is gone or belongs to a newer program, the sound is left out. For an app, its main process counts, because the helper that played often ends by itself. The price: a small tool that beeps and ends at once is never named.
 - **`corespeechd` is left out.** It listens for "Siri" while anything plays and counts as playing itself.
 - "Using the speakers", never "playing": a program can keep them on in silence.
 - The wording of log lines is private to macOS and may change. Then the sound is still listed, with "macOS doesn't say whose".
@@ -302,7 +302,7 @@ Rules:
 - Only lines of the Control Center that runs now count. An older one can't have written that something ended.
 - When both disagree about the camera, the camera is right. If it's on and nobody is named, look again after 0.8 s, then say "macOS doesn't say for which app".
 - Under one second is a screenshot, or an app that checks whether there is a camera. It isn't listed. Off and on again within a second is one use.
-- What ended stays listed for 2 minutes, without a button.
+- The start screen only lists what is on. What ended in the last 2 minutes is on the page "Camera, Microphone, Screen…", without a button.
 - macOS writes the identifier of the app, not its PID. **With several running copies it can't be told which one it is**, so the app is named and there is no button to quit it.
 - No lines is "couldn't check", not "nobody". The one exception: a macOS that was seen to write them (27), and a Control Center that started within the time that was read.
 - After quitting, "Your camera is off" is only said after a new look that worked.

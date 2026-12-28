@@ -59,9 +59,6 @@ enum ProcessNames {
         return ["node": "Node", "bun": "Bun", "deno": "Deno", "ruby": "Ruby", "java": "Java", "php": "PHP", "perl": "Perl"][base]
     }
 
-    /// Small macOS tools that are gone by the time anyone asks. Known only by the name in the log.
-    static func soundTool(_ name: String) -> String? { ["screencapture": "Screenshot"][name] }
-
     /// Only for executables in macOS's own folders. Anyone can name a file "mds".
     static func system(_ base: String) -> String? {
         if base.hasPrefix(webHelper) { return "A web page" }
