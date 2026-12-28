@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0 (not released yet)
+## 0.9.0 (28 December 2026)
 
 **New**
 - **The light is on. Who's watching?** Wholdit names the app that uses your camera or microphone, or captures your screen, and since when. That is what the green, orange or purple dot in the menu bar stands for. One button quits the app, and then Wholdit checks that the camera is really off.
