@@ -33,13 +33,35 @@ extension EndedApp {
     init(_ app: NSRunningApplication) { self.init(pid: app.processIdentifier, name: app.localizedName ?? "", bundlePath: app.bundleURL?.path, openedAt: app.launchDate) }
 }
 
+/// What macOS says about something with the policy `prohibited`. Nearly always that is a helper, which is never ended by itself.
+/// But WhatsApp and other apps made from an iPad version get it too, from the moment they are asked to quit until they are done.
+struct BackgroundedApp {
+    var bundlePath: String?, executable: String?, mainProgram: String?
+    /// macOS has a date only for what was opened as an app.
+    var wasOpened: Bool, isReady: Bool, isMeantForBackground: Bool
+
+    var isWholeApp: Bool {
+        guard wasOpened, isReady, !isMeantForBackground, let bundlePath, let executable, let mainProgram else { return false }
+        func real(_ path: String) -> String { URL(fileURLWithPath: path).resolvingSymlinksInPath().path }
+        return !AppPath.isNested(ProcessGuard.standardized(bundlePath)) && real(executable) == real(mainProgram)
+    }
+}
+
+extension BackgroundedApp {
+    init(_ app: NSRunningApplication) {
+        let bundle = app.bundleURL.flatMap(Bundle.init(url:)), flag = bundle?.object(forInfoDictionaryKey: "LSBackgroundOnly")
+        self.init(bundlePath: app.bundleURL?.path, executable: app.executableURL?.path, mainProgram: bundle?.executableURL?.path, wasOpened: app.launchDate != nil, isReady: app.isFinishedLaunching,
+                  isMeantForBackground: (flag as? NSNumber)?.boolValue ?? (flag as? NSString)?.boolValue ?? false)
+    }
+}
+
 struct RunningApps: AppControlling {
     func app(for pid: pid_t) -> AppInfo? {
-        guard let app = NSRunningApplication(processIdentifier: pid), app.activationPolicy != .prohibited else { return nil }
+        guard let app = NSRunningApplication(processIdentifier: pid), app.activationPolicy != .prohibited || BackgroundedApp(app).isWholeApp else { return nil }
         return AppInfo(name: app.localizedName ?? "", bundlePath: app.bundleURL?.path, isRegular: app.activationPolicy == .regular)
     }
     func all() -> [pid_t: AppInfo] {
-        Dictionary(NSWorkspace.shared.runningApplications.compactMap { a in app(for: a.processIdentifier).map { (a.processIdentifier, $0) } }, uniquingKeysWith: { a, _ in a })
+        Dictionary(NSWorkspace.shared.runningApplications.filter { $0.activationPolicy != .prohibited }.compactMap { a in app(for: a.processIdentifier).map { (a.processIdentifier, $0) } }, uniquingKeysWith: { a, _ in a })
     }
     func running(bundlePath: String) -> [pid_t] {
         guard let id = Bundle(path: bundlePath)?.bundleIdentifier else { return [] }

@@ -151,6 +151,7 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | An invisible copy is never mixed up with the normal one | `ProcessResolver.owner`, `BlockerBuilder` | `anInvisibleCopyIsNeverMistakenForTheNormalOne`, `aPortNamesTheCopyThatHoldsIt`, `bothCopiesAreListedAndEachIsClosedByItself` |
 | It is asked with `SIGTERM`, and force still comes last | `ProcessActions.check` | `anInvisibleCopyIsAskedInTheWayItListensTo`, `aRealInvisibleCopyIsFoundAndClosed` |
 | A dot is removed only for an app without a program, and never by force | `ProcessActions.removeDot`, `HiddenInspector.look` | `aDotIsRemovedByOpeningTheAppOutOfSightAndQuittingThatCopy`, `aDotThatBelongsToARunningCopyIsNotListed`, `aRemovedDotLeavesTheListAndAStubbornOneIsExplained` |
+| Helpers are never ended by themselves, but an app that is closing in the background can be asked again | `BackgroundedApp.isWholeApp`, `ProcessActions.check` | `helpersStayHelpers`, `anAppThatWentToTheBackgroundIsStillThatApp`, `shellsAndAppHelpersAreNotSignalled` |
 | Containers and shells are explained, never quit | `ProcessActions.check`, `PortInspector` | `containersAreExplainedAndNeverQuit`, `theColimaTunnelIsRefusedByTheActionsToo`, `shellsAndAppHelpersAreNotSignalled` |
 | Never the startup or an internal disk | `VolumeRules.mayEject`, called by `VolumeActions` | `startupAndInternalDisksAreNeverOffered` |
 | Never force an eject | No code for it: `VolumeActions` has no such option | Review |

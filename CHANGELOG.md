@@ -1,5 +1,10 @@
 # Changelog
 
+## Not released yet
+
+**Fixed**
+- "I couldn't ask it to quit" for WhatsApp and similar apps, although they were already closing. They can take half a minute. Now you can ask again, and Force Quit works if they never finish.
+
 ## 0.9.0 (28 December 2026)
 
 **New**

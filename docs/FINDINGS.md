@@ -365,3 +365,18 @@ These are virtual Macs without a person in front of them: macOS 15.8 (Apple chip
 | Asking four cameras whether they are in use | An answer from each, with no permission, no question from macOS, and no light |
 
 - **Not seen yet:** the same lines on macOS 12 to 26, where Wholdit may only be able to say "Your camera is on". Also not tried: a user who isn't an admin, two apps on one camera at the same time, and quitting an app during a real call.
+
+## An app that needs long to close (29 December 2026, macOS 27.2)
+
+WhatsApp 26.46.74 kept the Mac awake, and after Quit Wholdit said "I couldn't ask it to quit". The system log and a small test app show why.
+
+| What | Result |
+|---|---|
+| Did WhatsApp get the request? | **Yes**, within 0.01 s. It answered "later" and closed by itself 35 s afterwards, once its background work was done |
+| What does macOS say about it until then? | It is a background app now: the policy `prohibited`, as for a helper. Apps made from an iPad version do this as soon as they are asked |
+| What did Wholdit make of that? | It took it for a part of an app. **Asking again was refused, and force would have been too.** Shown with the test app, fixed |
+| Asking again while an app closes | `terminate()` returns `true`, and nothing else happens |
+| How to tell such an app from a helper | It has a `launchDate`, has finished launching, runs the main program of an app that isn't inside another one, and doesn't declare `LSBackgroundOnly`. Of the 29 programs with that policy on this Mac, none passes all of it, and none had a `launchDate` |
+
+- The test app goes to the background when asked and closes 16 s later. It can be asked again, also from another screen, and forced after ten seconds. By hand: `WHOLDIT_SLOW_APP=<app> scripts/test.sh --filter LiveClosingAppTests`.
+- Not tested again with WhatsApp itself.
