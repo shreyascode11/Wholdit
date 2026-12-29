@@ -380,3 +380,24 @@ WhatsApp 26.46.74 kept the Mac awake, and after Quit Wholdit said "I couldn't as
 
 - The test app goes to the background when asked and closes 16 s later. It can be asked again, also from another screen, and forced after ten seconds. By hand: `WHOLDIT_SLOW_APP=<app> scripts/test.sh --filter LiveClosingAppTests`.
 - Not tested again with WhatsApp itself.
+
+## Who blocks the shortcuts? (29 and 30 December 2026, macOS 27.2)
+
+Tried with small test programs that switch Secure Input on, and that end by themselves.
+
+| What | Result |
+|---|---|
+| `kCGSSessionSecureInputPID` | In the session dictionary only while Secure Input is on. `ioreg` gives the same number, in 0.04 s when asked for just that part, and 5.7 MB of text when asked for everything |
+| **Whom does it name?** | **Always the app in front, never the one that holds it.** Tried with a tool, an app in the background, a helper inside an app, Apple's `osascript`, and Python. When another app came to the front, the number changed to that app |
+| Is the real holder written anywhere else? | Not in `ioreg`. No other place was found |
+| The holder ends, or is killed | Secure Input goes off at once |
+| A real password field, in a Mac window and on a web page in Chrome | It lets go within 0.1 s when another app comes to the front, and takes it again afterwards |
+| A window like Wholdit's takes the keyboard without coming to the front | The password field does **not** let go. So Wholdit has to come to the front for the test |
+| The app itself, with a test program that holds it all the time | Wholdit came to the front in 0.3 s, said "Something is blocking your shortcuts" 10 s later, and gave the front back to the browser |
+| The app itself, with a test program that lets go after six seconds | **It blamed the browser, which had only been in front.** Now an app is named only when it goes off within a second. Fixed, with a test |
+
+| The app itself, with a real password field in front | "Pass was hiding your typing", Pass being the test app. That is right |
+| Coming to the front while Wholdit isn't active, and nobody has just clicked | macOS refuses, with the old call and with the new one. The card then says "Your typing is hidden right now" and names nobody |
+
+- So on macOS 27, "1Password is blocking your shortcuts" can't be said. Any tool that shows that number names an innocent app there.
+- **Not seen yet:** the same check after a real click on Wholdit's menu, Secure Keyboard Entry in Terminal, the lock screen as the holder and whether locking and unlocking helps, a real password manager that got stuck, and what the number means on macOS 12 to 26.

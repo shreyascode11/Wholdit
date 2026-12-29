@@ -409,6 +409,75 @@ public enum Labels {
         }
     }
 
+    // MARK: Shortcuts
+
+    public static let checkShortcuts = "Shortcuts Not Working…"
+    private static let blocksShortcuts = "is blocking your shortcuts"
+    private static let normalForPasswords = "This is normal while you type a password."
+    private static let lockAndUnlock = "Lock your Mac with Control\u{2011}Command\u{2011}Q and unlock it. If that doesn't help, restart it."
+    /// Only the one from Apple. Its menu has a switch that hides the typing for as long as Terminal is in front.
+    static func isTerminal(_ b: Blocker) -> Bool { b.bundlePath.map(ProcessGuard.standardized) == "/System/Applications/Utilities/Terminal.app" }
+
+    public static func shortcutRowName(_ h: SecureHolder) -> String { h.blocker.map { Sentences.clean($0.displayName) } ?? "Your shortcuts are blocked" }
+    public static func shortcutRowDetail(_ h: SecureHolder) -> String {
+        switch h {
+        case .app: "Blocking your shortcuts"
+        case .lockScreen: "By the lock screen"
+        case .gone, .unnamed: "macOS doesn't say by which app"
+        }
+    }
+    public static func shortcutHeadline(_ s: ShortcutState) -> String {
+        switch s {
+        case .idle, .looking: "Checking your shortcuts…"
+        case .shown(.free, _): "Nothing is blocking your shortcuts"
+        case .shown(.inFront(let b?, stillOn: false), _): "\(Sentences.clean(b.displayName)) was hiding your typing"
+        case .shown(.inFront, _): "Your typing is hidden right now"
+        case .shown(.stuck(.app(let b)), _): "\(Sentences.clean(b.displayName)) \(blocksShortcuts)"
+        case .shown(.stuck(.unnamed), _): "Something \(blocksShortcuts)"
+        case .shown(.stuck, _): "Your shortcuts are blocked"
+        case .waiting(let b, _): waitingHeadline(b)
+        case .checking: "Checking your shortcuts…"
+        case .released(let name?): sleepReleasedHeadline(name)
+        case .released(nil): "Nothing \(blocksShortcuts) any more"
+        }
+    }
+    public static func shortcutLine(_ s: ShortcutState) -> String? {
+        switch s {
+        case .idle: nil
+        case .looking(let after): (after.map { "\(sleepReleasedHeadline($0)), but something still hides your typing. " } ?? "") + "This can take 10 seconds. Please don't switch apps."
+        case .shown(.free, _): "If one still doesn't work, two apps may be using the same shortcut. I can't see that."
+        case .shown(.inFront(let b?, stillOn: false), _):
+            isTerminal(b) ? "\(normalForPasswords) If it's always like that, click Secure Keyboard Entry in the Terminal menu to switch it off."
+                : "\(normalForPasswords) It stopped when you left \(Sentences.clean(b.displayName))."
+        case .shown(.inFront, _): "\(normalForPasswords) If you aren't, press \(checkAgain) and don't switch apps for 10 seconds."
+        case .shown(.stuck(let h), _): shortcutExplain(h)
+        case .waiting(let b, let stage): waitingForShortcuts(b, stage)
+        case .checking(let b): "\(sleepReleasedHeadline(b.displayName))."
+        case .released(let name): name == nil ? "Try your shortcut again." : "Nothing \(blocksShortcuts) any more."
+        }
+    }
+    private static func shortcutExplain(_ h: SecureHolder) -> String {
+        switch h {
+        case .app(let b):
+            if isTerminal(b) { return "Open the Terminal menu and click Secure Keyboard Entry to switch it off." }
+            if b.kind == .system { return "It's part of macOS, so I leave it alone. Look for a window that asks for a password." }
+            return "It still thinks you're typing a password." + (b.quitTarget == nil ? " I can't quit it safely, so close it yourself." : "")
+        case .lockScreen: return "The lock screen still hides your typing. \(lockAndUnlock)"
+        case .gone: return "The app that did it has closed, but macOS hasn't noticed. \(lockAndUnlock)"
+        case .unnamed: return "An app still thinks you're typing a password, and macOS doesn't say which one. Close open password windows, then quit the apps where you typed one, one by one. Keep this window open, and I'll say when it's off."
+        }
+    }
+    static func waitingForShortcuts(_ b: Blocker, _ stage: WaitStage) -> String { stage == .asked ? "Then I'll check if your shortcuts are free." : b.kind == .app ? waiting(b, stage) : "\(Sentences.clean(b.displayName)) hasn't closed yet." }
+    public static func announcement(_ s: ShortcutState) -> String? {
+        switch s {
+        case .idle: nil
+        case .waiting(let b, let stage): stage == .asked ? waitingHeadline(b) : waitingForShortcuts(b, stage)
+        case .looking, .checking: shortcutHeadline(s)
+        case .shown(_, let note?): "\(note) \(shortcutHeadline(s))"
+        case .shown, .released: [shortcutHeadline(s), shortcutLine(s)].compactMap { $0 }.joined(separator: ". ")
+        }
+    }
+
     // MARK: Files
 
     public static let chooseFile = "Choose…"

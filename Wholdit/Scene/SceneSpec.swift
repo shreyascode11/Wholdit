@@ -8,6 +8,8 @@ struct SceneSpec: Hashable {
         case drive(URL?), item(URL), trash, mac, speaker, port(UInt16?)
         /// The Mac with its light on. `nil` when the light is off.
         case sensor(Sensor?)
+        /// A key of the keyboard. It is down while it is stuck.
+        case key(isDown: Bool)
     }
     enum Holder: Hashable { case app(String), terminal, system, lock, hand }
 

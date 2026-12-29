@@ -45,6 +45,7 @@ struct StuckIcon: View {
             case .mac: mac
             case .sensor(let sensor): mac.overlay(alignment: .top) { light(sensor) }
             case .speaker: speaker
+            case .key(let isDown): key(isDown)
             case .port(let number): port(number)
             }
         }
@@ -89,6 +90,19 @@ struct StuckIcon: View {
             .overlay { Circle().fill(RadialGradient(colors: [Theme.thingLight, Theme.thingShade], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: size * 0.2)).frame(width: size * 0.36, height: size * 0.36) }
             .overlay { Ellipse().fill(LinearGradient(colors: [.white.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)).frame(width: size * 0.7, height: size * 0.4).offset(y: -size * 0.22) }
             .frame(width: size, height: size)
+    }
+
+    /// The Command key, seen from above. Its face lies lower while it is down.
+    private func key(_ isDown: Bool) -> some View {
+        let side = RoundedRectangle(cornerRadius: 17, style: .continuous), face = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        return side.fill(LinearGradient(colors: [Theme.thing, Theme.thingShade], startPoint: .top, endPoint: .bottom)).overlay { side.strokeBorder(Theme.thingShade.opacity(0.6), lineWidth: 1) }
+            .overlay(alignment: .top) {
+                face.fill(body3D).gloss(face, shine: 0.6, shadow: isDown ? 0 : 0.15)
+                    .overlay { Image(systemName: "command").font(.system(size: 30, weight: .semibold)).foregroundStyle(Theme.thingText) }
+                    .frame(width: 62, height: 58).offset(y: isDown ? 9 : 4)
+            }
+            .frame(width: 78, height: 74)
+            .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
     }
 
     /// A socket in a wall plate, with the number under it.

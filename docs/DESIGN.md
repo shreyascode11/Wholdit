@@ -89,7 +89,7 @@ Positions inside 308 x 124 pt. Icons are placed by their top left corner, Plunk 
 
 | Piece | Where | What |
 |---|---|---|
-| Stuck thing | 88 x 88 at (58, 22) | The real Finder icon for drives and files. A simple drawing of a Mac, a speaker or a port. For the camera, microphone and screen, the Mac has a light in the colour of macOS's own dot: green, orange or purple |
+| Stuck thing | 88 x 88 at (58, 22) | The real Finder icon for drives and files. A simple drawing of a Mac, a speaker or a port. For the camera, microphone and screen, the Mac has a light in the colour of macOS's own dot: green, orange or purple. For shortcuts it's a ⌘ key, pressed down while it's stuck |
 | Holder | 46 x 46 at (122, 68) | The real app icon, a lock, or a terminal tile for command-line tools. **Nothing at all when it's unknown** |
 | Tick | 34 pt at (126, 76) | Accent colour, only after a fix that was checked |
 
@@ -161,7 +161,7 @@ It is a stack of cards that are stuck to each other, and the plunger takes them 
 └──────────────────────────────────┘
 ```
 
-- One group of rows, 48 pt each, with only what is happening now: drives, who uses the camera, the microphone or the screen, what jumped to the front, what keeps the Mac awake, sounds, apps without a window, ports. Nothing to show means no row.
+- One group of rows, 48 pt each, with only what is happening now: drives, what blocks the shortcuts, what jumped to the front, who uses the camera, the microphone or the screen, what keeps the Mac awake, sounds, apps without a window, ports. Nothing to show means no row.
 - **What has closed isn't listed.** When an app closes, its rows go within a second. Only a notification stays for 2 minutes, because its app may not have been open at all.
 - Drives have an **Eject** button. All other rows can be clicked anywhere and show a chevron. Clicking a row never closes anything.
 - A new version of Wholdit is the last row, with **Get It**. Last, so that it never moves something that is about to be clicked. No badge, no window of its own, and no sound: it isn't what people opened Wholdit for.
@@ -169,6 +169,7 @@ It is a stack of cards that are stuck to each other, and the plunger takes them 
   - One exception: the camera, microphone and screen. On a macOS that doesn't write down who uses them, that row would always be there. The page in the menu says it instead.
 - **Ports** opens a page with the full list and "Check another port". The menu goes there too, for when no port is in use.
 - **Camera, Microphone, Screen…** is in the menu, for asking when nobody is listed.
+- **Shortcuts Not Working…** is in the menu, too. It has a row only when something is really stuck, never while someone types a password. For the check Wholdit comes to the front for up to 10 seconds, says so, and then gives the front back.
 - **Check the Trash**, **Settings** and **Quit Wholdit** are in the menu.
 - **Running without a window** is one row, with the names under it, and opens a page with the list. Most of these are normal, so they don't get a row each. Apps that **only look open** have a row of their own, and a button on the page for each dot.
 - During a drag the whole window lights up.

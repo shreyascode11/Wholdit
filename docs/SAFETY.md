@@ -121,6 +121,7 @@ flowchart TD
 - "Copy report" (for bug reports) replaces the home folder with `~` and shows the text before copying.
 - **Sound:** Wholdit learns which program uses the speakers, never what is playing. From the system log it reads only two kinds of lines: who asked for a short sound, and which app showed a notification. Not the text of notifications. Nothing is saved.
 - **Camera, microphone and screen:** Wholdit never opens a camera or a microphone, and never captures the screen. It reads one kind of line in the system log, where macOS notes which app its coloured dots stand for, and asks each camera whether it is in use. The list lives in memory for a day at most and is gone when Wholdit quits.
+- **Shortcuts:** Wholdit asks macOS whether typing is hidden at the moment, and by which program. It can't see what is typed. It asks only while its window is open, and keeps nothing.
 - **Browser windows:** with the Accessibility permission, Wholdit remembers which windows a supported browser has, so that it finds them from another desktop. Only a reference in memory: no names, and nothing is read from them until the rule below allows it.
 - **Browser tabs:** only with the Accessibility permission, only while the window is open, and only in a browser that uses the speakers at that moment. Wholdit reads the names of its tabs and the buttons on them. It never goes into a web page, and tab names are never logged or saved.
 - **Windows:** to find apps without one, Wholdit asks macOS which program each window belongs to and where it is. Never its title or its content.
@@ -144,8 +145,10 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Rule | Code | Test |
 |---|---|---|
 | Ask, wait ten seconds, confirm, then force | `ProcessActions.forceQuit` | `forceNeedsAPoliteAttemptTenSecondsAndAConfirmation`, `aReusedPIDDoesNotInheritThePoliteAttempt` |
-| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel`, `SoundModel`, `FocusModel`, `HiddenModel`, `SensorModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting`, `quittingAsksFirstAndForcesOnlyWhenTold` |
+| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel`, `SoundModel`, `FocusModel`, `HiddenModel`, `SensorModel`, `ShortcutModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting`, `quittingAsksFirstAndForcesOnlyWhenTold` |
 | "Your camera is off" only after a look that worked, and never a button when several copies run | `SensorModel`, `SensorInspector` | `comingBackOrNoAnswerIsNotSuccess`, `noAnswerIsNotNobody`, `withSeveralCopiesNothingCanBeQuit` |
+| No app is blamed for blocked shortcuts without proof | `SecureInputRule`, `ShortcutModel.look` | `stuckOnlyAfterTenSecondsBehindAnotherApp`, `macOS27NamesWhoeverIsInFrontAndNobodyIsBlamedForIt`, `whatGoesOffLaterWasNotTheAppInFront` |
+| "Nothing is blocking your shortcuts any more" only after a look that saw it off | `ShortcutModel.verify` | `stillOnAfterwardsIsNoSuccessAndTheNextOneIsNamed` |
 | Identity is read again right before a signal | `ProcessActions.check` | `anyChangeInIdentityBlocksTheSignal`, `identityChangeStartsOver` |
 | Protected processes, other users, PID 0 and 1, Wholdit itself | `ProcessGuard`, called by `ProcessActions` | `protectedIsRefusedByActionsThemselves`, `specialPIDsAreRefused`, `otherUsersAreRefused`, `symlinkToAProtectedPlaceIsRefused` |
 | An invisible copy is never mixed up with the normal one | `ProcessResolver.owner`, `BlockerBuilder` | `anInvisibleCopyIsNeverMistakenForTheNormalOne`, `aPortNamesTheCopyThatHoldsIt`, `bothCopiesAreListedAndEachIsClosedByItself` |

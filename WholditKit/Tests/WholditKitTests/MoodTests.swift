@@ -14,6 +14,7 @@ import Testing
         #expect(FocusModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["focus-closed"])
         #expect(HiddenModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["hidden-closed"])
         #expect(SensorModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["sensor-released", "sensor-released-left"])
+        #expect(ShortcutModel.samples().filter { $0.model.state.mood == .popped }.map(\.name) == ["shortcut-released", "shortcut-released-alone"])
         #expect(PortModel.samples().allSatisfy { $0.model.mood != .popped }) // nothing was closed in these
     }
     @Test func moodsFitTheScreens() {

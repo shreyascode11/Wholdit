@@ -308,6 +308,37 @@ Rules:
 - After quitting, "Your camera is off" is only said after a new look that worked.
 - Users who aren't admins can't read the log. Then only "Your camera is on" is left, without a name.
 
+## Case 10: shortcuts that stopped working
+
+While you type a password, macOS hides the keys from all other apps. That is **Secure Input**. An app that forgets to switch it off blocks text expanders, shortcut apps and window managers.
+
+| Question | Source |
+|---|---|
+| Is it on? | `IsSecureEventInputEnabled()` |
+| Who does macOS name? | `kCGSSessionSecureInputPID` in `CGSessionCopyCurrentDictionary()`. Only if it isn't there: `/usr/sbin/ioreg -a -w 0 -d 1 -k IOConsoleUsers`, and only our own user's session |
+| Who is in front? | `NSWorkspace.frontmostApplication` |
+
+**On macOS 27 the name is worthless.** It is always the app in front, not the one that holds it (see `FINDINGS.md`). So the rule must never lead to a name there, and it doesn't.
+
+A real password field lets go within 0.1 s when another app comes to the front. That gives the test: when someone asks, Wholdit comes to the front itself, and then gives the front back.
+
+| What happens then | Answer |
+|---|---|
+| It was off from the start | "Nothing is blocking your shortcuts" |
+| It goes off within a second | The app that was in front had it. That is normal, and it can be named |
+| It goes off later | "Nothing is blocking your shortcuts any more". **No name**, because it could have been anyone |
+| It stays on for 10 seconds | Stuck. Named only if the process that macOS names was behind another app all that time |
+| The user switches apps in between, or macOS doesn't let Wholdit come forward | "Your typing is hidden right now". Names nobody, and asks to check again |
+
+Rules:
+- Stuck needs the same process for 10 seconds, behind another app. More than 3 seconds between two looks starts the count again.
+- What was proven stays until it goes off, or until somebody else has it.
+- `loginwindow`, and a process that no longer exists: blame no app. Suggest locking and unlocking, then restarting.
+- Terminal has a switch for this in its menu, **Secure Keyboard Entry**. Explain it, and offer no Quit, because that would close every window.
+- After quitting, look again. Still on is no success, and whoever is stuck now gets named.
+- Looked at once a second, and only while the window is open. The row on the start screen needs proof, so it's rare on macOS 27.
+- Two apps that use the same shortcut can't be seen. Say so when nothing is blocked.
+
 ## Web pages inside apps
 
 Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

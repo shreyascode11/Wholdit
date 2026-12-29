@@ -5,7 +5,7 @@ extension PanelView {
     var startCard: CardInfo {
         CardInfo(id: "start", scene: SceneSpec(), headline: Labels.whatsStuck, line: panel.isOver ? Labels.dropNow : Labels.dropHint, link: panel.isOver ? nil : CardAction(Labels.chooseLink, choose),
                  list: hasRows ? AnyView(GroupSurface { startRows }) : nil,
-                 menu: [CardAction(Labels.chooseFile, choose), CardAction(Labels.checkTrash) { files.checkTrash() }, CardAction(Labels.checkPort) { panel.showsPorts = true }, CardAction(Labels.checkHidden) { hidden.refresh(); panel.showsHidden = true }, CardAction(Labels.checkSensors) { sensors.refresh(); panel.showsSensors = true }])
+                 menu: [CardAction(Labels.chooseFile, choose), CardAction(Labels.checkTrash) { files.checkTrash() }, CardAction(Labels.checkPort) { panel.showsPorts = true }, CardAction(Labels.checkHidden) { hidden.refresh(); panel.showsHidden = true }, CardAction(Labels.checkSensors) { sensors.refresh(); panel.showsSensors = true }, CardAction(Labels.checkShortcuts, checkShortcuts)])
     }
 
     private func choose() {
@@ -27,7 +27,7 @@ extension PanelView {
     private var heard: [SoundMaker] { Array((sounds.report?.makers ?? []).prefix(3)) }
     private var portsInUse: PortList? { ports.list.flatMap { $0.isReliable && $0.mine.isEmpty ? nil : $0 } }
     private var hasRows: Bool {
-        !model.drives.isEmpty || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || sensors.report?.on.isEmpty == false || !heard.isEmpty || portsInUse != nil || isLooking || hidden.report.map { !$0.isReliable || !$0.apps.isEmpty || !$0.ended.isEmpty } == true
+        !model.drives.isEmpty || shortcuts.stuck != nil || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || sensors.report?.on.isEmpty == false || !heard.isEmpty || portsInUse != nil || isLooking || hidden.report.map { !$0.isReliable || !$0.apps.isEmpty || !$0.ended.isEmpty } == true
             || sleep.report.map { !$0.isReliable || Labels.sleepNote($0) != nil } == true || sounds.report?.isReliable == false
     }
 
@@ -42,6 +42,7 @@ extension PanelView {
         if format.hasJob, let name = Labels.formatJobName(format.state), let detail = Labels.formatJob(format.state) {
             RowButton(name: name, detail: detail) { SymbolTile(symbol: "arrow.triangle.2.circlepath", tint: .accent) } run: { format.open() }
         }
+        shortcutRow
         ForEach(focus.jumps) { jump in
             RowButton(name: Sentences.clean(jump.blocker.displayName), detail: Labels.focusRowDetail(jump)) { BlockerIcon(blocker: jump.blocker, size: Theme.rowIcon) } run: { focus.open(jump) }
         }

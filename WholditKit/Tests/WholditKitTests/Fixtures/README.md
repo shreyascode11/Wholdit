@@ -15,5 +15,6 @@ Real output from macOS 27.2.1, lsof 4.91, unless a line says otherwise. Only the
 | `power-claims.plist` | Not lsof: the answer of `IOPMCopyAssertionsByProcess`, with a `caffeinate -di` and an `afplay` running. A device address was replaced | |
 | `pmset.txt` | Not lsof: `pmset -g` | 0 |
 | `sensor-log.ndjson` | Not lsof: `log show` for the camera, microphone and screen lights during and after a call, only the fields we read. The times were moved and the names of the apps replaced | 0 |
+| `ioreg-secure-input-on.plist`, `ioreg-secure-input-off.plist` | Not lsof: `ioreg -a -w 0 -d 1 -k IOConsoleUsers` with Secure Input on and off. Cut to the part about the session, and the user's name and identifiers replaced | 0 |
 
 The names on the test volume were: `-leading.txt`, `a b.txt`, `back\slash.txt` (one backslash), `café.txt`, `held.txt`, `it's "quoted".txt`, a name with a real tab, a name with a real newline, `नमस्ते.txt` and `😀 party.txt`.

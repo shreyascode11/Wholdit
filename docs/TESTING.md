@@ -31,6 +31,11 @@
 **Safety**
 - The whole list at the end of `SAFETY.md`
 
+**Shortcuts**
+- Stuck needs ten seconds with the same process behind another app
+- The app in front is never called stuck
+- Typing that is free again only after a while names nobody
+
 **States**
 - A late result from an old inspection is ignored
 - A failed eject can't reach "Safe to unplug"

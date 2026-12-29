@@ -181,6 +181,7 @@ private extension SceneSpec.Stuck {
         case .trash: "trash"
         case .mac, .sensor: "mac"
         case .speaker: "speaker"
+        case .key: "key"
         case .port: "port"
         }
     }

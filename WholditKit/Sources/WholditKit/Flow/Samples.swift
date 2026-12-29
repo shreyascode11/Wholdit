@@ -227,6 +227,28 @@ extension SensorModel {
     }
 }
 
+extension ShortcutModel {
+    public static func samples() -> [(name: String, model: ShortcutModel)] {
+        func app(_ name: String, _ path: String, kind: Blocker.Kind = .app, quit: Bool = true) -> Blocker {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path + "/Contents/MacOS/x", userID: 501)
+            return Blocker(id: UUID(), displayName: name, kind: kind, processes: [i], evidence: [], quitTarget: quit ? i : nil, host: nil, bundlePath: path)
+        }
+        let safari = app("Safari", "/Applications/Safari.app"), notes = app("Notes", "/System/Applications/Notes.app"), terminal = app("Terminal", "/System/Applications/Utilities/Terminal.app")
+        let window = app("A macOS password window", "/System/Library/CoreServices/x.app", kind: .system, quit: false)
+        func stuck(_ h: SecureHolder, _ note: String? = nil) -> ShortcutState { .shown(.stuck(h), note: note) }
+        let states: [(String, ShortcutState, SecureHolder?)] = [
+            ("idle-shortcut", .idle, .app(notes)), ("idle-shortcut-unnamed", .idle, .unnamed),
+            ("shortcut-looking", .looking(after: nil), nil), ("shortcut-looking-after", .looking(after: "Notes"), nil), ("shortcut-free", .shown(.free, note: nil), nil),
+            ("shortcut-was-in-front", .shown(.inFront(safari, stillOn: false), note: nil), nil), ("shortcut-terminal", .shown(.inFront(terminal, stillOn: false), note: nil), nil), ("shortcut-in-front", .shown(.inFront(safari, stillOn: true), note: nil), nil),
+            ("shortcut-stuck", stuck(.app(notes)), .app(notes)), ("shortcut-stuck-terminal", stuck(.app(terminal)), .app(terminal)), ("shortcut-stuck-system", stuck(.app(window)), .app(window)), ("shortcut-lock", stuck(.lockScreen), .lockScreen), ("shortcut-gone", stuck(.gone), .gone), ("shortcut-unnamed", stuck(.unnamed), .unnamed),
+            ("shortcut-other", stuck(.app(safari), Sentences.shortcutsStillBlocked("Notes")), .app(safari)), ("shortcut-refused", stuck(.app(notes), Sentences.couldNotAsk), .app(notes)),
+            ("shortcut-waiting", .waiting(notes, stage: .asked), .app(notes)), ("shortcut-waiting-show", .waiting(notes, stage: .mayBeSaving), .app(notes)), ("shortcut-force", .waiting(notes, stage: .canForce), .app(notes)), ("shortcut-checking", .checking(notes), nil),
+            ("shortcut-released", .released("Notes"), nil), ("shortcut-released-alone", .released(nil), nil),
+        ]
+        return states.map { name, state, stuck in let m = ShortcutModel(); m.state = state; m.stuck = stuck; return (name, m) }
+    }
+}
+
 extension HiddenModel {
     public static func samples() -> [(name: String, model: HiddenModel)] {
         func app(_ name: String, _ path: String, age: TimeInterval, invisible: Bool = false) -> HiddenApp {
