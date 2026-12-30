@@ -35,6 +35,7 @@ A free, open-source menu bar app for Mac.
 | **an app looks open, but isn't** | macOS closed it by itself, and left the dot in the Dock | **Remove Dot** |
 | **your camera or microphone is on** | Which app uses it, or captures your screen, and since when | **Quit** it, then check that it's off |
 | **your shortcuts stopped working** | Whether something hides your typing, as if you were entering a password. Which app, if macOS says so | How to free them, and **Quit** if the app is known |
+| **your internet is slow** | Which app uses the most right now, and how much. Never which websites | **Show** or **Quit** |
 | **a port is taken** (`EADDRINUSE`) | "Node is using port 3000", from `jewellery-app` | **Free Port 3000** |
 
 <table>

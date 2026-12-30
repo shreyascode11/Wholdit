@@ -478,6 +478,96 @@ public enum Labels {
         }
     }
 
+    // MARK: Internet
+
+    public static let checkNet = "Internet Use…"
+    private static let usesMost = "using the most internet"
+    /// After a while, it's only known how it was.
+    private static func netIs(_ r: NetReport) -> String { r.isOld ? "was" : "is" }
+
+    /// In the list.
+    public static func netName(_ u: NetUse) -> String {
+        switch u.service {
+        case .iCloud: "iCloud"
+        case .update: "Software Update"
+        case .timeMachine: "Time Machine"
+        case .downloads: "macOS, for an app"
+        case nil: u.blocker.map { Sentences.clean($0.displayName) } ?? "Something that has closed"
+        }
+    }
+    public static func netRowDetail(_ u: NetUse) -> String { netSpeed(u) }
+    /// Only the directions that matter, the bigger one first.
+    private static func netSpeed(_ u: NetUse) -> String {
+        [(u.down, "down"), (u.up, "up")].sorted { $0.0 > $1.0 }.filter { $0.0 >= 1000 && $0.0 >= u.total / 50 }.map { "\(netSize($0.0)) \($0.1)" }.joined(separator: ", ")
+    }
+    static func netSize(_ bytes: Double) -> String {
+        let (value, unit) = bytes < 999_500 ? (bytes / 1e3, "KB") : bytes < 999_500_000 ? (bytes / 1e6, "MB") : (bytes / 1e9, "GB")
+        let tenths = (value * 10).rounded()
+        return tenths >= 100 || Int(tenths) % 10 == 0 ? "\(Int(value.rounded())) \(unit)" : "\(Int(tenths) / 10).\(Int(tenths) % 10) \(unit)"
+    }
+    /// What macOS does, in plain words. Only for the direction that fits.
+    private static func netDoing(_ u: NetUse, _ r: NetReport) -> String? {
+        switch u.service {
+        case .iCloud: "iCloud \(netIs(r)) syncing"
+        case .update where u.down > u.up: "macOS \(netIs(r)) downloading an update"
+        case .timeMachine where u.up > u.down: "Time Machine \(netIs(r)) backing up"
+        case .downloads: "macOS \(netIs(r)) \(u.down > u.up ? "downloading" : "sending") something"
+        default: nil
+        }
+    }
+    public static func netHeadline(_ s: NetState) -> String {
+        switch s {
+        case .idle, .measuring: "Watching for 5 seconds…"
+        case .shown(let r, _, _) where !r.isReliable: "I couldn't measure your internet"
+        case .shown(let r, let picked?, _): netDoing(picked, r) ?? "\(netName(picked)) \(netIs(r)) using your internet"
+        case .shown(let r, nil, _):
+            if let first = r.leader { netDoing(first, r) ?? (first.blocker == nil ? "Something has just closed" : "\(netName(first)) \(netIs(r)) \(usesMost)") }
+            else if r.uses.count > 1 { "\(netName(r.uses[0])) and \(netName(r.uses[1])) \(r.isOld ? "were" : "are") \(usesMost)" }
+            else { "Your internet \(netIs(r)) quiet" }
+        case .waiting(_, _, let b, _): waitingHeadline(b)
+        case .released(let name, _): sleepReleasedHeadline(name)
+        }
+    }
+    public static func netLine(_ s: NetState) -> String? {
+        switch s {
+        case .idle, .measuring(after: nil): "I look at how much each app moves, never at websites."
+        case .measuring(let use?): "\(sleepReleasedHeadline(use.blocker?.displayName ?? "")). Now I'll check who still uses it."
+        case .shown(let r, _, _) where !r.isReliable: "macOS didn't give me a clear answer. That can happen when your Mac went to sleep in between."
+        case .shown(let r, let picked, _):
+            if let use = picked ?? r.leader { netExplain(use, isOld: r.isOld) }
+            else { r.uses.isEmpty ? r.isOld ? "No app moved more than a trickle \(netEarlier)." : "No app moves more than a trickle right now." : "The speeds are for each second, \(r.isOld ? netEarlier : "right now"). \(netHome)" }
+        case .waiting(_, _, let b, let stage): waitingForNet(b, stage)
+        case .released(_, let r): !r.isReliable ? "I couldn't check who else uses your internet." : r.uses.isEmpty ? "Your internet is quiet now." : "\(netHeadline(.shown(r, nil, note: nil))) now."
+        }
+    }
+    private static let netEarlier = "a moment ago", netHome = "This can include your home network."
+    private static func netExplain(_ u: NetUse, isOld: Bool) -> String {
+        let amount = "\(netSpeed(u).replacingOccurrences(of: ", ", with: " and ")) each second"
+        guard let b = u.blocker else { return "It moved \(amount), and closed before I could name it." }
+        let speed = "\(amount), \(isOld ? netEarlier : "right now")."
+        let more: String? = switch u.service {
+        case .downloads: "It's for an app, and macOS doesn't say which."
+        case .iCloud, .update, .timeMachine: "It's part of macOS, so I leave it alone."
+        case nil:
+            b.kind == .system ? "It's part of macOS, so I leave it alone." : b.quitTarget == nil ? "I can't quit it safely, so close it yourself." : nil
+        }
+        return [speed, more, [.iCloud, .update, .downloads].contains(u.service) ? nil : netHome].compactMap { $0 }.joined(separator: " ")
+    }
+    /// The traffic of all apps goes through it.
+    public static func netNote(_ r: NetReport) -> String? { r.hasVPN && !r.uses.isEmpty ? "A VPN is on. Its app can look like the one that uses the most, because everything goes through it." : nil }
+    static func waitingForNet(_ b: Blocker, _ stage: WaitStage) -> String { stage == .asked ? "Then I'll check who still uses your internet." : b.kind == .app ? waiting(b, stage) : "\(Sentences.clean(b.displayName)) hasn't closed yet." }
+    public static func announcement(_ s: NetState) -> String? {
+        switch s {
+        case .idle: nil
+        case .measuring: netHeadline(s)
+        case .waiting(_, _, let b, let stage): stage == .asked ? waitingHeadline(b) : waitingForNet(b, stage)
+        case .shown(var r, let picked, let note):
+            // Not again when it has only become older.
+            { r.isOld = false; return [note, netHeadline(.shown(r, picked, note: note)), (picked ?? r.leader).map(netSpeed)].compactMap { $0 }.joined(separator: ". ") }()
+        case .released: [netHeadline(s), netLine(s)].compactMap { $0 }.joined(separator: ". ")
+        }
+    }
+
     // MARK: Files
 
     public static let chooseFile = "Choose…"

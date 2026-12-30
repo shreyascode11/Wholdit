@@ -401,3 +401,22 @@ Tried with small test programs that switch Secure Input on, and that end by them
 
 - So on macOS 27, "1Password is blocking your shortcuts" can't be said. Any tool that shows that number names an innocent app there.
 - **Not seen yet:** the same check after a real click on Wholdit's menu, Secure Keyboard Entry in Terminal, the lock screen as the holder and whether locking and unlocking helps, a real password manager that got stuck, and what the number means on macOS 12 to 26.
+
+## Who uses the internet? (30 December 2026, macOS 27.2)
+
+| What | Result |
+|---|---|
+| `nettop` for 5 seconds | 5.0 s, and 7.2 s of processor time: about 1.4 cores. `-c` ("less intensive") saves nothing here |
+| The first sample | Everything since each program started, up to days ago |
+| Is it right? | A test program that read 300 KB (307,200 bytes) each second was measured with 314,000. A download limited to 2 MB each second was "2.6 MB" in the app, because `curl` loads in bursts |
+| Names | Cut to 15 characters, without quotes. Tried: dots, commas, spaces, Hindi, and a line break, which splits the line in two. The PID was right for all of them |
+| A program that ended during the 5 seconds | Still in the second sample, but it can't be named any more |
+| Many short connections | Counted |
+| Traffic inside this Mac | Counted, but gone with `-t external` |
+| The home network | **Counted**, also with `-t external`: pages from the router. `nettop` can't leave it out |
+| **The Mac sleeps in between** | The "5 seconds" took 15 minutes and had everything from that time |
+| Web views | macOS calls the helper "Raycast Networking", so it can be given to its app |
+| Tunnels without a VPN | Six, `utun0` to `utun5`, none with an IPv4 address |
+| The app itself | Named the test download, ran one `nettop` when asked twice, and none was left right after the window closed |
+
+- **Not seen yet:** a VPN that is on (what `nettop` counts then, and whether the note comes), a real iCloud sync, macOS update or Time Machine backup, a big download in Chrome, `nettop` on macOS 12 to 26, and network drives, whose traffic may belong to no program at all.

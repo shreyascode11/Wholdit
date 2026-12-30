@@ -16,5 +16,7 @@ Real output from macOS 27.2.1, lsof 4.91, unless a line says otherwise. Only the
 | `pmset.txt` | Not lsof: `pmset -g` | 0 |
 | `sensor-log.ndjson` | Not lsof: `log show` for the camera, microphone and screen lights during and after a call, only the fields we read. The times were moved and the names of the apps replaced | 0 |
 | `ioreg-secure-input-on.plist`, `ioreg-secure-input-off.plist` | Not lsof: `ioreg -a -w 0 -d 1 -k IOConsoleUsers` with Secure Input on and off. Cut to the part about the session, and the user's name and identifiers replaced | 0 |
+| `nettop-download.csv` | Not lsof: `nettop -P -x -n -d -s 5 -L 2 -t external -J bytes_in,bytes_out` during a download. Only some of the lines | 0 |
+| `nettop-names.csv` | The same without `-t external`, with small test programs that have strange names. Only their lines | 0 |
 
 The names on the test volume were: `-leading.txt`, `a b.txt`, `back\slash.txt` (one backslash), `café.txt`, `held.txt`, `it's "quoted".txt`, a name with a real tab, a name with a real newline, `नमस्ते.txt` and `😀 party.txt`.

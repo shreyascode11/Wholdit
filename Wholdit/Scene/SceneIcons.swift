@@ -46,6 +46,7 @@ struct StuckIcon: View {
             case .sensor(let sensor): mac.overlay(alignment: .top) { light(sensor) }
             case .speaker: speaker
             case .key(let isDown): key(isDown)
+            case .wifi: wifi
             case .port(let number): port(number)
             }
         }
@@ -102,6 +103,15 @@ struct StuckIcon: View {
                     .frame(width: 62, height: 58).offset(y: isDown ? 9 : 4)
             }
             .frame(width: 78, height: 74)
+            .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
+    }
+
+    /// A small router, with the Wi-Fi symbol on it.
+    private var wifi: some View {
+        let box = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return box.fill(body3D).overlay { box.strokeBorder(Theme.thingShade.opacity(0.6), lineWidth: 1) }.gloss(box, shadow: 0)
+            .overlay { Image(systemName: "wifi").font(.system(size: 40, weight: .semibold)).foregroundStyle(Theme.thingText) }
+            .frame(width: 78, height: 76)
             .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
     }
 

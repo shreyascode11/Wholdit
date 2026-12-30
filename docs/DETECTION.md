@@ -339,6 +339,38 @@ Rules:
 - Looked at once a second, and only while the window is open. The row on the start screen needs proof, so it's rare on macOS 27.
 - Two apps that use the same shortcut can't be seen. Say so when nothing is blocked.
 
+## Case 11: who uses the internet
+
+```text
+/usr/bin/nettop -P -x -n -d -s 5 -L 2 -t external -J bytes_in,bytes_out
+,bytes_in,bytes_out,
+Brave Browser H.808,88747,299120,
+,bytes_in,bytes_out,
+Brave Browser H.808,5012,18577,
+```
+
+- **Only the second sample counts.** The first is everything since each program started. Not exactly two samples is no answer.
+- **Read each line from the right.** Names are cut to 15 characters, aren't quoted, and can contain commas, dots, spaces and line breaks. The number after the last dot is the PID, and `ProcessResolver` gives the real name.
+- Helpers count for their app, and web views for the app they belong to.
+- `-t external` leaves out what stays inside this Mac. **The home network can't be left out** without reading addresses, so the card says that it can be included.
+- It uses more than one processor core. So it runs only when someone opens the card or presses **Check Again**, one at a time, with a limit of 9 seconds. Closing the card or the window ends it.
+- If it took more than 8 seconds by a clock that goes on during sleep, the Mac slept in between. Then the numbers are thrown away.
+- Under 25 KB each second isn't listed. Below that, "Your internet is quiet".
+- The first is only called the one that uses the most when it's at least 1.5 times ahead. Otherwise both are named, and neither has a button on that card.
+- What closed before it could be named is "Something has just closed". The short name from `nettop` is never shown.
+- After 20 seconds the card says "was" and "a moment ago" instead of "is" and "right now".
+- After quitting, measure again. If the app is back, it's no success.
+
+| Program, only in macOS's own folders | Said as |
+|---|---|
+| `cloudd`, `bird`, `cloudphotod` | iCloud is syncing |
+| `softwareupdated`, mostly down | macOS is downloading an update |
+| `backupd`, mostly up | Time Machine is backing up |
+| `nsurlsessiond` | macOS is downloading something. It's for an app, and macOS doesn't say which |
+| Anything else of macOS | Its own name, and "It's part of macOS" |
+
+**VPN:** a tunnel (`utun`, `ipsec`, `ppp`) that is up and has an IPv4 address. macOS has tunnels of its own, but without one. Then the card says that the VPN's app can look like the one that uses the most. It doesn't guess which app that is.
+
 ## Web pages inside apps
 
 Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

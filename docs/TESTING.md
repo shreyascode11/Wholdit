@@ -36,6 +36,12 @@
 - The app in front is never called stuck
 - Typing that is free again only after a while names nobody
 
+**Internet**
+- Only the second sample counts
+- Names with commas, dots and line breaks don't hide the PID
+- A Mac that slept in between, a timeout and an empty answer are never "quiet"
+- One measurement at a time, and none after the card is closed
+
 **States**
 - A late result from an old inspection is ignored
 - A failed eject can't reach "Safe to unplug"

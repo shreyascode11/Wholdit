@@ -249,6 +249,32 @@ extension ShortcutModel {
     }
 }
 
+extension NetModel {
+    public static func samples() -> [(name: String, model: NetModel)] {
+        func app(_ name: String, _ path: String, kind: Blocker.Kind = .app, quit: Bool = true) -> Blocker {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path + "/Contents/MacOS/x", userID: 501)
+            return Blocker(id: UUID(), displayName: name, kind: kind, processes: [i], evidence: [], quitTarget: quit ? i : nil, host: nil, bundlePath: kind == .app ? path : nil)
+        }
+        func use(_ b: Blocker?, _ down: Double, _ up: Double, _ service: NetService? = nil) -> NetUse { NetUse(id: UUID(), blocker: b, service: service, down: down, up: up) }
+        func part(_ service: NetService?, _ down: Double, _ up: Double, name: String = "") -> NetUse { use(app(name, "/usr/libexec/x", kind: .system, quit: false), down, up, service) }
+        func report(_ uses: [NetUse], ok: Bool = true, vpn: Bool = false) -> NetReport { NetReport(uses: uses, isReliable: ok, hasVPN: vpn) }
+        let safari = use(app("Safari", "/Applications/Safari.app"), 4_200_000, 61_000), music = use(app("Music", "/System/Applications/Music.app"), 310_000, 4000), photos = use(app("Photos", "/System/Applications/Photos.app"), 3000, 220_000)
+        let node = use(app("Node", "/opt/node", kind: .devTool), 90_000, 30_000), cloud = part(.iCloud, 60_000, 820_000), mail = use(app("Mail", "/System/Applications/Mail.app"), 3_600_000, 20_000)
+        let usual = report([safari, cloud, music, photos, node])
+        func shown(_ r: NetReport, _ u: NetUse? = nil, _ note: String? = nil) -> NetState { .shown(r, u, note: note) }
+        let states: [(String, NetState)] = [
+            ("net-measuring", .measuring(after: nil)), ("net-leader", shown(usual)), ("net-alone", shown(report([safari]))), ("net-old", shown(report([safari, music]).aged)), ("net-both", shown(report([safari, mail, music]))),
+            ("net-quiet", shown(report([]))), ("net-failed", shown(report([], ok: false))), ("net-vpn", shown(report([safari, music], vpn: true))), ("net-one", shown(usual, music)), ("net-tool", shown(usual, node)),
+            ("net-icloud", shown(report([cloud, music]))), ("net-update", shown(report([part(.update, 9_100_000, 40_000)]))), ("net-backup", shown(report([part(.timeMachine, 20_000, 31_000_000)]))), ("net-download", shown(report([part(.downloads, 12_400_000, 30_000), music]))),
+            ("net-system", shown(report([part(nil, 300_000, 2000, name: "mDNSResponder")]))), ("net-gone", shown(report([use(nil, 2_000_000, 1000), music]))),
+            ("net-waiting", .waiting(usual, safari, safari.blocker!, stage: .asked)), ("net-waiting-show", .waiting(usual, safari, safari.blocker!, stage: .mayBeSaving)), ("net-force", .waiting(usual, safari, safari.blocker!, stage: .canForce)),
+            ("net-measuring-after", .measuring(after: safari)), ("net-again", shown(usual, safari, Sentences.netAgain("Safari"))), ("net-refused", shown(usual.aged, safari, Sentences.couldNotAsk)),
+            ("net-released", .released("Safari", report([music, photos]))), ("net-released-quiet", .released("Safari", report([]))),
+        ]
+        return states.map { name, state in let m = NetModel(); m.state = state; return (name, m) }
+    }
+}
+
 extension HiddenModel {
     public static func samples() -> [(name: String, model: HiddenModel)] {
         func app(_ name: String, _ path: String, age: TimeInterval, invisible: Bool = false) -> HiddenApp {

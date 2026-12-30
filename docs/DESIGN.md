@@ -89,7 +89,7 @@ Positions inside 308 x 124 pt. Icons are placed by their top left corner, Plunk 
 
 | Piece | Where | What |
 |---|---|---|
-| Stuck thing | 88 x 88 at (58, 22) | The real Finder icon for drives and files. A simple drawing of a Mac, a speaker or a port. For the camera, microphone and screen, the Mac has a light in the colour of macOS's own dot: green, orange or purple. For shortcuts it's a ⌘ key, pressed down while it's stuck |
+| Stuck thing | 88 x 88 at (58, 22) | The real Finder icon for drives and files. A simple drawing of a Mac, a speaker or a port. For the camera, microphone and screen, the Mac has a light in the colour of macOS's own dot: green, orange or purple. For shortcuts it's a ⌘ key, pressed down while it's stuck, and for the internet a small router with the Wi-Fi symbol |
 | Holder | 46 x 46 at (122, 68) | The real app icon, a lock, or a terminal tile for command-line tools. **Nothing at all when it's unknown** |
 | Tick | 34 pt at (126, 76) | Accent colour, only after a fix that was checked |
 
@@ -170,6 +170,7 @@ It is a stack of cards that are stuck to each other, and the plunger takes them 
 - **Ports** opens a page with the full list and "Check another port". The menu goes there too, for when no port is in use.
 - **Camera, Microphone, Screen…** is in the menu, for asking when nobody is listed.
 - **Shortcuts Not Working…** is in the menu, too. It has a row only when something is really stuck, never while someone types a password. For the check Wholdit comes to the front for up to 10 seconds, says so, and then gives the front back.
+- **Internet Use…** is only in the menu, never a row, because measuring takes much of the processor. The card names the one that uses the most, with up to 4 more under it. A click on one of them opens it, with its own buttons.
 - **Check the Trash**, **Settings** and **Quit Wholdit** are in the menu.
 - **Running without a window** is one row, with the names under it, and opens a page with the list. Most of these are normal, so they don't get a row each. Apps that **only look open** have a row of their own, and a button on the page for each dot.
 - During a drag the whole window lights up.

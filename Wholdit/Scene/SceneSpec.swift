@@ -10,6 +10,8 @@ struct SceneSpec: Hashable {
         case sensor(Sensor?)
         /// A key of the keyboard. It is down while it is stuck.
         case key(isDown: Bool)
+        /// The internet.
+        case wifi
     }
     enum Holder: Hashable { case app(String), terminal, system, lock, hand }
 
