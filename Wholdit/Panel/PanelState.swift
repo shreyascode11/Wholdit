@@ -24,6 +24,9 @@ import WholditKit
     @Published var showsHidden = false
     /// Who uses the camera, microphone and screen, instead of the start screen.
     @Published var showsSensors = false
+    /// Everything that can be asked for, instead of the start screen.
+    @Published var showsProblems = false
+    func closePages() { (showsSettings, showsPorts, showsHidden, showsSensors, showsProblems) = (false, false, false, false, false) }
     /// Whether the numbers and paths are unfolded under the card.
     @Published var showsDetails = false
     /// The blocker that the user is asked about before it is forced to quit.

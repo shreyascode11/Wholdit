@@ -240,7 +240,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
     func close() { panel.close() }
     /// A drop always wins over whatever was being looked at.
     func drop(_ urls: [URL], asksFirst: Bool = false) {
-        (state.showsSettings, state.showsPorts, state.showsHidden, state.showsSensors) = (false, false, false, false)
+        state.closePages()
         preferences.hasSeenWelcome = true
         format.hide() // a copy goes on by itself
         if !ports.state.isIdle { ports.reset() }
@@ -265,7 +265,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
 
     /// For news nobody asked for: the window appears, but typing keeps going where it went before.
     func showNotice(under icon: NSRect?) {
-        (state.showsSettings, state.showsPorts, state.showsHidden, state.showsSensors) = (false, false, false, false)
+        state.closePages()
         open(under: icon, takesFocus: false)
     }
 
@@ -316,6 +316,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         if ports.state.isIdle { state.showsPorts = false }
         if hidden.state.isIdle { state.showsHidden = false }
         if sensors.state.isIdle { state.showsSensors = false }
+        state.showsProblems = false
     }
 
     /// Under the menu bar icon, or near the top right when the icon is hidden.

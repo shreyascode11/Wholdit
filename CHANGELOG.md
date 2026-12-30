@@ -4,7 +4,8 @@
 
 **New**
 - **My shortcuts stopped working.** An app that thinks you're still typing a password hides the keyboard from all other apps, so text expanders and shortcut apps go quiet. "Shortcuts Not Working…" in the **…** menu tells whether that is the reason, and notices when it's over. macOS 27 doesn't say which app does it. Wholdit tells you that instead of blaming the wrong one.
-- **Who's using my internet?** "Internet Use…" in the **…** menu watches for 5 seconds and names the app that uses the most, with up to 4 more. iCloud, macOS updates and Time Machine are named in plain words. Wholdit only sees how much each app moves, never websites or addresses, and it measures only while you have that card open.
+- **Who's using my internet?** "Internet Use…" in the **…** menu watches for 5 seconds and names the app that uses the most, with up to 4 more. iCloud, macOS updates and Time Machine are named in plain words. Wholdit only sees how much each app moves, never websites or addresses, and it measures only while you have that card open. With a VPN on, it still names the app behind it.
+- **Something else?** The last row on the first screen opens a list of everyday problems, such as "My internet is slow" or "Is my camera on?". Before, these checks were only in the **…** menu, where few people found them.
 
 **Fixed**
 - "I couldn't ask it to quit" for WhatsApp and similar apps, although they were already closing. They can take half a minute. Now you can ask again, and Force Quit works if they never finish.

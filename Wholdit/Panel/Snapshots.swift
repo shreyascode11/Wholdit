@@ -89,6 +89,8 @@ import WholditKit
         all.append(("details", AnyView(PanelView(model: drives.first { $0.name == "blocked" }!.model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: unfoldedDetails, preferences: seen, update: newest))))
         let nothing = SleepModel.samples().first { $0.name == "sleep-none" }!.model, quiet = SoundModel.samples().first { $0.name == "sound-none" }!.model, noPorts = PortModel.samples().first { $0.name == "ports-empty" }!.model
         all.append(("idle-nothing", AnyView(PanelView(model: drives.first { $0.name == "idle-empty" }!.model, ports: noPorts, files: noFile, sleep: nothing, sounds: quiet, focus: calm, panel: PanelState(), preferences: seen, update: newest))))
+        let onProblems = PanelState(); onProblems.showsProblems = true
+        all.append(("problems", plain(onProblems, seen)))
         let over = PanelState()
         over.isOver = true
         for sample in drives {

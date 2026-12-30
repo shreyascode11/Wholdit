@@ -29,7 +29,7 @@ struct PanelView: View {
     private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle && hidden.state.isIdle && sensors.state.isIdle && shortcuts.state.isIdle && net.state.isIdle && !showsFormat }
     private var showsFormat: Bool { format.isOpen && !format.state.isIdle }
     /// It has a height of its own, and nobody misses it when a drag that opened it ends somewhere else.
-    var isStartScreen: Bool { !panel.showsSettings && nothingIsOpen && !panel.showsPorts && !panel.showsHidden && !panel.showsSensors }
+    var isStartScreen: Bool { !panel.showsSettings && nothingIsOpen && !panel.showsPorts && !panel.showsHidden && !panel.showsSensors && !panel.showsProblems }
 
     var isBrief: Bool { card.isBrief }
 
@@ -47,7 +47,7 @@ struct PanelView: View {
         if !shortcuts.state.isIdle { return shortcutCard }
         if !net.state.isIdle { return netCard }
         if !ports.state.isIdle { return portCard }
-        return panel.showsPorts ? portsPage : panel.showsHidden ? hiddenPage : panel.showsSensors ? sensorPage : startCard
+        return panel.showsPorts ? portsPage : panel.showsHidden ? hiddenPage : panel.showsSensors ? sensorPage : panel.showsProblems ? problemsPage : startCard
     }
 
     var body: some View {

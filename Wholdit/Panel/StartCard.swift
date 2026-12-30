@@ -4,8 +4,8 @@ import WholditKit
 extension PanelView {
     var startCard: CardInfo {
         CardInfo(id: "start", scene: SceneSpec(), headline: Labels.whatsStuck, line: panel.isOver ? Labels.dropNow : Labels.dropHint, link: panel.isOver ? nil : CardAction(Labels.chooseLink, choose),
-                 list: hasRows ? AnyView(GroupSurface { startRows }) : nil,
-                 menu: [CardAction(Labels.chooseFile, choose), CardAction(Labels.checkTrash) { files.checkTrash() }, CardAction(Labels.checkPort) { panel.showsPorts = true }, CardAction(Labels.checkHidden) { hidden.refresh(); panel.showsHidden = true }, CardAction(Labels.checkSensors) { sensors.refresh(); panel.showsSensors = true }, CardAction(Labels.checkShortcuts, checkShortcuts), CardAction(Labels.checkNet) { net.check() }])
+                 list: AnyView(GroupSurface { startRows }),
+                 menu: [CardAction(Labels.chooseFile, choose), CardAction(Labels.checkTrash) { check(.trash) }, CardAction(Labels.checkPort) { check(.port) }, CardAction(Labels.checkHidden) { check(.hidden) }, CardAction(Labels.checkSensors) { check(.camera) }, CardAction(Labels.checkShortcuts) { check(.shortcuts) }, CardAction(Labels.checkNet) { check(.internet) }])
     }
 
     private func choose() {
@@ -26,10 +26,6 @@ extension PanelView {
     /// Playing now first. Older ones are only interesting for a moment.
     private var heard: [SoundMaker] { Array((sounds.report?.makers ?? []).prefix(3)) }
     private var portsInUse: PortList? { ports.list.flatMap { $0.isReliable && $0.mine.isEmpty ? nil : $0 } }
-    private var hasRows: Bool {
-        !model.drives.isEmpty || shortcuts.stuck != nil || update.available != nil || format.hasJob || !focus.jumps.isEmpty || !awake.isEmpty || sensors.report?.on.isEmpty == false || !heard.isEmpty || portsInUse != nil || isLooking || hidden.report.map { !$0.isReliable || !$0.apps.isEmpty || !$0.ended.isEmpty } == true
-            || sleep.report.map { !$0.isReliable || Labels.sleepNote($0) != nil } == true || sounds.report?.isReliable == false
-    }
 
     /// Only drives have a button. Everything else opens a card, and nothing is closed from here.
     @ViewBuilder private var startRows: some View {
@@ -73,6 +69,7 @@ extension PanelView {
             RowButton(name: Labels.ports, detail: Labels.portsSummary(list)) { SymbolTile(symbol: "network", tint: .accent) } run: { panel.showsPorts = true }
         }
         if isLooking { GroupNote(Labels.lookingForSleep) }
+        RowButton(name: Labels.somethingElse, detail: Labels.somethingElseDetail) { SymbolTile(symbol: "questionmark.bubble.fill", tint: .accent) } run: { panel.showsProblems = true }
         // Last, so that it never moves something that is about to be clicked.
         if let newest = update.available {
             GroupRow(name: Labels.updateIsOut(newest), detail: Labels.updateYouHave(update.current)) { SymbolTile(symbol: "arrow.down", tint: .accent) } trailing: { UpdateButton() }
