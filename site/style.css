@@ -181,6 +181,13 @@ nav li a, .foot a, .name { display: inline-flex; align-items: center; min-height
 .lens { display: flex; align-items: center; gap: 18px; padding: 14px 20px; border-radius: 40px; background: #05080A; }
 .lens i { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #6C8CA0, #1B2A35 34%, #0A1116 70%); box-shadow: 0 0 0 3px #26333C; }
 .lens i + i { width: 14px; height: 14px; background: #4ADE80; box-shadow: 0 0 18px 6px rgb(74 222 128 / .6); }
+.cover.internet { justify-content: center; align-items: center; gap: 24px; background: #10161B; color: #fff; text-align: center; }
+.ring { width: 76px; height: 76px; border-radius: 50%; border: 8px solid rgb(255 255 255 / .2); border-top-color: #5EEAD4; transform: rotate(35deg); }
+.line { position: absolute; inset: auto 24px 28px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #5EEAD4 18%, rgb(255 255 255 / .22) 0); }
+.cover.keys { justify-content: center; align-items: center; gap: 32px; background: linear-gradient(#E3E8EA, #C9D2D5); color: #1B2B2D; text-align: center; }
+.caps { display: flex; gap: 10px; }
+.caps kbd { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 14px; background: linear-gradient(#fff, #F1F4F5); box-shadow: 0 5px 0 #9FADB1, 0 10px 18px rgb(0 0 0 / .18); font: 600 1.75rem/1 system-ui, sans-serif; }
+.caps kbd:last-child { transform: translateY(5px); box-shadow: 0 1px 0 #9FADB1, 0 2px 4px rgb(0 0 0 / .2); }
 .cover.trash { justify-content: center; align-items: center; gap: 16px; background: linear-gradient(#EAF1F1, #CFDEDE); color: #1B2B2D; text-align: center; }
 .cover.dot { justify-content: flex-end; align-items: center; gap: 20px; background: linear-gradient(160deg, #23A699, #0A4A45); color: #fff; text-align: center; }
 .dock { display: flex; gap: 12px; padding: 12px 14px 18px; border-radius: 22px; background: rgb(255 255 255 / .26); }

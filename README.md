@@ -4,7 +4,7 @@
 
 **Your Mac says it's "in use". Wholdit tells you by what.**
 
-A free, open-source menu bar app for Mac.
+Wholdit is a free, open-source menu bar app for Mac.<br>It names the app that is holding your drive, file or port, and offers one safe fix.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.webp"><img src="docs/images/demo-light.webp" width="640" alt="A click on Eject in Wholdit. It says: Preview is holding SANDISK 64, it has Notes.pdf open. A click on Quit Preview and Eject, and Plunk the plunger pulls the Preview icon off the drive. Wholdit says: Safe to unplug."></picture>
 
@@ -19,7 +19,7 @@ A free, open-source menu bar app for Mac.
 
 "The disk wasn't ejected because one or more programs may be using it." Which programs? macOS doesn't say, so people close everything, restart, or just pull the drive out.
 
-**Give the stuck thing to Wholdit.** It names what is holding it, in plain English, and offers one safe fix.
+**Give the stuck thing to Wholdit.** It answers in plain English, with the button that fixes it. It also knows who keeps your Mac awake, who uses your camera, and who takes all of your internet.
 
 ## What it does
 
@@ -40,6 +40,10 @@ A free, open-source menu bar app for Mac.
 
 <table>
 <tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/internet-dark.png"><img src="docs/images/internet-light.png" alt="Wholdit says that Safari is using the most internet, 4.2 MB down each second. Below it are iCloud, Music, Photos and Node with their speeds."></picture></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/camera-dark.png"><img src="docs/images/camera-light.png" alt="Wholdit says that FaceTime is using the camera and microphone, for 14 minutes, and offers to quit it."></picture></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/port-dark.png"><img src="docs/images/port-light.png" alt="Wholdit says that Node is using port 3000, from the project jewellery-app, and offers to free the port."></picture></td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/file-dark.png"><img src="docs/images/file-light.png" alt="Wholdit says that Notes.pdf is locked, and offers to unlock it."></picture></td>
 </tr>
@@ -54,11 +58,12 @@ A free, open-source menu bar app for Mac.
 <table>
 <tr>
 <td width="50%" valign="middle">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/start-dark.png"><img src="docs/images/start-light.png" alt="The start screen of Wholdit. It lists a drive with an Eject button, an app that keeps the Mac awake, an app that uses the speakers, a notification, and the ports in use."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/start-dark.png"><img src="docs/images/start-light.png" alt="The start screen of Wholdit. It lists a drive with an Eject button, an app that keeps the Mac awake, an app that uses the speakers, a notification, the ports in use, and Something else? for everything that can be asked."></picture>
 </td>
 <td width="50%" valign="middle">
 
 - **Open it** from the menu bar. It shows only what is happening now.
+- **Something else?** has the rest, such as slow internet or shortcuts that stopped working.
 - **Drop** a drive, file or folder on it, or press **choose…**
 - **Right-click** in Finder and pick **Check with Wholdit**.
 - **Do nothing.** Eject in Finder as always. If macOS refuses, Wholdit opens by itself with the answer.
@@ -135,8 +140,6 @@ Every rule is written down and tied to code and tests in [docs/SAFETY.md](docs/S
 
 It goes online for one thing: once a day it asks [its website](https://shreyascode11.github.io/Wholdit/version.json) for the newest version number. The request says only that it comes from Wholdit: no version, no cookies, nothing that identifies you. As with any website, the server sees your internet address. Wholdit never downloads or installs anything by itself, and you can switch this off in Settings. All of the code for it is in [one file](WholditKit/Sources/WholditKit/Update/UpdateCheck.swift).
 
-*(This is new in 0.6.0. Version 0.5.0 never goes online.)*
-
 It needs no permission to start. macOS may ask once before Wholdit looks at a drive or folder that you gave it.
 
 | Permission | Needed? | Why |
@@ -181,6 +184,8 @@ Look for the plunger in your menu bar, and click it. On its first start, a short
 - Tabs are named in Brave, Chrome, Edge and Chromium. Safari and Firefox are named as apps. A second browser window that was on another desktop before Wholdit started is found once you have been there.
 - Changing where a drive works needs as much free space on your Mac as the files on the drive take. What lies in the drive's own Trash isn't copied.
 - An app whose window is only hidden isn't listed under "Running without a window". From outside, that looks the same as a minimised window.
+- macOS 27 doesn't say which app blocks your shortcuts. Wholdit then tells you that something does, and what helps.
+- Internet use can include your home network. Behind a VPN, the VPN's own app is listed next to the app that really downloads.
 - A small floating panel can take your keyboard without macOS telling anyone. Wholdit can't see those.
 - If Wholdit is switched on under Accessibility but still asks for it, the switch may belong to an older build. Select Wholdit in that list, click the minus button, and press **Give Permission…** again.
 
