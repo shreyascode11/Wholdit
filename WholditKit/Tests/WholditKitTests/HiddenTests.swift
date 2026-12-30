@@ -177,12 +177,18 @@ struct FakeWindows: WindowReading {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("wholdit-\(UUID().uuidString)"), app = folder.appendingPathComponent("WholditTest.app/Contents/MacOS")
         try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        try FileManager.default.copyItem(at: URL(fileURLWithPath: "/bin/cat"), to: app.appendingPathComponent("WholditTest"))
-        // It waits for its input, and never gets as far as the second word.
+        // A program of our own that waits for its input. macOS stops copies of its own programs, and tells the user that "WholditTest" is damaged.
+        let source = folder.appendingPathComponent("wait.c"), compiler = Process()
+        try Data("#include <unistd.h>\nint main(void) { char c; write(1, \"!\", 1); while (read(0, &c, 1) > 0) {} return 0; }\n".utf8).write(to: source)
+        compiler.executableURL = URL(fileURLWithPath: "/usr/bin/cc"); compiler.arguments = ["-o", app.appendingPathComponent("WholditTest").path, source.path]
+        try compiler.run(); compiler.waitUntilExit(); try #require(compiler.terminationStatus == 0)
         let copy = Process(); copy.executableURL = app.appendingPathComponent("WholditTest"); copy.arguments = ["-", "--headless"]; copy.standardInput = Pipe()
+        let output = Pipe(); copy.standardOutput = output
         try copy.run(); defer { if copy.isRunning { copy.terminate() } }
+        // macOS checks a new program before it lets it start. When it's gone before that is done, that looks like a damaged one, too.
+        try #require(output.fileHandleForReading.readData(ofLength: 1).count == 1, "macOS didn't let it start")
         let found = try #require(HiddenInspector().invisibleCopies()?.first { $0.blocker.quitTarget?.pid == copy.processIdentifier })
-        #expect(found.blocker.displayName == "Invisible WholditTest")
+        #expect(found.blocker.displayName == "Invisible WholditTest"); #expect(copy.isRunning, "macOS has stopped it")
         let id = try #require(found.blocker.quitTarget), actions = ProcessActions()
         try await actions.askToQuit(id)
         #expect(await actions.waitForExit(id, timeout: .seconds(10)))
