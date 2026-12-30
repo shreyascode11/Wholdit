@@ -11,7 +11,7 @@ what the newest version is, and what search engines and AI assistants read: the 
 llms.txt and sitemap.xml. Those are made from the page, so they never say something else.
 .github/workflows/website.yml runs it.
 """
-import hashlib, html, html.parser, json, os, pathlib, re, shutil, sys, urllib.request
+import hashlib, html, html.parser, json, os, pathlib, re, shutil, subprocess, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "shreyascode11/Wholdit"
@@ -166,7 +166,7 @@ def facts(page, release, size, given):
     read, version = Reader(page), release["tag_name"].removeprefix("v")
     description = html.unescape(re.search(r'<meta name="description" content="([^"]+)"', page)[1])
     maker = {"@type": "Person", "@id": ADDRESS + "#maker", "name": "Shreyas", "url": ADDRESS + "#about", "sameAs": [link for _, link in profiles(page)]}
-    app = {"@type": "SoftwareApplication", "@id": ADDRESS + "#app", "name": "Wholdit", "description": description, "url": ADDRESS,
+    app = {"@type": "SoftwareApplication", "@id": ADDRESS + "#app", "name": "Wholdit", "alternateName": "Wholdit for Mac", "description": description, "url": ADDRESS, "mainEntityOfPage": ADDRESS,
            "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 12 or later", "processorRequirements": "Apple Silicon or Intel",
            "softwareVersion": version, "dateModified": release["published_at"], "fileSize": f"{size / 1e6:.1f} MB",
            "downloadUrl": f"https://github.com/{REPO}/releases/latest/download/Wholdit.dmg", "releaseNotes": f"https://github.com/{REPO}/releases/tag/v{version}",
@@ -177,10 +177,15 @@ def facts(page, release, size, given):
         app["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": f"{sum(given) / len(given):.1f}", "ratingCount": len(given), "bestRating": "5", "worstRating": "1"}
     return {"@context": "https://schema.org", "@graph": [
         maker, app,
-        {"@type": "WebSite", "@id": ADDRESS + "#website", "url": ADDRESS, "name": "Wholdit", "description": description, "inLanguage": "en", "publisher": {"@id": maker["@id"]}},
+        {"@type": "WebSite", "@id": ADDRESS + "#website", "url": ADDRESS, "name": "Wholdit", "description": description, "inLanguage": "en", "about": {"@id": app["@id"]}, "publisher": {"@id": maker["@id"]}},
         {"@type": "HowTo", "name": "How to install Wholdit on a Mac", "totalTime": "PT2M", "step": [{"@type": "HowToStep", "position": n, "text": step, "url": ADDRESS + "#open-it"} for n, step in enumerate(read.steps, 1)]},
         {"@type": "FAQPage", "@id": ADDRESS + "#questions", "url": ADDRESS + "#questions", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for _, q, a in read.questions]},
     ]}
+
+
+def changed():
+    """The day the page itself last changed. Search engines come back sooner when they see a new one."""
+    return subprocess.run(["/usr/bin/git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--", "site"], capture_output=True, text=True).stdout.strip()
 
 
 def for_assistants(page, release, size):
@@ -246,7 +251,7 @@ def main(folder, is_sample):
     shutil.copytree(ROOT / "site", folder, dirs_exist_ok=True)
     data = json.dumps(facts(page, release, size, stars_of(rated)), ensure_ascii=False).replace("<", "\\u003c")
     (folder / "llms.txt").write_text(for_assistants(page, release, size))
-    (folder / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{ADDRESS}</loc><lastmod>{release["published_at"][:10]}</lastmod></url></urlset>\n')
+    (folder / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{ADDRESS}</loc><lastmod>{max(release["published_at"][:10], changed())}</lastmod></url></urlset>\n')
     page = fill(page, "facts", f'<script type="application/ld+json">{data}</script>')
     (folder / "index.html").write_text(stamped(page, folder))
     (folder / "version.json").write_text(json.dumps({"version": version}) + "\n")

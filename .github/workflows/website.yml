@@ -41,6 +41,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main # a release would check out its tag
+          fetch-depth: 0 # or every page looks as if it changed today
       - run: python3 scripts/build-site-test.py
       - run: python3 scripts/build-site.py build/site
         env:

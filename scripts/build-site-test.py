@@ -138,6 +138,15 @@ class Machines(unittest.TestCase):
         for link in links:
             self.assertIn(link, site.for_assistants(self.PAGE, self.RELEASE, 1))
 
+    def test_the_page_says_what_wholdit_is(self):
+        sentence, graph = "Wholdit is a free, open-source menu bar app for", self.graph()
+        self.assertTrue(graph["SoftwareApplication"]["description"].startswith(sentence))
+        self.assertIn(f'<p class="lead">{sentence}', self.PAGE)  # to be seen without opening a question
+        self.assertEqual(graph["WebSite"]["about"]["@id"], graph["SoftwareApplication"]["@id"])
+
+    def test_search_engines_see_when_the_page_changed(self):
+        self.assertRegex(site.changed(), r"^\d{4}-\d\d-\d\d$")
+
     def test_the_finished_page(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             site.main(folder, True)

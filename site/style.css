@@ -204,6 +204,7 @@ nav li a, .foot a, .name { display: inline-flex; align-items: center; min-height
 
 /* What happens in the first ten seconds */
 .lead { margin-top: 20px; font-size: 1.25rem; line-height: 1.5; }
+.lead + p:not([class]) { margin-top: 12px; }
 .seconds { position: relative; margin-top: 64px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); padding-top: 38px; }
 .seconds li { position: relative; }
 .seconds li::before { content: ""; position: absolute; left: 0; right: calc(-1 * var(--gap)); top: -38px; height: 14px; background: var(--bright); }
