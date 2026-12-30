@@ -232,7 +232,7 @@ final class FakeQuitter: ProcessQuitting {
             #expect(disks.mounted().filter { [a, b].contains($0.name) }.isEmpty)
             #expect(await disks.eject(va) == .vanished)
         } catch {
-            _ = try? await sh("/usr/bin/hdiutil", ["detach", device])
+            _ = await putAway(image, device)
             throw error
         }
     }
@@ -313,12 +313,12 @@ final class FakeQuitter: ProcessQuitting {
             #expect(model.state.problem?.blockers.flatMap(\.processes).map(\.pid) == [holder.processIdentifier])
 
             holder.terminate(); try await Task.sleep(for: .milliseconds(300))
-            _ = try await sh("/usr/sbin/diskutil", ["eject", disk])
+            #expect(await putAway(image, disk))
             for _ in 0..<50 where !model.state.isDone { try await Task.sleep(for: .milliseconds(100)) }
             guard case .done(let names) = model.state else { Issue.record("\(model.state)"); return }
             #expect(names == [name])
         } catch {
-            _ = try? await sh("/usr/bin/hdiutil", ["detach", disk])
+            _ = await putAway(image, disk)
             throw error
         }
     }
@@ -331,7 +331,7 @@ final class FakeQuitter: ProcessQuitting {
         let disk = try #require(try await sh("/usr/bin/hdiutil", ["attach", "-noautoopen", image.path]).split(whereSeparator: \.isWhitespace).first.map(String.init))
         try #require(disk.hasPrefix("/dev/disk"))
         let findings = await FileInspector().inspect(image).findings
-        _ = try await sh("/usr/sbin/diskutil", ["eject", disk])
+        #expect(await putAway(image, disk), "the test left its own disk behind")
         #expect(findings.map(Sentences.describe) == ["It's open as the disk “\(name)”. Eject that disk first."])
         guard case .eject(let url)? = findings.first?.remedy else { Issue.record("\(findings)"); return }
         #expect(url.path == "/Volumes/\(name)")
