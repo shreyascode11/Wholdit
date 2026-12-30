@@ -275,6 +275,6 @@ If Wholdit saved you a restart, a star helps other people find it.
 
 <div align="center">
 
-Made by [Shreyas](https://github.com/shreyascode11) · [MIT license](LICENSE)
+Made by [Shreyas](https://shreyas-portfolio-virid.vercel.app/) · [MIT license](LICENSE)
 
 </div>
