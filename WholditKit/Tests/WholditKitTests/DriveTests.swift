@@ -240,16 +240,22 @@ final class FakeQuitter: ProcessQuitting {
     /// Says no when macOS wants to let go of one disk, `times` times. That happens after its volumes are off.
     final class LastStepRefuser: @unchecked Sendable {
         let session = DASessionCreate(nil)!, left: OSAllocatedUnfairLock<Int>
+        static let asked: DADiskEjectApprovalCallback = { _, context in
+            let me = Unmanaged<LastStepRefuser>.fromOpaque(context!).takeUnretainedValue()
+            let refuse = me.left.withLock { n in defer { n -= 1 }; return n > 0 }
+            return refuse ? Unmanaged.passRetained(DADissenterCreate(nil, DAReturn(kDAReturnBusy), nil)) : nil
+        }
         init(_ disk: String, times: Int) {
             left = .init(initialState: times)
-            DARegisterDiskEjectApprovalCallback(session, [kDADiskDescriptionMediaBSDNameKey: disk] as CFDictionary, { _, context in
-                let me = Unmanaged<LastStepRefuser>.fromOpaque(context!).takeUnretainedValue()
-                let refuse = me.left.withLock { n in defer { n -= 1 }; return n > 0 }
-                return refuse ? Unmanaged.passRetained(DADissenterCreate(nil, DAReturn(kDAReturnBusy), nil)) : nil
-            }, Unmanaged.passUnretained(self).toOpaque())
+            DARegisterDiskEjectApprovalCallback(session, [kDADiskDescriptionMediaBSDNameKey: disk] as CFDictionary, Self.asked, Unmanaged.passUnretained(self).toOpaque())
             DASessionSetDispatchQueue(session, DispatchQueue(label: "refuser"))
         }
-        func stop() { DASessionSetDispatchQueue(session, nil) }
+        /// From here on it says yes, and macOS stops asking it.
+        func stop() {
+            left.withLock { $0 = 0 }
+            DAUnregisterCallback(session, unsafeBitCast(Self.asked, to: UnsafeMutableRawPointer.self), Unmanaged.passUnretained(self).toOpaque())
+            DASessionSetDispatchQueue(session, nil)
+        }
     }
     /// An APFS drive is a container on top of the real disk. A "no" to either of them counts.
     @Test(arguments: [true, false], [2, 1000]) func aRefusalAtTheLastStepIsTriedAgainAndNeverLooksFree(container: Bool, times: Int) async throws {
@@ -270,8 +276,17 @@ final class FakeQuitter: ProcessQuitting {
             #expect(result == (times == 2 ? .ejected : .stillHeld(by: getpid())), "\(result)")
             #expect(!disks.mounted().contains { $0.name == name })
         } catch { Issue.record(error) }
-        // Does nothing when it's out already.
-        if try await sh("/usr/bin/hdiutil", ["info"]).contains(image.lastPathComponent) { _ = try? await sh("/usr/bin/hdiutil", ["detach", device]) }
+        #expect(await putAway(image, device), "the test left its own disk behind")
+    }
+    /// Detaches a test's own disk image. A slow Mac can say "Resource busy" for a while after the last user is gone.
+    func putAway(_ image: URL, _ device: String) async -> Bool {
+        for n in 0..<20 {
+            if n > 0 { try? await Task.sleep(for: .milliseconds(500)) }
+            guard let info = try? await CommandRunner().run(URL(fileURLWithPath: "/usr/bin/hdiutil"), ["info"], timeout: .seconds(30)), info.outcome == .exited(0) else { continue }
+            guard String(decoding: info.stdout, as: UTF8.self).contains(image.lastPathComponent) else { return true }
+            _ = try? await CommandRunner().run(URL(fileURLWithPath: "/usr/bin/hdiutil"), ["detach", device], timeout: .seconds(30))
+        }
+        return false
     }
 
     /// The whole way: another program asks macOS to eject, macOS refuses, and we name who is holding it.
