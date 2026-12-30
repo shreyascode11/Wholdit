@@ -1,3 +1,4 @@
+import DiskArbitration
 import Foundation
 import os
 import Testing
@@ -93,11 +94,37 @@ final class FakeQuitter: ProcessQuitting {
         }
     }
     @Test func failuresNeverLookSafe() async throws {
-        for reply in [EjectResult.blocked(by: nil, volume: nil), .failed("x"), .refused, .noAnswer, .vanished] {
+        for reply in [EjectResult.blocked(by: nil, volume: nil), .failed("x"), .refused, .noAnswer, .vanished, .stillHeld(by: nil), .stillHeld(by: 50)] {
             let m = model(FakeDisks([drive("USB")], [reply]))
             m.eject(drive("USB")); try await settle(m) { !$0.isBusy }
             #expect(!m.state.isDone, "\(reply)")
         }
+    }
+    /// The files are closed and the drive is off the desktop, but a program said no when macOS wanted to let go of the disk.
+    @Test func aDiskThatIsStillHeldNamesWhoSaidNo() async throws {
+        for (pid, name) in [(pid_t(50), "VLC"), (nil, nil), (77, nil)] as [(pid_t?, String?)] {
+            let m = model(FakeDisks([drive("USB")], [.stillHeld(by: pid)]))
+            m.eject(drive("USB")); try await settle(m) { !$0.isBusy }
+            guard case .failed(let words) = m.state else { Issue.record("\(m.state)"); return }
+            #expect(words == Sentences.stillHeld("USB", by: name)); #expect(words.contains("Don't unplug it yet"))
+        }
+    }
+    /// macOS reports the volume as released a moment before it lets go of the disk, and that last step can still fail.
+    @Test func releasedDuringOurOwnEjectIsNotSafeYet() async throws {
+        let d = FakeDisks([drive("USB")], [.blocked(by: 50, volume: nil), .stillHeld(by: 50)], delay: .milliseconds(60)); let m = model(d, rows: [row])
+        m.eject(drive("USB")); try await settle(m) { $0.problem != nil }
+        m.quit(try #require(m.state.problem?.blockers.first))
+        for _ in 0..<400 where d.asked.count < 2 { try await Task.sleep(for: .milliseconds(1)) }
+        d.state.withLock { $0.volumes = [] }; m.noticed(.released("/Volumes/USB")); #expect(!m.state.isDone, "macOS hasn't let go of the disk")
+        try await settle(m) { if case .failed = $0 { true } else { false } }
+    }
+    @Test func anEjectThatWorksAfterStopWaitingIsStillNoticed() async throws {
+        let d = FakeDisks([drive("USB")], [.blocked(by: 50, volume: nil), .ejected], delay: .milliseconds(60)); let m = model(d, rows: [row])
+        m.eject(drive("USB")); try await settle(m) { $0.problem != nil }
+        m.quit(try #require(m.state.problem?.blockers.first))
+        for _ in 0..<400 where d.asked.count < 2 { try await Task.sleep(for: .milliseconds(1)) }
+        m.stopWaiting(); d.state.withLock { $0.volumes = [] }; m.noticed(.released("/Volumes/USB"))
+        try await settle(m) { $0.isDone }
     }
     @Test func quitThenEject() async throws {
         let d = FakeDisks([drive("USB")], [.blocked(by: 50, volume: nil), .blocked(by: 50, volume: nil), .ejected]); let q = FakeQuitter(); let m = model(d, quitter: q, rows: [row])
@@ -208,6 +235,43 @@ final class FakeQuitter: ProcessQuitting {
             _ = try? await sh("/usr/bin/hdiutil", ["detach", device])
             throw error
         }
+    }
+
+    /// Says no when macOS wants to let go of one disk, `times` times. That happens after its volumes are off.
+    final class LastStepRefuser: @unchecked Sendable {
+        let session = DASessionCreate(nil)!, left: OSAllocatedUnfairLock<Int>
+        init(_ disk: String, times: Int) {
+            left = .init(initialState: times)
+            DARegisterDiskEjectApprovalCallback(session, [kDADiskDescriptionMediaBSDNameKey: disk] as CFDictionary, { _, context in
+                let me = Unmanaged<LastStepRefuser>.fromOpaque(context!).takeUnretainedValue()
+                let refuse = me.left.withLock { n in defer { n -= 1 }; return n > 0 }
+                return refuse ? Unmanaged.passRetained(DADissenterCreate(nil, DAReturn(kDAReturnBusy), nil)) : nil
+            }, Unmanaged.passUnretained(self).toOpaque())
+            DASessionSetDispatchQueue(session, DispatchQueue(label: "refuser"))
+        }
+        func stop() { DASessionSetDispatchQueue(session, nil) }
+    }
+    /// An APFS drive is a container on top of the real disk. A "no" to either of them counts.
+    @Test(arguments: [true, false], [2, 1000]) func aRefusalAtTheLastStepIsTriedAgainAndNeverLooksFree(container: Bool, times: Int) async throws {
+        let name = "WH-\(UUID().uuidString.prefix(6))-L"
+        let image = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).dmg")
+        defer { try? FileManager.default.removeItem(at: image) }
+        _ = try await sh("/usr/bin/hdiutil", ["create", "-size", "20m", "-fs", "APFS", "-volname", name, "-type", "UDIF", image.path])
+        let attached = try await sh("/usr/bin/hdiutil", ["attach", "-noautoopen", image.path])
+        let device = try #require(attached.split(whereSeparator: \.isWhitespace).first.map(String.init))
+        try #require(device.hasPrefix("/dev/disk"))
+        do {
+            let disks = VolumeActions(), volume = try #require(disks.mounted().first { $0.name == name })
+            let layers = WholeDisk.layers(under: [try #require(volume.device)]).map(\.name)
+            #expect(layers.count == 2); #expect(layers.last == volume.disk)
+            let refuser = LastStepRefuser(try #require(container ? layers.first : layers.last), times: times)
+            defer { refuser.stop() }
+            let result = await disks.eject(volume)
+            #expect(result == (times == 2 ? .ejected : .stillHeld(by: getpid())), "\(result)")
+            #expect(!disks.mounted().contains { $0.name == name })
+        } catch { Issue.record(error) }
+        // Does nothing when it's out already.
+        if try await sh("/usr/bin/hdiutil", ["info"]).contains(image.lastPathComponent) { _ = try? await sh("/usr/bin/hdiutil", ["detach", device]) }
     }
 
     /// The whole way: another program asks macOS to eject, macOS refuses, and we name who is holding it.

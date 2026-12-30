@@ -24,7 +24,7 @@ extension DriveModel {
             ("changed", .blocked(problem([preview], note: Sentences.changedWhileLooking))),
             ("waiting", .waiting(problem([preview]), for: preview, stage: .asked)), ("waiting-save", .waiting(problem([preview]), for: preview, stage: .mayBeSaving)),
             ("waiting-force", .waiting(problem([preview]), for: preview, stage: .canForce)), ("done", .done(["SANDISK 64"])), ("done-two", .done(["Photos", "Backup"])),
-            ("failed", .failed(Sentences.vanished("SANDISK 64"))),
+            ("failed", .failed(Sentences.vanished("SANDISK 64"))), ("still-held", .failed(Sentences.stillHeld("SANDISK 64", by: nil))),
         ]
         return states.map { name, state in
             let m = DriveModel(); m.state = state

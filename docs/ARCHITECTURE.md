@@ -54,7 +54,7 @@ wholdit/
 │   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, HiddenInspector, SensorInspector, ShortcutInspector, NetInspector, BrowserTabs, and the watchers for ejects, sound and the front app
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
 │   │   ├── Flow/                   DriveModel, PortModel, FileModel, FormatModel and others: the states of each screen
-│   │   ├── Act/                    ProcessActions, VolumeActions, FileActions, DriveCopier
+│   │   ├── Act/                    ProcessActions, VolumeActions, WholeDisk, FileActions, DriveCopier
 │   │   ├── Update/                 UpdateCheck (the only code that goes online), UpdateModel, AppVersion
 │   │   └── Copy/                   All user-facing sentences
 │   └── Tests/WholditKitTests/

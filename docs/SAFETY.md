@@ -56,6 +56,7 @@ User-started tools in `/bin` and `/usr/bin` (`zsh`, `python3`) are not protected
 - Never force an eject in v1. Don't offer it as a fallback.
 - Never say "Safe to unplug" on a timeout, a guess, or because the volume disappeared from a list.
 - If another program ejected it, say "Safe to unplug" only when macOS reported the release while the hardware was still there, and nothing else on that disk is mounted.
+- A volume that is off the list isn't enough. If a program keeps macOS from letting go of the disk itself, ask again politely for a few seconds, for every layer of the disk, and then say "Don't unplug it yet".
 - If the drive vanished because someone pulled it out, say so plainly.
 - Name every volume on the disk that will eject.
 
@@ -162,7 +163,7 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Containers and shells are explained, never quit | `ProcessActions.check`, `PortInspector` | `containersAreExplainedAndNeverQuit`, `theColimaTunnelIsRefusedByTheActionsToo`, `shellsAndAppHelpersAreNotSignalled` |
 | Never the startup or an internal disk | `VolumeRules.mayEject`, called by `VolumeActions` | `startupAndInternalDisksAreNeverOffered` |
 | Never force an eject | No code for it: `VolumeActions` has no such option | Review |
-| "Safe to unplug" only after macOS confirms | `DriveModel.tryEject`, `EjectWatcher` | `failuresNeverLookSafe`, `pulledOutIsNeverCalledSafe` |
+| "Safe to unplug" only after macOS confirms | `DriveModel.tryEject`, `EjectWatcher` | `failuresNeverLookSafe`, `pulledOutIsNeverCalledSafe`, `releasedDuringOurOwnEjectIsNotSafeYet`, `aRefusalAtTheLastStepIsTriedAgainAndNeverLooksFree` |
 | Ejects started elsewhere are only looked at | `DriveModel.look` | `failedEjectElsewhereNamesTheHolder` |
 | Every volume that ejects is named | `VolumeRules.sharing` | `siblingsAreNamedBeforeAnythingEjects`, `namesTheVolumeThatIsStuckAndTheOnesThatEjectToo` |
 | Never delete, move or rename a user's file | `lchflags` in `FileActions` is the only change to one. `DriveCopier` removes and renames only what it made itself | `leavesTheOriginalAlone`, `neverWritesOverSomething` |

@@ -43,6 +43,8 @@ public enum EjectResult: Sendable, Hashable {
     /// It was gone before we could eject it, so macOS confirmed nothing.
     case vanished
     case refused
+    /// Its volumes are off, but a program said no when macOS wanted to let go of the disk itself. macOS confirmed nothing.
+    case stillHeld(by: pid_t?)
     case noAnswer
     case failed(String)
 }

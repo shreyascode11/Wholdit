@@ -35,6 +35,8 @@ Tested on macOS 27.2.1 (26B131), Mac16,12, Apple M4, lsof 4.91. Nothing in this 
 - **It names one process only.** With two holders on a volume, the error gave one PID. lsof is needed for the rest.
 - **The error can be about a sibling volume.** Ejecting volume 1 while only volume 2 was busy failed, and `NSURL` in `userInfo` pointed to volume 2. Read that key to say which volume is stuck.
 - After a failed eject, all volumes were still mounted (two APFS volumes, and two HFS+ partitions).
+- **An eject can fail after the volumes are off** (30 December 2026). macOS unmounts first and lets go of the disk last. When a program says no to that last step, the error is the same 769 with a PID, but without `NSURL`, and `NSDebugDescription` says "DADiskEject(disk6) had dissenter". The volume is gone from the list while the disk is still attached. Seen on GitHub's Intel Mac with macOS 15 (it was over at the next look), and repeated here with a program that objects through Disk Arbitration (its PID is given) and with one that has `/dev/disk6` open (the PID is 0). Until 0.10.0, Wholdit called this "blocked", and "Safe to unplug" on the next try.
+- **An APFS drive has two disks that can be refused**, the container and the real one. Ejecting the real one doesn't ask programs that object to the container, so a retry has to ask about the container first.
 - Failures took about 0.1 to 0.3 s; successes 0.1 to 0.4 s. The completion handler runs **off the main thread**.
 - lsof can check several mount points in one call.
 - A mapped file shows up under the descriptor `txt`. "Is running from this drive" is wrong for a plain data file, so check that the name is the process's own executable.

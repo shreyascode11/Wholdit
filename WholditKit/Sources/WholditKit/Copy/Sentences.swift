@@ -82,6 +82,11 @@ public enum Sentences {
     public static func notEjectable(_ v: Volume) -> String { "\(clean(v.name)) is \(v.isVisible ? "part of this Mac, so it can't be ejected" : "a hidden disk, so I leave it alone")." }
     public static func vanished(_ name: String) -> String { "\(clean(name)) was disconnected before macOS finished with it. Check your files the next time you plug it in." }
     public static func othersStillIn(_ name: String) -> String { "\(clean(name)) is out, but something else on the same disk is still connected. Don't unplug it yet." }
+    /// `who` is the program that macOS named, if it named one.
+    public static func stillHeld(_ name: String, by who: String?) -> String {
+        let holder = who.map(clean) ?? "something"
+        return "The files on \(clean(name)) are closed, but \(holder) is still using the drive itself. Don't unplug it yet. Close anything that works with drives, then eject it in Disk Utility."
+    }
     public static func noAnswer(_ name: String) -> String { "macOS is still trying to eject \(clean(name)). Don't unplug it yet." }
     public static func ejectFailed(_ name: String, _ why: String) -> String { "\(clean(name)) couldn't be ejected. macOS says: \(clean(why))" }
 

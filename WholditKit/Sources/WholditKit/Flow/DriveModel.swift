@@ -22,6 +22,8 @@ import Combine
     private var attempts: EjectAttempts
     /// Disks that Wholdit is ejecting itself, or was a moment ago.
     private var ours: [String: Moment] = [:]
+    /// Disks with an eject of ours that has no answer yet.
+    private var ejecting: [String: Int] = [:]
     /// Volumes that macOS let go of properly, as opposed to being pulled out.
     private var released: Set<Volume.ID> = []
     /// Every action gets a new number. A result with an old number is dropped.
@@ -116,8 +118,12 @@ import Combine
             }
         case .released(let path):
             released.insert(path)
-            if let problem = state.problem, isOut(problem.volume) { become(.done([problem.volume.name] + problem.others)); refresh() }
+            // During our own eject the disk itself comes last, and that can still fail. Its answer decides.
+            if let problem = state.problem, ejecting[problem.volume.diskKey] == nil { finishIfOut(problem) }
         }
+    }
+    private func finishIfOut(_ problem: DriveProblem) {
+        if isOut(problem.volume) { become(.done([problem.volume.name] + problem.others)); refresh() }
     }
 
     /// Only looks. The eject belongs to whoever asked for it.
@@ -149,9 +155,15 @@ import Combine
         for attempt in 1...tries {
             guard isCurrent(turn) else { return }
             ours[volume.diskKey] = .now + .seconds(3600)
+            ejecting[volume.diskKey, default: 0] += 1
             let result = await disks.eject(volume)
+            ejecting[volume.diskKey] = ejecting[volume.diskKey].flatMap { $0 > 1 ? $0 - 1 : nil }
             ours[volume.diskKey] = .now + .milliseconds(500) // the news about it can arrive a little later
-            guard isCurrent(turn) else { return }
+            guard isCurrent(turn) else {
+                // Nobody waits for this any more, but the card may still say that the drive is stuck.
+                if result == .ejected, let problem = state.problem, problem.volume.diskKey == volume.diskKey { finishIfOut(problem) }
+                return
+            }
             switch result {
             case .ejected: state = .done(names); return refresh()
             case .blocked(let pid, let stuck):
@@ -165,6 +177,10 @@ import Combine
                 state = isOut(volume) ? .done(names) : .failed(released.contains(volume.id) ? Sentences.othersStillIn(volume.name) : Sentences.vanished(volume.name))
                 refresh()
             case .refused: state = .failed(Sentences.notEjectable(volume))
+            case .stillHeld(let pid):
+                let holder = pid.flatMap { builder.blockers(from: [OpenFileProcess(pid: $0, command: "", user: "", files: [])]).first }
+                state = .failed(Sentences.stillHeld(volume.name, by: holder?.displayName))
+                refresh()
             case .noAnswer: state = .failed(Sentences.noAnswer(volume.name))
             case .failed(let why): state = .failed(Sentences.ejectFailed(volume.name, why))
             }

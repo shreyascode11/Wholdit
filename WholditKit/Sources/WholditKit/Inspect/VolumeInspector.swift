@@ -30,18 +30,21 @@ public struct VolumeInspector: Sendable {
     private static func text(_ bytes: UnsafeRawBufferPointer) -> String { String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self) }
 
     /// Walks up to the last whole disk. An APFS volume sits on a virtual disk, which sits on the real one.
-    static func physicalDisk(_ bsdName: String) -> (name: String, bytes: Int64)? {
-        guard let matching = IOBSDNameMatching(kIOMainPortDefault, 0, bsdName) else { return nil }
+    static func physicalDisk(_ bsdName: String) -> (name: String, bytes: Int64)? { wholeDisks(under: bsdName).last }
+
+    /// From the nearest whole disk to the real one.
+    static func wholeDisks(under bsdName: String) -> [(name: String, bytes: Int64)] {
+        guard let matching = IOBSDNameMatching(kIOMainPortDefault, 0, bsdName) else { return [] }
         var entry = IOServiceGetMatchingService(kIOMainPortDefault, matching)
-        var top: (String, Int64)?
+        var disks: [(name: String, bytes: Int64)] = []
         while entry != 0 {
             func property(_ key: String) -> Any? { IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() }
-            if IOObjectConformsTo(entry, "IOMedia") != 0, property("Whole") as? Bool == true, let name = property("BSD Name") as? String { top = (name, (property("Size") as? NSNumber)?.int64Value ?? 0) }
+            if IOObjectConformsTo(entry, "IOMedia") != 0, property("Whole") as? Bool == true, let name = property("BSD Name") as? String { disks.append((name, (property("Size") as? NSNumber)?.int64Value ?? 0)) }
             var parent: io_registry_entry_t = 0
             let found = IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent) == KERN_SUCCESS
             IOObjectRelease(entry)
             entry = found ? parent : 0
         }
-        return top
+        return disks
     }
 }
