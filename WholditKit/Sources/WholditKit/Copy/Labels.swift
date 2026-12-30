@@ -499,7 +499,11 @@ public enum Labels {
     public static func netRowDetail(_ u: NetUse) -> String { netSpeed(u) }
     /// Only the directions that matter, the bigger one first.
     private static func netSpeed(_ u: NetUse) -> String {
-        [(u.down, "down"), (u.up, "up")].sorted { $0.0 > $1.0 }.filter { $0.0 >= 1000 && $0.0 >= u.total / 50 }.map { "\(netSize($0.0)) \($0.1)" }.joined(separator: ", ")
+        // In steps with types, because the compiler of macOS 15 gives up on one long line.
+        let down: (speed: Double, name: String) = (u.down, "down"), up: (speed: Double, name: String) = (u.up, "up")
+        let least: Double = max(1000, u.total / 50)
+        let both = u.up > u.down ? [up, down] : [down, up]
+        return both.filter { $0.speed >= least }.map { "\(netSize($0.speed)) \($0.name)" }.joined(separator: ", ")
     }
     static func netSize(_ bytes: Double) -> String {
         let (value, unit) = bytes < 999_500 ? (bytes / 1e3, "KB") : bytes < 999_500_000 ? (bytes / 1e6, "MB") : (bytes / 1e9, "GB")

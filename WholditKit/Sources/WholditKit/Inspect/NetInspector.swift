@@ -52,7 +52,12 @@ public struct NetInspector: Sendable {
     }
 
     private func uses(_ rows: [Nettop.Row]) -> [NetUse] {
-        var speeds = Dictionary(rows.map { ($0.pid, (down: $0.down / Nettop.seconds, up: $0.up / Nettop.seconds)) }) { ($0.down + $1.down, $0.up + $1.up) }
+        // A loop, because older compilers give up on this as one expression.
+        var speeds: [pid_t: (down: Double, up: Double)] = [:]
+        for row in rows {
+            let old = speeds[row.pid] ?? (0, 0)
+            speeds[row.pid] = (old.down + row.down / Nettop.seconds, old.up + row.up / Nettop.seconds)
+        }
         let core = speeds.removeValue(forKey: 0)
         let blockers = BlockerBuilder(resolver: resolver).blockers(from: speeds.keys.sorted().map { OpenFileProcess(pid: $0, command: "", user: "", files: []) })
         var found: [NetUse] = [], left = speeds
