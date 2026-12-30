@@ -491,7 +491,8 @@ public enum Labels {
         case .iCloud: "iCloud"
         case .update: "Software Update"
         case .timeMachine: "Time Machine"
-        case .downloads: "macOS, for an app"
+        case .downloads: "macOS, in the background"
+        case .core: "macOS itself"
         case nil: u.blocker.map { Sentences.clean($0.displayName) } ?? "Something that has closed"
         }
     }
@@ -546,7 +547,8 @@ public enum Labels {
         guard let b = u.blocker else { return "It moved \(amount), and closed before I could name it." }
         let speed = "\(amount), \(isOld ? netEarlier : "right now")."
         let more: String? = switch u.service {
-        case .downloads: "It's for an app, and macOS doesn't say which."
+        case .downloads: "It's for an app or iCloud, and macOS doesn't say which."
+        case .core: "It's part of macOS, so I leave it alone. A network drive can be the reason."
         case .iCloud, .update, .timeMachine: "It's part of macOS, so I leave it alone."
         case nil:
             b.kind == .system ? "It's part of macOS, so I leave it alone." : b.quitTarget == nil ? "I can't quit it safely, so close it yourself." : nil
@@ -554,7 +556,7 @@ public enum Labels {
         return [speed, more, [.iCloud, .update, .downloads].contains(u.service) ? nil : netHome].compactMap { $0 }.joined(separator: " ")
     }
     /// The traffic of all apps goes through it.
-    public static func netNote(_ r: NetReport) -> String? { r.hasVPN && !r.uses.isEmpty ? "A VPN is on. Its app can look like the one that uses the most, because everything goes through it." : nil }
+    public static func netNote(_ r: NetReport) -> String? { r.hasVPN && !r.uses.isEmpty ? "A VPN is on. Its app can be listed too, because everything goes through it." : nil }
     static func waitingForNet(_ b: Blocker, _ stage: WaitStage) -> String { stage == .asked ? "Then I'll check who still uses your internet." : b.kind == .app ? waiting(b, stage) : "\(Sentences.clean(b.displayName)) hasn't closed yet." }
     public static func announcement(_ s: NetState) -> String? {
         switch s {

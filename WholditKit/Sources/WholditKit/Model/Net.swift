@@ -5,6 +5,8 @@ public enum NetService: Sendable, Hashable {
     case iCloud, update, timeMachine
     /// Loads things for other apps, and macOS doesn't say for which.
     case downloads
+    /// `kernel_task`. Network drives are read and written by it.
+    case core
 
     /// Only for programs in macOS's own folders. Anyone can name a file "cloudd".
     init?(program: String) {

@@ -419,4 +419,13 @@ Tried with small test programs that switch Secure Input on, and that end by them
 | Tunnels without a VPN | Six, `utun0` to `utun5`, none with an IPv4 address |
 | The app itself | Named the test download, ran one `nettop` when asked twice, and none was left right after the window closed |
 
-- **Not seen yet:** a VPN that is on (what `nettop` counts then, and whether the note comes), a real iCloud sync, macOS update or Time Machine backup, a big download in Chrome, `nettop` on macOS 12 to 26, and network drives, whose traffic may belong to no program at all.
+Looked at later the same day, on purpose:
+
+| What | Result |
+|---|---|
+| **A VPN that is on** (Cloudflare WARP), with a `curl` download | `utun6` had an IPv4 address, so it was recognised. With `-t external` only `CloudflareWARP` was there (11.6 MB in 5 seconds), and **`curl` was missing**. With `-t undefined` as well, both were (11.0 and 10.0 MB), and nothing from inside this Mac |
+| **iCloud Drive**, a 700-byte file | `cloudd` and `nsurlsessiond` moved about the same. So `nsurlsessiond` can be iCloud too, not only an app |
+| **A shared drive (SMB)**, only connecting to it | The bytes belonged to `kernel_task`, PID 0. Before, Wholdit would have said "Something has just closed" |
+| **A macOS update**, `softwareupdate --download` | `softwareupdated` moved 1.7 MB. That was only the list: the package was already on this Mac |
+
+- **Not seen yet:** a big file in iCloud Drive, the download of a whole macOS update, a Time Machine backup (no backup disk is set up here), reading a big file from a network drive (macOS didn't let the test program), other VPNs, a big download in Chrome, and `nettop` on macOS 12 to 26.

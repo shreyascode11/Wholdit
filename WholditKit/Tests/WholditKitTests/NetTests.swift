@@ -74,6 +74,20 @@ final class FakeNettop: CommandRunning {
         let net = FakeNettop([Self.sample([])]); _ = await inspector(net).look()
         #expect(net.arguments == ["/usr/bin/nettop", "-P", "-x", "-n", "-d", "-s", "5", "-L", "2", "-t", "external", "-J", "bytes_in,bytes_out"])
     }
+    /// Seen with Cloudflare WARP: with only `external`, everything belongs to the VPN's app, and the app behind it isn't there.
+    @Test func withAVPNTheAppsBehindItAreMeasuredToo() async throws {
+        let net = FakeNettop([Self.out(String(decoding: try fixture("nettop-vpn.csv"), as: UTF8.self).replacingOccurrences(of: "curl.52450", with: "curl.61").replacingOccurrences(of: "CloudflareWARP.596", with: "tool.62"))])
+        let r = await inspector(net, vpn: true).look()
+        #expect(net.arguments == ["/usr/bin/nettop", "-P", "-x", "-n", "-d", "-s", "5", "-L", "2", "-t", "external", "-t", "undefined", "-J", "bytes_in,bytes_out"])
+        #expect(r.uses.map { $0.blocker?.processes.first?.pid } == [62, 61]); #expect(r.leader == nil, "the VPN's app and curl moved the same bytes"); #expect(Labels.netNote(r)?.contains("VPN") == true)
+    }
+    /// Seen on this Mac: what a network drive moves belongs to the core of macOS, which has no program of its own.
+    @Test func theCoreOfMacOSHasNotClosed() async throws {
+        let rows = try #require(Nettop.parse(try fixture("nettop-network-drive.csv"))); #expect(rows.first { $0.pid == 0 } == Nettop.Row(name: "kernel_task", pid: 0, down: 1016, up: 870))
+        let r = await look([("kernel_task.0", 9_000_000, 100), ("gone.4000", 1_000_000, 0)]), use = try #require(r.leader)
+        #expect(Labels.netHeadline(.shown(r, nil, note: nil)) == "macOS itself is using the most internet"); #expect(use.blocker?.kind == .system); #expect(use.blocker?.quitTarget == nil)
+        #expect(Labels.netLine(.shown(r, nil, note: nil))?.contains("network drive") == true); #expect(r.uses.map { Labels.netName($0) } == ["macOS itself", "Something that has closed"])
+    }
     @Test func tinyThingsAreLeftOut() async {
         let r = await look([("Steam.60", 60_000, 60_000), ("tool.62", 0, 0), ("Google Chrome.50", 400, 90)])
         #expect(r.uses.isEmpty); #expect(r.leader == nil); #expect(r.isReliable)
@@ -93,7 +107,7 @@ final class FakeNettop: CommandRunning {
             #expect(Labels.netHeadline(.shown(r, nil, note: nil)) == words); #expect(use.blocker?.quitTarget == nil)
         }
         let session = await look([("nsurlsessiond.70", 9_000_000, 100)])
-        #expect(Labels.netLine(.shown(session, nil, note: nil))?.contains("doesn't say which") == true)
+        #expect(Labels.netLine(.shown(session, nil, note: nil))?.contains("doesn't say which") == true); #expect(Labels.netLine(.shown(session, nil, note: nil))?.contains("iCloud") == true, "iCloud Drive uses it as well")
         let sending = await look([("backupd.74", 100, 9_000_000)]), restoring = await look([("backupd.74", 9_000_000, 100)])
         #expect(Labels.netHeadline(.shown(sending, nil, note: nil)) == "Time Machine is backing up"); #expect(Labels.netHeadline(.shown(restoring, nil, note: nil)) == "Time Machine is using the most internet")
         let both = await look([("cloudd.71", 5_000_000, 0), ("bird.72", 5_000_000, 0)]); #expect(both.uses.count == 1, "both are iCloud")

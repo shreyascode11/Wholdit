@@ -357,6 +357,7 @@ Brave Browser H.808,5012,18577,
 - If it took more than 8 seconds by a clock that goes on during sleep, the Mac slept in between. Then the numbers are thrown away.
 - Under 25 KB each second isn't listed. Below that, "Your internet is quiet".
 - The first is only called the one that uses the most when it's at least 1.5 times ahead. Otherwise both are named, and neither has a button on that card.
+- PID 0 (`kernel_task`) is the core of macOS and has no program to look up. It's "macOS itself", never "closed". Shared drives (SMB) are read and written by it, so the card says that a network drive can be the reason.
 - What closed before it could be named is "Something has just closed". The short name from `nettop` is never shown.
 - After 20 seconds the card says "was" and "a moment ago" instead of "is" and "right now".
 - After quitting, measure again. If the app is back, it's no success.
@@ -366,10 +367,11 @@ Brave Browser H.808,5012,18577,
 | `cloudd`, `bird`, `cloudphotod` | iCloud is syncing |
 | `softwareupdated`, mostly down | macOS is downloading an update |
 | `backupd`, mostly up | Time Machine is backing up |
-| `nsurlsessiond` | macOS is downloading something. It's for an app, and macOS doesn't say which |
+| `nsurlsessiond` | macOS is downloading something. It's for an app or iCloud, and macOS doesn't say which |
+| `kernel_task` | macOS itself is using the most internet |
 | Anything else of macOS | Its own name, and "It's part of macOS" |
 
-**VPN:** a tunnel (`utun`, `ipsec`, `ppp`) that is up and has an IPv4 address. macOS has tunnels of its own, but without one. Then the card says that the VPN's app can look like the one that uses the most. It doesn't guess which app that is.
+**VPN:** a tunnel (`utun`, `ipsec`, `ppp`) that is up and has an IPv4 address. macOS has tunnels of its own, but without one. With `-t external` alone, everything then belongs to the VPN's own app. So with a VPN on, `-t undefined` is added: that's where the apps behind the VPN are. The same bytes are then listed twice, once for the app and once for the VPN's app, and the card says so. It doesn't guess which app the VPN's is.
 
 ## Web pages inside apps
 

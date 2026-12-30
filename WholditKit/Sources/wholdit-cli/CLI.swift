@@ -33,7 +33,7 @@ import WholditKit
             print("\(Labels.shortcutHeadline(state)). \(Labels.shortcutLine(state) ?? "")")
         case ("internet", nil, 1):
             let report = await NetInspector().look(), state = NetState.shown(report, nil, note: nil)
-            print([Labels.netHeadline(state), Labels.netLine(state), Labels.netNote(report)].compactMap { $0 }.joined(separator: ". "))
+            print("\(Labels.netHeadline(state)). " + [Labels.netLine(state), Labels.netNote(report)].compactMap { $0 }.joined(separator: " "))
             for u in report.uses { print("\(Labels.netName(u)): \(Labels.netRowDetail(u))\(u.blocker?.quitTarget.map { "  [\($0.pid)]" } ?? "")") }
         case ("trash", nil, 1): show(await inspector.inspectTrash())
         case ("sounds", nil, 1):

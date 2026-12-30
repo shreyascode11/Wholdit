@@ -264,9 +264,9 @@ extension NetModel {
         func shown(_ r: NetReport, _ u: NetUse? = nil, _ note: String? = nil) -> NetState { .shown(r, u, note: note) }
         let states: [(String, NetState)] = [
             ("net-measuring", .measuring(after: nil)), ("net-leader", shown(usual)), ("net-alone", shown(report([safari]))), ("net-old", shown(report([safari, music]).aged)), ("net-both", shown(report([safari, mail, music]))),
-            ("net-quiet", shown(report([]))), ("net-failed", shown(report([], ok: false))), ("net-vpn", shown(report([safari, music], vpn: true))), ("net-one", shown(usual, music)), ("net-tool", shown(usual, node)),
+            ("net-quiet", shown(report([]))), ("net-failed", shown(report([], ok: false))), ("net-vpn", shown(report([use(app("Cloudflare WARP", "/Applications/Cloudflare WARP.app"), 4_600_000, 70_000), safari, music], vpn: true))), ("net-one", shown(usual, music)), ("net-tool", shown(usual, node)),
             ("net-icloud", shown(report([cloud, music]))), ("net-update", shown(report([part(.update, 9_100_000, 40_000)]))), ("net-backup", shown(report([part(.timeMachine, 20_000, 31_000_000)]))), ("net-download", shown(report([part(.downloads, 12_400_000, 30_000), music]))),
-            ("net-system", shown(report([part(nil, 300_000, 2000, name: "mDNSResponder")]))), ("net-gone", shown(report([use(nil, 2_000_000, 1000), music]))),
+            ("net-system", shown(report([part(nil, 300_000, 2000, name: "mDNSResponder")]))), ("net-core", shown(report([part(.core, 48_000_000, 300_000), music]))), ("net-gone", shown(report([use(nil, 2_000_000, 1000), music]))),
             ("net-waiting", .waiting(usual, safari, safari.blocker!, stage: .asked)), ("net-waiting-show", .waiting(usual, safari, safari.blocker!, stage: .mayBeSaving)), ("net-force", .waiting(usual, safari, safari.blocker!, stage: .canForce)),
             ("net-measuring-after", .measuring(after: safari)), ("net-again", shown(usual, safari, Sentences.netAgain("Safari"))), ("net-refused", shown(usual.aged, safari, Sentences.couldNotAsk)),
             ("net-released", .released("Safari", report([music, photos]))), ("net-released-quiet", .released("Safari", report([]))),
