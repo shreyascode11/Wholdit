@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.10.0 (30 December 2026)
 
 **New**
 - **My shortcuts stopped working.** An app that thinks you're still typing a password hides the keyboard from all other apps, so text expanders and shortcut apps go quiet. "Shortcuts Not Working…" in the **…** menu tells whether that is the reason, and notices when it's over. macOS 27 doesn't say which app does it. Wholdit tells you that instead of blaming the wrong one.

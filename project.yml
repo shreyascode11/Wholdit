@@ -24,8 +24,8 @@ targets:
         CFBundleName: Wholdit
         CFBundleDisplayName: Wholdit
         CFBundleIconFile: AppIcon
-        CFBundleShortVersionString: "0.9.0"
-        CFBundleVersion: "9"
+        CFBundleShortVersionString: "0.10.0"
+        CFBundleVersion: "10"
         LSMinimumSystemVersion: "12.0"
         NSHumanReadableCopyright: Copyright © 2026 Shreyas. MIT License.
         LSUIElement: true
