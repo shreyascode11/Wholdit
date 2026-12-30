@@ -165,7 +165,8 @@ final class FakeQuitter: ProcessQuitting {
 }
 
 /// Uses a disk image it makes itself. Skip with WHOLDIT_SKIP_DISK=1 where images can't be attached.
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["WHOLDIT_SKIP_DISK"] == nil), .timeLimit(.minutes(1))) struct RealDiskTests {
+/// 4 seconds on a real Mac, but up to 63 on GitHub's Intel Macs. The limit is only for a test that hangs.
+@Suite(.enabled(if: ProcessInfo.processInfo.environment["WHOLDIT_SKIP_DISK"] == nil), .timeLimit(.minutes(3))) struct RealDiskTests {
     func sh(_ tool: String, _ args: [String]) async throws -> String {
         let r = try await CommandRunner().run(URL(fileURLWithPath: tool), args, timeout: .seconds(60))
         try #require(r.outcome == .exited(0), "\(tool) \(args): \(String(decoding: r.stderr, as: UTF8.self))")
