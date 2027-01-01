@@ -184,6 +184,9 @@ nav li a, .foot a, .name { display: inline-flex; align-items: center; min-height
 .cover.internet { justify-content: center; align-items: center; gap: 24px; background: #10161B; color: #fff; text-align: center; }
 .ring { width: 76px; height: 76px; border-radius: 50%; border: 8px solid rgb(255 255 255 / .2); border-top-color: #5EEAD4; transform: rotate(35deg); }
 .line { position: absolute; inset: auto 24px 28px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #5EEAD4 18%, rgb(255 255 255 / .22) 0); }
+.cover.memory { justify-content: center; align-items: center; gap: 28px; background: linear-gradient(#F7F9FA, #D9E4E6); color: #1B2B2D; text-align: center; }
+.wheel { width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 36% 28%, rgb(255 255 255 / .7), transparent 42%), conic-gradient(from 20deg, #FB7185, #F2B02C, #A3D65C, #23A699, #3B82C4, #A78BDA, #FB7185); box-shadow: 0 10px 22px rgb(0 0 0 / .24), inset 0 -8px 14px rgb(0 0 0 / .14); }
+.cover.heat { justify-content: center; align-items: center; gap: 20px; background: radial-gradient(circle at 50% 30%, #C2410C, #5B1A0A 78%); color: #fff; text-align: center; }
 .cover.keys { justify-content: center; align-items: center; gap: 32px; background: linear-gradient(#E3E8EA, #C9D2D5); color: #1B2B2D; text-align: center; }
 .caps { display: flex; gap: 10px; }
 .caps kbd { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 14px; background: linear-gradient(#fff, #F1F4F5); box-shadow: 0 5px 0 #9FADB1, 0 10px 18px rgb(0 0 0 / .18); font: 600 1.75rem/1 system-ui, sans-serif; }
@@ -201,8 +204,8 @@ nav li a, .foot a, .name { display: inline-flex; align-items: center; min-height
 .hopper:not(.is-held) :is(svg, .stick, .cup) { transition: transform .45s var(--back); }
 .hopper[data-mood="happy"] { cursor: default; touch-action: auto; }
 .hopper[data-mood="happy"] svg { animation: hop .5s .5s var(--out) 2; }
-.score { grid-column: span 2; grid-row: span 3; padding-bottom: var(--room); align-self: center; }
-.count { font: 800 clamp(3rem, 7vw, 5.25rem)/.95 var(--display); letter-spacing: -.025em; max-width: none; text-wrap: balance; }
+.score { grid-row: span 3; padding-bottom: var(--room); align-self: center; }
+.count { font: 800 clamp(3rem, 7vw, 3.5rem)/1 var(--display); letter-spacing: -.025em; max-width: none; text-wrap: balance; }
 .count:empty { display: none; }
 .ways { margin-top: 20px; max-width: 30em; font-size: 1.25rem; line-height: 1.5; }
 .score-actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
