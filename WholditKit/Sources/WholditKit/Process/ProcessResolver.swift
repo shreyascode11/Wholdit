@@ -27,6 +27,12 @@ public struct ProcessResolver: Sendable {
     /// Whether this very process still runs, and not a newer one with the same number.
     func isRunning(_ id: ProcessIdentity) -> Bool { processes.snapshot(of: id.pid).map { $0.identity.startSeconds == id.startSeconds && $0.identity.startMicroseconds == id.startMicroseconds } ?? false }
 
+    /// The same program, started again after that moment. In seconds since 1970.
+    func newCopy(of old: ProcessIdentity, among pids: [pid_t], since: UInt64) -> ProcessIdentity? {
+        guard !old.executablePath.isEmpty else { return nil }
+        return pids.lazy.compactMap { processes.snapshot(of: $0)?.identity }.first { $0.executablePath == old.executablePath && $0.userID == old.userID && $0.startSeconds >= since && $0 != old }
+    }
+
     /// `nil` when the process is gone.
     public func resolve(_ pid: pid_t) -> ResolvedProcess? {
         guard let snapshot = processes.snapshot(of: pid) else { return nil }

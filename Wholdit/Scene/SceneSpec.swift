@@ -12,6 +12,8 @@ struct SceneSpec: Hashable {
         case key(isDown: Bool)
         /// The internet.
         case wifi
+        /// The Mac at hard work, or a hot one.
+        case warmMac
     }
     enum Holder: Hashable { case app(String), terminal, system, lock, hand }
 

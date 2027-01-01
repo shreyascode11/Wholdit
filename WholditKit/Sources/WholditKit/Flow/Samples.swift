@@ -275,6 +275,36 @@ extension NetModel {
     }
 }
 
+extension HeatModel {
+    public static func samples() -> [(name: String, model: HeatModel)] {
+        func app(_ name: String, _ path: String, kind: Blocker.Kind = .app) -> Blocker {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path + "/Contents/MacOS/x", userID: 501)
+            return Blocker(id: UUID(), displayName: name, kind: kind, processes: [i], evidence: [], quitTarget: kind == .system ? nil : i, host: nil, bundlePath: kind == .app ? path : nil)
+        }
+        func use(_ b: Blocker?, _ cores: Double, _ service: HeatService? = nil) -> HeatUse { HeatUse(id: UUID(), blocker: b, service: service, cores: cores, share: cores / 10) }
+        func part(_ service: HeatService?, _ cores: Double, name: String = "macOS") -> HeatUse { use(app(name, "/usr/libexec/x", kind: .system), cores, service) }
+        func report(_ uses: [HeatUse], busy: Double? = nil, hot: Bool = false) -> HeatReport {
+            let seen = uses.reduce(0) { $0 + $1.cores }
+            return HeatReport(uses, busy: busy ?? seen / 10, seen: seen, processors: 10, warmth: hot ? .hot : .normal)
+        }
+        let chrome = use(app("Google Chrome", "/Applications/Google Chrome.app"), 3.4), photos = use(app("Photos", "/System/Applications/Photos.app"), 0.6), music = use(app("Music", "/System/Applications/Music.app"), 0.3)
+        let call = use(app("FaceTime", "/System/Applications/FaceTime.app"), 2.8), node = use(app("Node", "/opt/node", kind: .devTool), 2.1)
+        let small = [use(app("Safari", "/Applications/Safari.app"), 0.45), use(app("Mail", "/System/Applications/Mail.app"), 0.4), part(.screen, 0.4)]
+        let usual = report([chrome, photos, music])
+        func shown(_ r: HeatReport, _ u: HeatUse? = nil, _ note: String? = nil) -> HeatState { .shown(r, u, note: note) }
+        let states: [(String, HeatState)] = [
+            ("heat-measuring", .measuring(after: nil)), ("heat-leader", shown(usual)), ("heat-hot", shown(report([chrome, photos, music], hot: true))), ("heat-alone", shown(report([chrome]))), ("heat-old", shown(usual.aged)), ("heat-both", shown(report([chrome, call, music]))),
+            ("heat-quiet", shown(report([]))), ("heat-hot-quiet", shown(report([], hot: true))), ("heat-hidden", shown(report([photos, music], busy: 0.63))), ("heat-spread", shown(report(small, busy: 0.2))), ("heat-failed", shown(.failed)),
+            ("heat-core", shown(report([part(.core, 4.2), music], hot: true))), ("heat-screen", shown(report([part(.screen, 1.6), music]))), ("heat-spotlight", shown(report([part(.spotlight, 2.2), photos]))), ("heat-photos", shown(report([part(.photos, 2.4)]))), ("heat-backup", shown(report([part(.timeMachine, 1.2)], busy: 0.16))),
+            ("heat-system", shown(report([part(nil, 1.1, name: "logd")], busy: 0.16))), ("heat-tool", shown(report([node, music]))), ("heat-gone", shown(report([use(nil, 1.4), music]))), ("heat-one", shown(usual, photos)),
+            ("heat-waiting", .waiting(usual, chrome, chrome.blocker!, stage: .asked)), ("heat-waiting-show", .waiting(usual, chrome, chrome.blocker!, stage: .mayBeSaving)), ("heat-force", .waiting(usual, chrome, chrome.blocker!, stage: .canForce)),
+            ("heat-measuring-after", .measuring(after: chrome)), ("heat-again", shown(usual, chrome, Sentences.heatAgain("Google Chrome"))), ("heat-again-calm", shown(usual, use(chrome.blocker, 0.02), Sentences.heatAgain("Google Chrome"))), ("heat-refused", shown(usual.aged, chrome, Sentences.couldNotAsk)),
+            ("heat-released", .released("Google Chrome", report([photos, music]))), ("heat-released-quiet", .released("Google Chrome", report([]))),
+        ]
+        return states.map { name, state in let m = HeatModel(); m.state = state; return (name, m) }
+    }
+}
+
 extension HiddenModel {
     public static func samples() -> [(name: String, model: HiddenModel)] {
         func app(_ name: String, _ path: String, age: TimeInterval, invisible: Bool = false) -> HiddenApp {

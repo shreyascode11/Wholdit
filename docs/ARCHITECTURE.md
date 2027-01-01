@@ -51,7 +51,7 @@ wholdit/
 │   ├── Sources/WholditKit/
 │   │   ├── Model/                  Target, Blocker, Reason, Remedy, Diagnosis
 │   │   ├── Scan/                   LsofScanner, LsofParser, CommandRunner, TreeWalk
-│   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, HiddenInspector, SensorInspector, ShortcutInspector, NetInspector, BrowserTabs, and the watchers for ejects, sound and the front app
+│   │   ├── Inspect/                VolumeInspector, FileInspector, PortInspector, SleepInspector, SoundInspector, HiddenInspector, SensorInspector, ShortcutInspector, NetInspector, HeatInspector, BrowserTabs, and the watchers for ejects, sound and the front app
 │   │   ├── Process/                ProcessIdentity, ProcessResolver, ProcessGuard
 │   │   ├── Flow/                   DriveModel, PortModel, FileModel, FormatModel and others: the states of each screen
 │   │   ├── Act/                    ProcessActions, VolumeActions, WholeDisk, FileActions, DriveCopier

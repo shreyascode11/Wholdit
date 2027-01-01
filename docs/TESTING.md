@@ -42,6 +42,13 @@
 - A Mac that slept in between, a timeout and an empty answer are never "quiet"
 - One measurement at a time, and none after the card is closed
 
+**Hot or loud**
+- Two samples or no answer, and no names from `top`
+- Helpers are added up, and two apps that are close are both named
+- Work that isn't in the list is never blamed on the first one in it
+- macOS and tools never get a Quit button, and an app that came back is no success
+- By hand, with a test app that keeps three cores busy: `WHOLDIT_BUSY_APP=<app> scripts/test.sh --filter LiveHeatTests`
+
 **States**
 - A late result from an old inspection is ignored
 - A failed eject can't reach "Safe to unplug"

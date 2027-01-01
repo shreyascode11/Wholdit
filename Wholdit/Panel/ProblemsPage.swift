@@ -14,6 +14,7 @@ extension PanelView {
     func check(_ problem: Problem) {
         switch problem {
         case .internet: net.check()
+        case .heat: heat.check()
         case .shortcuts: checkShortcuts()
         case .camera: sensors.refresh(); panel.showsSensors = true
         case .trash: files.checkTrash()

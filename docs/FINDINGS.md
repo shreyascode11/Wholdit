@@ -462,4 +462,5 @@ Measured before any app code was written, with small test programs that end by t
 
 - So the first in the list may only be named when the list explains most of the work. The total has to be measured next to it. Otherwise: a lot of short programs are running, and macOS doesn't show which.
 - `ProcessInfo.thermalState` stayed "nominal" all the time, also after 12 seconds with the graphics chip busy.
+- **The finished check** was right about a program of 351% of a core ("about a third"), and about a small test app with three busy cores: named, asked to quit, gone, and a second look confirmed it. By hand: `WHOLDIT_BUSY_APP=<app> scripts/test.sh --filter LiveHeatTests`
 - **Not seen yet:** a Mac that is really hot, `kernel_task` while it slows the Mac down, a Mac that sleeps in between, a Mac with a fan, Spotlight or Photos at full work, and all of this on Intel and on macOS 12 to 26.

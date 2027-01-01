@@ -179,7 +179,7 @@ private extension SceneSpec.Stuck {
         case .drive: "drive"
         case .item(let url): url.path
         case .trash: "trash"
-        case .mac, .sensor: "mac"
+        case .mac, .warmMac, .sensor: "mac"
         case .speaker: "speaker"
         case .key: "key"
         case .wifi: "wifi"

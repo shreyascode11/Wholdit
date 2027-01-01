@@ -373,6 +373,37 @@ Brave Browser H.808,5012,18577,
 
 **VPN:** a tunnel (`utun`, `ipsec`, `ppp`) that is up and has an IPv4 address. macOS has tunnels of its own, but without one. With `-t external` alone, everything then belongs to the VPN's own app. So with a VPN on, `-t undefined` is added: that's where the apps behind the VPN are. The same bytes are then listed twice, once for the app and once for the VPN's app, and the card says so. It doesn't guess which app the VPN's is.
 
+## Case 12: what works the Mac the hardest
+
+```text
+/usr/bin/top -l 2 -s 5 -stats pid,cpu
+PID    %CPU
+32650  276.8
+32649  92.2
+```
+
+- **Only the second sample counts.** The first is 0.0 for everything. Not exactly two samples, or one line that can't be read, is no answer.
+- **Never ask `top` for names.** They are cut off, and a line break in one makes up a line for another program. `ProcessResolver` gives the real name.
+- Helpers count for their app. At most three are listed, and nothing under a tenth of a core.
+- 100 is one core. Wholdit never shows that number, only the share of the whole Mac in words: "about a third of the processor".
+- **`top` misses programs that start or end while it watches.** So `host_statistics` measures the whole Mac next to it. From 15% busy on, when the list explains less than half of it, or when more is missing than the first in the list (and than a tenth of the Mac), nobody is blamed: "I can't see what is working your Mac".
+- **Quiet** means that no app uses half a core, and the whole Mac is less than 15% busy. Busier than that without one that stands out is "Several things are working at once".
+- The first is only called the hardest when it's at least 1.5 times ahead. Otherwise both are named, and neither has a button on that card.
+- `ProcessInfo.thermalState` "serious" or "critical" is "macOS says that your Mac is hot". A hot and quiet Mac may still be cooling down, or the graphics chip is busy, which this check can't see. Never say that fans are loud or that an app heats the Mac: nothing measures that.
+- It runs only when someone opens the card or presses **Check Again**, one at a time, with a limit of 9 seconds. Closing the card or the window ends it. If it took more than 8 seconds by a clock that goes on during sleep, the numbers are thrown away.
+- After 20 seconds the card says "was" instead of "is".
+- **Quit** is only for apps. Tools are named and left to the person who started them.
+- After quitting, measure again. If the same program runs again, it's no success, also when it rests for now.
+
+| Program, only in macOS's own folders | Said as |
+|---|---|
+| `WindowServer` | macOS is drawing your screen. An app that draws a lot can be the reason, and macOS doesn't say which |
+| `mds`, `mds_stores`, `mdworker`, `mdworker_shared`, `mdbulkimport` | Spotlight is indexing your files |
+| `photoanalysisd`, `mediaanalysisd` | Photos is looking through your pictures |
+| `backupd` | Time Machine is backing up |
+| `kernel_task` (PID 0) | macOS itself. It slows other apps down when the Mac is hot, so it can be a sign of the heat and not the cause. [Apple says so](https://support.apple.com/HT207359): it "responds to conditions that cause your CPU to become too hot", and "does not itself cause those conditions" |
+| Anything else of macOS | Its own name, and "It's part of macOS" |
+
 ## Web pages inside apps
 
 Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

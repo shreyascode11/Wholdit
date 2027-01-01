@@ -36,6 +36,7 @@ Wholdit is a free, open-source menu bar app for Mac.<br>It names the app that is
 | **your camera or microphone is on** | Which app uses it, or captures your screen, and since when | **Quit** it, then check that it's off |
 | **your shortcuts stopped working** | Whether something hides your typing, as if you were entering a password. Which app, if macOS says so | How to free them, and **Quit** if the app is known |
 | **your internet is slow** | Which app uses the most right now, and how much. Never which websites | **Show** or **Quit** |
+| **your Mac is hot or loud** | Which app works it the hardest right now, or that it's macOS itself, and why | **Show** or **Quit**, then it looks again |
 | **a port is taken** (`EADDRINUSE`) | "Node is using port 3000", from `jewellery-app` | **Free Port 3000** |
 
 <table>
@@ -63,7 +64,7 @@ Wholdit is a free, open-source menu bar app for Mac.<br>It names the app that is
 <td width="50%" valign="middle">
 
 - **Open it** from the menu bar. It shows only what is happening now.
-- **Something else?** has the rest, such as slow internet or shortcuts that stopped working.
+- **Something else?** has the rest, such as slow internet, a hot Mac or shortcuts that stopped working.
 - **Drop** a drive, file or folder on it, or press **choose…**
 - **Right-click** in Finder and pick **Check with Wholdit**.
 - **Do nothing.** Eject in Finder as always. If macOS refuses, Wholdit opens by itself with the answer.
@@ -186,6 +187,7 @@ Look for the plunger in your menu bar, and click it. On its first start, a short
 - An app whose window is only hidden isn't listed under "Running without a window". From outside, that looks the same as a minimised window.
 - macOS 27 doesn't say which app blocks your shortcuts. Wholdit then tells you that something does, and what helps.
 - Internet use can include your home network. Behind a VPN, the VPN's own app is listed next to the app that really downloads.
+- "Hot or Loud…" looks at the processor. It can't see the fans, the graphics chip, or many short programs in a row, as in a big build. Then it says so and blames nobody.
 - A small floating panel can take your keyboard without macOS telling anyone. Wholdit can't see those.
 - If Wholdit is switched on under Accessibility but still asks for it, the switch may belong to an older build. Select Wholdit in that list, click the minus button, and press **Give Permission…** again.
 

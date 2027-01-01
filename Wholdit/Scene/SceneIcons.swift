@@ -43,6 +43,7 @@ struct StuckIcon: View {
             case .item(let url): Image(nsImage: SceneIcons.item(url)).resizable()
             case .trash: Image(nsImage: NSImage(named: NSImage.trashFullName) ?? NSWorkspace.shared.icon(for: .folder)).resizable()
             case .mac: mac
+            case .warmMac: mac.overlay(alignment: .top) { heat.offset(y: -15) }
             case .sensor(let sensor): mac.overlay(alignment: .top) { light(sensor) }
             case .speaker: speaker
             case .key(let isDown): key(isDown)
@@ -65,6 +66,11 @@ struct StuckIcon: View {
                 .frame(width: 86, height: 8)
         }
         .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
+    }
+
+    /// Warm air that rises. It stands still, so there is nothing to switch off for Reduce Motion.
+    private var heat: some View {
+        HStack(spacing: 9) { ForEach(0..<3, id: \.self) { i in WarmAir().stroke(Theme.tileWarm, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).frame(width: 5, height: i == 1 ? 12 : 9) } }.frame(height: 12, alignment: .bottom)
     }
 
     /// Next to the camera, in the colour that macOS uses for it.
@@ -130,6 +136,16 @@ struct StuckIcon: View {
             }
             .frame(width: 74, height: 76)
             .shadow(color: .black.opacity(0.18), radius: 2, y: 2)
+    }
+}
+
+/// One line in the form of an S.
+private struct WarmAir: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.midX, y: r.maxY))
+        p.addCurve(to: CGPoint(x: r.midX, y: r.minY), control1: CGPoint(x: r.minX - r.width, y: r.minY + r.height * 0.6), control2: CGPoint(x: r.maxX + r.width, y: r.minY + r.height * 0.4))
+        return p
     }
 }
 

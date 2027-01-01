@@ -105,6 +105,7 @@ public enum Sentences {
     static func sensorNotSure(_ u: SensorUse) -> String { "\(clean(u.blocker?.displayName ?? "")) closed, but I couldn't check if your \(Labels.sensorNames(u.sensors)) \(u.sensors.count == 1 ? "is" : "are") off." }
     static func shortcutsStillBlocked(_ name: String) -> String { "\(clean(name)) has closed, but your shortcuts are still blocked." }
     static func netAgain(_ name: String) -> String { "\(clean(name)) closed, but it's back and uses your internet again. Something may have restarted it." }
+    static func heatAgain(_ name: String) -> String { "\(clean(name)) closed, but it's running again. Something may have restarted it." }
     static func sleepNotSure(_ name: String) -> String { "\(clean(name)) closed, but I couldn't check whether your Mac can sleep now." }
 
     static func hiddenAgain(_ name: String) -> String { "\(clean(name)) closed, but a new one is already running. Something has started it again." }

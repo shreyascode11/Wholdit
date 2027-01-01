@@ -16,6 +16,7 @@ struct PanelView: View {
     @ObservedObject var sensors = SensorModel()
     @ObservedObject var shortcuts = ShortcutModel()
     @ObservedObject var net = NetModel()
+    @ObservedObject var heat = HeatModel()
     /// For things picked with the button instead of dropped.
     var onChoose: ([URL]) -> Void = { _ in }
     var onNormalSize: () -> Void = {}
@@ -26,7 +27,7 @@ struct PanelView: View {
 
     @ViewState private var width = Theme.width
 
-    private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle && hidden.state.isIdle && sensors.state.isIdle && shortcuts.state.isIdle && net.state.isIdle && !showsFormat }
+    private var nothingIsOpen: Bool { model.state.isIdle && files.state.isIdle && ports.state.isIdle && sleep.state.isIdle && sounds.state.isIdle && focus.state.isIdle && hidden.state.isIdle && sensors.state.isIdle && shortcuts.state.isIdle && net.state.isIdle && heat.state.isIdle && !showsFormat }
     private var showsFormat: Bool { format.isOpen && !format.state.isIdle }
     /// It has a height of its own, and nobody misses it when a drag that opened it ends somewhere else.
     var isStartScreen: Bool { !panel.showsSettings && nothingIsOpen && !panel.showsPorts && !panel.showsHidden && !panel.showsSensors && !panel.showsProblems }
@@ -46,6 +47,7 @@ struct PanelView: View {
         if !sensors.state.isIdle { return sensorCard }
         if !shortcuts.state.isIdle { return shortcutCard }
         if !net.state.isIdle { return netCard }
+        if !heat.state.isIdle { return heatCard }
         if !ports.state.isIdle { return portCard }
         return panel.showsPorts ? portsPage : panel.showsHidden ? hiddenPage : panel.showsSensors ? sensorPage : panel.showsProblems ? problemsPage : startCard
     }
@@ -85,6 +87,7 @@ struct PanelView: View {
         .announces(Labels.announcement(sensors.state))
         .announces(Labels.announcement(shortcuts.state))
         .announces(Labels.announcement(net.state))
+        .announces(Labels.announcement(heat.state))
         .announces(Labels.announcement(ports.state) ?? ports.typedError)
         .announces(Labels.announcement(update))
     }

@@ -18,5 +18,8 @@ Real output from macOS 27.2.1, lsof 4.91, unless a line says otherwise. Only the
 | `ioreg-secure-input-on.plist`, `ioreg-secure-input-off.plist` | Not lsof: `ioreg -a -w 0 -d 1 -k IOConsoleUsers` with Secure Input on and off. Cut to the part about the session, and the user's name and identifiers replaced | 0 |
 | `nettop-download.csv` | Not lsof: `nettop -P -x -n -d -s 5 -L 2 -t external -J bytes_in,bytes_out` during a download. Only some of the lines | 0 |
 | `nettop-names.csv` | The same without `-t external`, with small test programs that have strange names. Only their lines | 0 |
+| `top-quiet.txt`, `top-busy.txt`, `top-build.txt` | Not lsof: `top -l 2 -s 5 -stats pid,cpu` on a quiet Mac (10% busy), with two busy test programs (45%), and during a build (63%) | 0 |
+| `top-one-sample.txt` | The same with `-l 1` | 0 |
+| `top-names.txt` | The same with `command`, and small test programs that have strange names. Only their lines | 0 |
 
 The names on the test volume were: `-leading.txt`, `a b.txt`, `back\slash.txt` (one backslash), `café.txt`, `held.txt`, `it's "quoted".txt`, a name with a real tab, a name with a real newline, `नमस्ते.txt` and `😀 party.txt`.

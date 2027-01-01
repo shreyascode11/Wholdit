@@ -1,0 +1,52 @@
+Processes: 833 total, 5 running, 828 sleeping, 4119 threads 
+2027/01/01 12:07:07
+Load Avg: 2.72, 2.98, 3.35 
+CPU usage: 18.61% user, 53.96% sys, 27.41% idle 
+MemRegions: 655153 total, 4940M resident, 0B private, 1501M shared.
+PhysMem: 15G used (2005M wired, 3190M compressor), 244M unused.
+VM: 431T vsize, 0B framework vsize, 21843(0) swapins, 107880(0) swapouts.
+Networks: packets: 2616777/2717M in, 1647256/1014M out.
+Disks: 8345934/168G read, 3947093/61G written.
+
+PID    %CPU COMMAND         
+28528  0.0  new
+77 55.5 kern
+28527  0.0  ctrlbell       
+28526  0.0  xxxxxxxxxxxxxxxx
+28525  0.0  back\slash      
+28524  0.0  PID             
+28523  0.0  comma, 1.5      
+28522  0.0  tab	here        
+28521  0.0  4242 99.9 fake  
+28520  0.0  line
+break      
+28519  0.0  été 🙂 app  
+28518  0.0  नमस्त�
+28517  0.0  a program with a
+28516  0.0  two words       
+Processes: 837 total, 5 running, 832 sleeping, 4119 threads 
+2027/01/01 12:07:12
+Load Avg: 2.90, 3.01, 3.36 
+CPU usage: 17.29% user, 5.7% sys, 77.62% idle 
+MemRegions: 158 total, 18M resident, 0B private, 1501M shared.
+PhysMem: 15G used (2195M wired, 3190M compressor), 91M unused.
+VM: 432T vsize, 0B framework vsize, 21843(0) swapins, 107880(0) swapouts.
+Networks: packets: 2616874/2717M in, 1647356/1014M out.
+Disks: 8346028/168G read, 3947420/61G written.
+
+PID    %CPU COMMAND         
+28520  10.3 line
+break      
+28518  10.3 नमस्त�
+28523  10.3 comma, 1.5      
+28516  10.3 two words       
+28522  10.3 tab	here        
+28525  10.3 back\slash      
+28519  10.3 été 🙂 app  
+28526  10.3 xxxxxxxxxxxxxxxx
+28521  10.3 4242 99.9 fake  
+28524  10.3 PID             
+28527  10.1 ctrlbell       
+28517  10.1 a program with a
+28528  10.1 new
+77 55.5 kern

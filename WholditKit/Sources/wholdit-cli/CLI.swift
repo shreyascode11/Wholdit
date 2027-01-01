@@ -35,6 +35,10 @@ import WholditKit
             let report = await NetInspector().look(), state = NetState.shown(report, nil, note: nil)
             print("\(Labels.netHeadline(state)). " + [Labels.netLine(state), Labels.netNote(report)].compactMap { $0 }.joined(separator: " "))
             for u in report.uses { print("\(Labels.netName(u)): \(Labels.netRowDetail(u))\(u.blocker?.quitTarget.map { "  [\($0.pid)]" } ?? "")") }
+        case ("heat", nil, 1):
+            let report = await HeatInspector().look(), state = HeatState.shown(report, nil, note: nil)
+            print("\(Labels.heatHeadline(state)). " + [Labels.heatNote(report), Labels.heatLine(state)].compactMap { $0 }.joined(separator: " "))
+            for u in report.uses { print("\(Labels.heatName(u)): \(Labels.heatRowDetail(u))\(u.quitTarget.map { "  [\($0.pid)]" } ?? "")") }
         case ("trash", nil, 1): show(await inspector.inspectTrash())
         case ("sounds", nil, 1):
             let sounds = SoundModel()
@@ -42,7 +46,7 @@ import WholditKit
             for _ in 0..<100 where sounds.report == nil { try? await Task.sleep(for: .milliseconds(100)) }
             for m in sounds.report?.makers ?? [] { print("\(Labels.soundName(m)): \(Labels.soundDetail(m))") }
             if sounds.report?.isReliable != true { print(Labels.soundFailed) }
-        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports\n       wholdit-cli awake\n       wholdit-cli sounds\n       wholdit-cli hidden\n       wholdit-cli sensors\n       wholdit-cli shortcuts\n       wholdit-cli internet\n       wholdit-cli trash")
+        default: fail("usage: wholdit-cli inspect <path>\n       wholdit-cli port <number>\n       wholdit-cli ports\n       wholdit-cli awake\n       wholdit-cli sounds\n       wholdit-cli hidden\n       wholdit-cli sensors\n       wholdit-cli shortcuts\n       wholdit-cli internet\n       wholdit-cli heat\n       wholdit-cli trash")
         }
     }
 

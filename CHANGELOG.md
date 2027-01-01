@@ -1,5 +1,13 @@
 # Changelog
 
+## Not released yet
+
+**New**
+- **Why is my Mac hot or loud?** "Hot or Loud…" in the **…** menu, or "My Mac is hot or loud" under **Something else?**, watches for 5 seconds and names the app that works your Mac the hardest, with its share in plain words, such as "about a third of your Mac's processor". When it's a part of macOS, it says what that part is doing, such as indexing your files. If macOS doesn't show what is busy, Wholdit says so and blames nobody. It measures only while you have that card open.
+- After you quit an app there, Wholdit looks again and tells you if it came back.
+
+Thanks to Denys Bodrov, maker of MacFanOverride, for the idea, and for the tip that only the second sample of `top` counts.
+
 ## 0.10.1 (1 January 2027)
 
 **Fixed**
