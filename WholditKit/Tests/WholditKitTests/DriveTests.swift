@@ -283,15 +283,28 @@ final class FakeQuitter: ProcessQuitting {
         } catch { Issue.record(error) }
         #expect(await putAway(image, device), "the test left its own disk behind")
     }
-    /// Detaches a test's own disk image. A slow Mac can say "Resource busy" for a while after the last user is gone.
+    /// Detaches a test's own disk image, never by force. A slow Mac can say "Resource busy" for a while after the last user is gone.
+    /// If that takes long, the log says why, so that nobody has to guess.
     func putAway(_ image: URL, _ device: String) async -> Bool {
-        for n in 0..<20 {
-            if n > 0 { try? await Task.sleep(for: .milliseconds(500)) }
-            guard let info = try? await CommandRunner().run(URL(fileURLWithPath: "/usr/bin/hdiutil"), ["info"], timeout: .seconds(30)), info.outcome == .exited(0) else { continue }
-            guard String(decoding: info.stdout, as: UTF8.self).contains(image.lastPathComponent) else { return true }
-            _ = try? await CommandRunner().run(URL(fileURLWithPath: "/usr/bin/hdiutil"), ["detach", device], timeout: .seconds(30))
+        let start = Moment.now
+        var tries = 0, said = "", refusal = ""
+        func run(_ tool: String, _ args: [String]) async -> (ok: Bool, text: String) {
+            guard let r = try? await CommandRunner().run(URL(fileURLWithPath: tool), args, timeout: .seconds(30)) else { return (false, "no answer") }
+            return (r.outcome == .exited(0), String(decoding: r.stdout + r.stderr, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines))
         }
-        return false
+        func report(_ end: String) { if tries > 10 { print("putAway \(device): \(end) after \(tries) tries in \(Moment.now - start). hdiutil: \(said). diskutil: \(refusal)") } }
+        while Moment.now < start + .seconds(60) {
+            let info = await run("/usr/bin/hdiutil", ["info"])
+            if info.ok, !info.text.contains(image.lastPathComponent) { report("gone"); return true }
+            // Only while our image is attached, because the name of the device is used again.
+            if info.ok {
+                tries += 1
+                said = await run("/usr/bin/hdiutil", ["detach", device]).text
+                if tries == 10 { refusal = await run("/usr/sbin/diskutil", ["eject", device]).text } // names the program that says no
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        report("still there"); return false
     }
 
     /// The whole way: another program asks macOS to eject, macOS refuses, and we name who is holding it.
