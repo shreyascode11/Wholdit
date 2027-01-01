@@ -175,7 +175,7 @@ It is a stack of cards that are stuck to each other, and the plunger takes them 
 - **Shortcuts Not Working…** is in the menu, too. It has a row only when something is really stuck, never while someone types a password. For the check Wholdit comes to the front for up to 10 seconds, says so, and then gives the front back.
 - **Internet Use…** is only in the menu and under **Something else?**. It never measures for a row of its own, because measuring takes much of the processor. The card names the one that uses the most, with up to 4 more under it. A click on one of them opens it, with its own buttons.
 - **Hot or Loud…** works the same way: it measures for 5 seconds when asked, and lists three at most. No numbers in percent, only "about a third of the processor".
-- **Memory…** looks once, in under a second. When the memory is fine it names nobody and leads on to **Hot or Loud…**. Otherwise all three are in the list, and none is singled out. No gauge, no score, and nothing in the menu bar.
+- **Memory…** looks once, in under a second. When the memory is fine it names nobody. **Done** is the main button, and a link, "Is your Mac slow? See what keeps it busy", starts the check of **Hot or Loud…**. Never that name on this card: it makes no sense there. Otherwise all three are in the list, and none is singled out. No gauge, no score, and nothing in the menu bar.
 - **Check the Trash**, **Settings** and **Quit Wholdit** are in the menu.
 - **Running without a window** is one row, with the names under it, and opens a page with the list. Most of these are normal, so they don't get a row each. Apps that **only look open** have a row of their own, and a button on the page for each dot.
 - During a drag the whole window lights up.

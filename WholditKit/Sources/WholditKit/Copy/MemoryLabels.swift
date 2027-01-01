@@ -3,6 +3,8 @@ import Foundation
 /// "Memory…". Only what macOS says about it: no score, no share, and no promise that closing something makes the Mac fast.
 extension Labels {
     public static let checkMemory = "Memory…"
+    /// The Mac is still slow for somebody who came for that. Opens "Hot or Loud…", but that name would come from nowhere here.
+    public static let slowAnyway = "Is your Mac slow? See what keeps it busy"
 
     public static func memoryName(_ u: MemoryUse) -> String { appName(u.blocker, u.service) }
     /// Counted like in Activity Monitor: 1 GB is 1024 MB.
@@ -44,7 +46,7 @@ extension Labels {
         case nil: return "So I can't tell whether your memory is full."
         case .normal?:
             let swap = Double(r.swap ?? 0), onDisk = swap >= 10 * 1_048_576 ? " It keeps \(memorySize(swap)) on your disk, as swap. That's normal." : ""
-            return "macOS \(r.isOld ? "had" : "has") enough to work with.\(onDisk) If your Mac is slow, something else may keep it busy."
+            return "macOS \(r.isOld ? "had" : "has") enough to work with.\(onDisk)"
         case .warning?, .critical?:
             let slow = r.pressure == .critical ? "That can slow your Mac down. " : ""
             if r.uses.isEmpty { return "\(slow)macOS didn't show me which apps use the most." }

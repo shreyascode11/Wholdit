@@ -15,8 +15,10 @@ extension PanelView {
         case .shown(let report, nil, _):
             var card = card("shown", report.uses.compactMap(\.blocker))
             if !report.uses.isEmpty { card.list = AnyView(GroupSurface { ForEach(report.uses, content: memoryRow) }) }
-            // The Mac is still slow for somebody who came here for that.
-            if report.pressure == .normal { (card.main, card.quiet) = (CardAction(Labels.checkHeat) { memory.reset(); heat.check() }, again) } else { card.main = again }
+            if report.pressure == .normal {
+                (card.main, card.quiet) = (done, again)
+                (card.link, card.linkIsBelow) = (CardAction(Labels.slowAnyway) { memory.reset(); heat.check() }, true)
+            } else { card.main = again }
             return card
         case .shown(_, let use?, _):
             var card = card("one", use.blocker.map { [$0] } ?? [])
