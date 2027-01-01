@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.10.1 (1 January 2027)
 
 **Fixed**
 - "Safe to unplug" could come too early. If a program objected at the very last moment, after the drive had left the desktop, Wholdit first said that something was blocking it, and on the next try that it was safe. Now it asks macOS again for a few seconds, and if the drive is still in use, it says so and names the program when macOS does.
