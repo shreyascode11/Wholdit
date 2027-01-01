@@ -404,6 +404,32 @@ PID    %CPU
 | `kernel_task` (PID 0) | macOS itself. It slows other apps down when the Mac is hot, so it can be a sign of the heat and not the cause. [Apple says so](https://support.apple.com/HT207359): it "responds to conditions that cause your CPU to become too hot", and "does not itself cause those conditions" |
 | Anything else of macOS | Its own name, and "It's part of macOS" |
 
+## Case 13: is the memory full
+
+```text
+kern.memorystatus_vm_pressure_level: 1
+/usr/bin/top -l 1 -stats pid,mem
+PID    MEM
+806    1440M
+```
+
+- **Only memory pressure decides**, never swap or "memory used". It's the number that Activity Monitor draws in green, yellow and red.
+
+| Value | Said as |
+|---|---|
+| 1 | Your memory is fine. No app is named, so there is no Quit button |
+| 2 | Your memory is getting full, and the three that use the most |
+| 4 | Your memory is full, and the three that use the most |
+| Anything else, or an error | macOS didn't give me an answer. Activity Monitor draws it green, and Wholdit must not |
+
+- **Swap** is only mentioned when the memory is fine, to say that it's normal. Never say that it harms the Mac.
+- One sample is enough, because memory is an amount. A line that can't be read means no list, but the pressure still counts.
+- Helpers count for their app (`AppSums`, shared with case 12). Sizes are in GB of 1024 MB, like in Activity Monitor. **Never as a share:** compressed memory counts in full, so all sizes together can be more than the Mac has.
+- The biggest isn't "to blame", so nobody is picked. A click on a row opens that app, with **Show** and **Quit**. Tools and parts of macOS have no button.
+- After quitting, ask once a second for up to 10 seconds, because macOS takes a moment to go back. "Your memory is fine again" only when macOS says so. Otherwise: "…has closed, but that wasn't enough", or "That helped, but it isn't enough yet" when it went from 4 to 2.
+- It looks only when someone opens the card or presses **Check Again**. Nothing watches in the background, and nothing warns.
+- Never a button that "cleans" memory, and no score: macOS does that better by itself, and quitting what isn't needed is the only honest help.
+
 ## Web pages inside apps
 
 Safari and apps with web pages in them play and draw through `com.apple.WebKit.GPU`, a macOS helper started by `launchd`. macOS names it after its app: "Safari Graphics and Media". The name counts when it starts with the name of exactly one running app, the longest that fits. Otherwise it's "A web page".

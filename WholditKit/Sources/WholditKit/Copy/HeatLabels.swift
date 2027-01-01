@@ -5,14 +5,15 @@ extension Labels {
     public static let checkHeat = "Hot or Loud…"
 
     /// In the list.
-    public static func heatName(_ u: HeatUse) -> String {
-        switch u.service {
+    public static func heatName(_ u: HeatUse) -> String { appName(u.blocker, u.service) }
+    static func appName(_ b: Blocker?, _ service: HeatService?) -> String {
+        switch service {
         case .screen: "Your screen"
         case .spotlight: "Spotlight"
         case .photos: "Photos, in the background"
         case .timeMachine: "Time Machine"
         case .core: "macOS itself"
-        case nil: u.blocker.map { Sentences.clean($0.displayName) } ?? "Something that has closed"
+        case nil: b.map { Sentences.clean($0.displayName) } ?? "Something that has closed"
         }
     }
     public static func heatRowDetail(_ u: HeatUse) -> String {
@@ -103,13 +104,17 @@ extension Labels {
         case .core: "It's part of macOS. It slows other apps down when your Mac is hot, so it can be a sign of the heat and not the cause."
         case .spotlight, .photos, .timeMachine: "It's part of macOS, so I leave it alone."
         case nil:
-            switch b.kind {
-            case .system: "It's part of macOS, so I leave it alone."
-            case .app: u.quitTarget == nil ? "I can't quit it safely, so close it yourself." : nil
-            case .shell, .devTool, .unknown: "It's a tool and not a normal app, so I leave it alone.\(b.host.map { " It was started from \(Sentences.clean($0.name))." } ?? "")"
-            }
+            leftAlone(b)
         }
         return ["It\(isOld ? " was" : "'s") using \(amount)\(isOld ? ", a moment ago" : "").", more].compactMap { $0 }.joined(separator: " ")
+    }
+    /// Why there is no Quit button. `nil` when there is one.
+    static func leftAlone(_ b: Blocker) -> String? {
+        switch b.kind {
+        case .system: "It's part of macOS, so I leave it alone."
+        case .app: b.quitTarget == nil ? "I can't quit it safely, so close it yourself." : nil
+        case .shell, .devTool, .unknown: "It's a tool and not a normal app, so I leave it alone.\(b.host.map { " It was started from \(Sentences.clean($0.name))." } ?? "")"
+        }
     }
     /// What macOS says about the temperature, when the headline doesn't say it already.
     public static func heatNote(_ r: HeatReport) -> String? { r.warmth == .hot && r.isReliable && r.verdict != .quiet && !r.isOld ? "macOS says that your Mac is hot." : nil }

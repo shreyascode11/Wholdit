@@ -36,6 +36,7 @@ Wholdit is a free, open-source menu bar app for Mac.<br>It names the app that is
 | **your camera or microphone is on** | Which app uses it, or captures your screen, and since when | **Quit** it, then check that it's off |
 | **your shortcuts stopped working** | Whether something hides your typing, as if you were entering a password. Which app, if macOS says so | How to free them, and **Quit** if the app is known |
 | **your internet is slow** | Which app uses the most right now, and how much. Never which websites | **Show** or **Quit** |
+| **your Mac is slow** | Whether its memory is full, by the same measure as Activity Monitor's colours, and the three apps that use the most | **Show** or **Quit**, then it checks whether that helped |
 | **your Mac is hot or loud** | Which app works it the hardest right now, or that it's macOS itself, and why | **Show** or **Quit**, then it looks again |
 | **a port is taken** (`EADDRINUSE`) | "Node is using port 3000", from `jewellery-app` | **Free Port 3000** |
 
@@ -64,7 +65,7 @@ Wholdit is a free, open-source menu bar app for Mac.<br>It names the app that is
 <td width="50%" valign="middle">
 
 - **Open it** from the menu bar. It shows only what is happening now.
-- **Something else?** has the rest, such as slow internet, a hot Mac or shortcuts that stopped working.
+- **Something else?** has the rest, such as slow internet, a slow or hot Mac, or shortcuts that stopped working.
 - **Drop** a drive, file or folder on it, or press **choose…**
 - **Right-click** in Finder and pick **Check with Wholdit**.
 - **Do nothing.** Eject in Finder as always. If macOS refuses, Wholdit opens by itself with the answer.

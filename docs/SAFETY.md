@@ -125,6 +125,7 @@ flowchart TD
 - **Shortcuts:** Wholdit asks macOS whether typing is hidden at the moment, and by which program. It can't see what is typed. It asks only while its window is open, and keeps nothing.
 - **Internet use:** Wholdit asks macOS how many bytes each program moved in 5 seconds, never where to. No addresses and no websites, and nothing is kept once the card is closed. Wholdit itself sends nothing for this.
 - **Hot or loud:** Wholdit asks macOS how busy each program keeps the processor for 5 seconds, and nothing else about it. Nothing is kept once the card is closed.
+- **Memory:** Wholdit asks macOS how much memory each program has, never what is in it. Nothing is kept once the card is closed.
 - **Browser windows:** with the Accessibility permission, Wholdit remembers which windows a supported browser has, so that it finds them from another desktop. Only a reference in memory: no names, and nothing is read from them until the rule below allows it.
 - **Browser tabs:** only with the Accessibility permission, only while the window is open, and only in a browser that uses the speakers at that moment. Wholdit reads the names of its tabs and the buttons on them. It never goes into a web page, and tab names are never logged or saved.
 - **Windows:** to find apps without one, Wholdit asks macOS which program each window belongs to and where it is. Never its title or its content.
@@ -148,7 +149,7 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | Rule | Code | Test |
 |---|---|---|
 | Ask, wait ten seconds, confirm, then force | `ProcessActions.forceQuit` | `forceNeedsAPoliteAttemptTenSecondsAndAConfirmation`, `aReusedPIDDoesNotInheritThePoliteAttempt` |
-| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel`, `SoundModel`, `FocusModel`, `HiddenModel`, `SensorModel`, `ShortcutModel`, `NetModel`, `HeatModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting`, `quittingAsksFirstAndForcesOnlyWhenTold` |
+| Force is offered only after waiting | `waitThroughStages`, `DriveModel`, `FileModel`, `PortModel`, `SleepModel`, `SoundModel`, `FocusModel`, `HiddenModel`, `SensorModel`, `ShortcutModel`, `NetModel`, `HeatModel`, `MemoryModel` | `waitsForAnAppThatIsAskingToSaveAndOffersForceOnlyLast`, `forceComesOnlyAfterWaiting`, `forceIsOnlyPossibleAfterWaiting`, `quittingAsksFirstAndForcesOnlyWhenTold` |
 | "Your camera is off" only after a look that worked, and never a button when several copies run | `SensorModel`, `SensorInspector` | `comingBackOrNoAnswerIsNotSuccess`, `noAnswerIsNotNobody`, `withSeveralCopiesNothingCanBeQuit` |
 | No app is blamed for blocked shortcuts without proof | `SecureInputRule`, `ShortcutModel.look` | `stuckOnlyAfterTenSecondsBehindAnotherApp`, `macOS27NamesWhoeverIsInFrontAndNobodyIsBlamedForIt`, `whatGoesOffLaterWasNotTheAppInFront` |
 | "Nothing is blocking your shortcuts any more" only after a look that saw it off | `ShortcutModel.verify` | `stillOnAfterwardsIsNoSuccessAndTheNextOneIsNamed` |
@@ -159,6 +160,9 @@ Reviewed for 0.5.0 on 26 December 2026. All paths are in `WholditKit/`. When you
 | No app is blamed for work that macOS doesn't show | `HeatReport` | `manyShortProgramsAreNotBlamedOnTheFirstInTheList`, `noAnswerIsNotQuiet`, `aNameCannotMakeUpALine` |
 | Parts of macOS and tools that work hard have no button | `HeatUse.quitTarget`, `ProcessGuard` | `macOSIsPutInPlainWordsAndNeverGetsAQuitButton`, `aToolIsNamedButLeftToThePersonWhoStartedIt`, `anyoneCanNameAProgramMds` |
 | "Has closed" only when it doesn't run again | `HeatInspector.cameBack` | `comingBackIsNoSuccessEvenWhenItRests` |
+| The memory is called fine only when macOS says so, never because of swap or a missing answer | `MemoryPressure`, `MemoryReport` | `onlyThreeNumbersAreAnAnswer`, `swapNeverDecidesAnything`, `noAnswerIsNeverFine` |
+| "Fine again" only after a new answer, and not when the app is back | `MemoryModel.verify` | `fineAgainIsOnlySaidWhenMacOSSaysIt`, `stillFullIsSaidAndTheNextOnesAreNamed`, `noAnswerAfterwardsIsNoSuccess`, `comingBackIsNoSuccess` |
+| Only apps can be quit for their memory | `MemoryUse.quitTarget`, `ProcessGuard` | `macOSNeverGetsAQuitButton`, `highNamesTheThreeBiggestWithTheirHelpers` |
 | Identity is read again right before a signal | `ProcessActions.check` | `anyChangeInIdentityBlocksTheSignal`, `identityChangeStartsOver` |
 | Protected processes, other users, PID 0 and 1, Wholdit itself | `ProcessGuard`, called by `ProcessActions` | `protectedIsRefusedByActionsThemselves`, `specialPIDsAreRefused`, `otherUsersAreRefused`, `symlinkToAProtectedPlaceIsRefused` |
 | An invisible copy is never mixed up with the normal one | `ProcessResolver.owner`, `BlockerBuilder` | `anInvisibleCopyIsNeverMistakenForTheNormalOne`, `aPortNamesTheCopyThatHoldsIt`, `bothCopiesAreListedAndEachIsClosedByItself` |

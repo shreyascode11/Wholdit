@@ -5,7 +5,7 @@ extension PanelView {
     var startCard: CardInfo {
         CardInfo(id: "start", scene: SceneSpec(), headline: Labels.whatsStuck, line: panel.isOver ? Labels.dropNow : Labels.dropHint, link: panel.isOver ? nil : CardAction(Labels.chooseLink, choose),
                  list: AnyView(GroupSurface { startRows }),
-                 menu: [CardAction(Labels.chooseFile, choose), CardAction(Labels.checkTrash) { check(.trash) }, CardAction(Labels.checkPort) { check(.port) }, CardAction(Labels.checkHidden) { check(.hidden) }, CardAction(Labels.checkSensors) { check(.camera) }, CardAction(Labels.checkShortcuts) { check(.shortcuts) }, CardAction(Labels.checkNet) { check(.internet) }, CardAction(Labels.checkHeat) { check(.heat) }])
+                 menu: [CardAction(Labels.chooseFile, choose), CardAction(Labels.checkTrash) { check(.trash) }, CardAction(Labels.checkPort) { check(.port) }, CardAction(Labels.checkHidden) { check(.hidden) }, CardAction(Labels.checkSensors) { check(.camera) }, CardAction(Labels.checkShortcuts) { check(.shortcuts) }, CardAction(Labels.checkNet) { check(.internet) }, CardAction(Labels.checkMemory) { check(.memory) }, CardAction(Labels.checkHeat) { check(.heat) }])
     }
 
     private func choose() {

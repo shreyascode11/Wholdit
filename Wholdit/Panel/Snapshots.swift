@@ -53,6 +53,9 @@ import WholditKit
         for sample in HeatModel.samples() {
             all.append((sample.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, update: newest, heat: sample.model))))
         }
+        for sample in MemoryModel.samples() {
+            all.append((sample.name, AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, update: newest, memory: sample.model))))
+        }
         let hiddenCopy = FormatModel.samples().first { $0.name == "format-copying" }!.model
         hiddenCopy.hide()
         all.append(("idle-copying", AnyView(PanelView(model: drives[0].model, ports: ports[0].model, files: noFile, sleep: awake, sounds: heard, focus: calm, panel: PanelState(), preferences: seen, update: newest, format: hiddenCopy))))
@@ -130,7 +133,7 @@ import WholditKit
 
     static func write(to folder: URL) {
         Task {
-            let few = ["heat-leader", "heat-hot", "net-leader", "net-both", "shortcut-stuck", "shortcut-unnamed", "idle", "tour-3-ways", "blocked", "ports", "settings", "force-question"] // with Increase Contrast
+            let few = ["memory-high", "memory-fine-swap", "heat-leader", "heat-hot", "net-leader", "net-both", "shortcut-stuck", "shortcut-unnamed", "idle", "tour-3-ways", "blocked", "ports", "settings", "force-question"] // with Increase Contrast
             let only = CommandLine.arguments.firstIndex(of: "--only").map { CommandLine.arguments[$0 + 1] }
             for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua), ("light-contrast", .aqua), ("dark-contrast", .darkAqua)] where only == nil || mode.hasPrefix(only!) {
                 for sample in screens() where !mode.hasSuffix("contrast") || few.contains(sample.name) {

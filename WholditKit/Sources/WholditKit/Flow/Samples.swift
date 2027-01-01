@@ -305,6 +305,29 @@ extension HeatModel {
     }
 }
 
+extension MemoryModel {
+    public static func samples() -> [(name: String, model: MemoryModel)] {
+        func app(_ name: String, _ path: String, kind: Blocker.Kind = .app) -> Blocker {
+            let i = ProcessIdentity(pid: 4242, startSeconds: 1, startMicroseconds: 1, executablePath: path + "/Contents/MacOS/x", userID: 501)
+            return Blocker(id: UUID(), displayName: name, kind: kind, processes: [i], evidence: [], quitTarget: kind == .system ? nil : i, host: nil, bundlePath: kind == .app ? path : nil)
+        }
+        func use(_ b: Blocker?, _ gb: Double, _ service: HeatService? = nil) -> MemoryUse { MemoryUse(id: UUID(), blocker: b, service: service, bytes: gb * 1_073_741_824) }
+        func shown(_ r: MemoryReport, _ u: MemoryUse? = nil, _ note: String? = nil) -> MemoryState { .shown(r, u, note: note) }
+        let chrome = use(app("Google Chrome", "/Applications/Google Chrome.app"), 4.6), photos = use(app("Photos", "/System/Applications/Photos.app"), 1.9), music = use(app("Music", "/System/Applications/Music.app"), 0.4)
+        let screen = use(app("WindowServer", "/usr/libexec/x", kind: .system), 0.6, .screen), node = use(app("Node", "/opt/node", kind: .devTool), 1.2), usual = MemoryReport(.warning, [chrome, photos, screen]), full = MemoryReport(.critical, [chrome, photos, node])
+        let states: [(String, MemoryState)] = [
+            ("memory-measuring", .measuring(after: nil)), ("memory-fine", shown(MemoryReport(.normal))), ("memory-fine-swap", shown(MemoryReport(.normal, swap: 1_398_000_000))), ("memory-fine-old", shown(MemoryReport(.normal).aged)),
+            ("memory-high", shown(usual)), ("memory-full", shown(full)), ("memory-old", shown(usual.aged)), ("memory-no-list", shown(MemoryReport(.critical))), ("memory-failed", shown(MemoryReport(nil))),
+            ("memory-one", shown(usual, chrome)), ("memory-system", shown(usual, screen)), ("memory-tool", shown(full, node)), ("memory-gone", shown(MemoryReport(.warning, [use(nil, 2), photos]))),
+            ("memory-waiting", .waiting(usual, chrome, chrome.blocker!, stage: .asked)), ("memory-waiting-show", .waiting(usual, chrome, chrome.blocker!, stage: .mayBeSaving)), ("memory-force", .waiting(usual, chrome, chrome.blocker!, stage: .canForce)),
+            ("memory-measuring-after", .measuring(after: chrome)), ("memory-again", shown(usual, chrome, Sentences.heatAgain("Google Chrome"))), ("memory-refused", shown(usual.aged, chrome, Sentences.couldNotAsk)),
+            ("memory-not-enough", shown(MemoryReport(.warning, [photos, screen, music]), nil, Sentences.memoryClosed("Google Chrome", from: .warning, to: .warning))), ("memory-helped", shown(MemoryReport(.warning, [photos, screen, music]), nil, Sentences.memoryClosed("Google Chrome", from: .critical, to: .warning))),
+            ("memory-closed-failed", shown(MemoryReport(nil), nil, Sentences.memoryClosed("Google Chrome", from: .warning, to: nil))), ("memory-released", .released("Google Chrome", MemoryReport(.normal))),
+        ]
+        return states.map { name, state in let m = MemoryModel(); m.state = state; return (name, m) }
+    }
+}
+
 extension HiddenModel {
     public static func samples() -> [(name: String, model: HiddenModel)] {
         func app(_ name: String, _ path: String, age: TimeInterval, invisible: Bool = false) -> HiddenApp {

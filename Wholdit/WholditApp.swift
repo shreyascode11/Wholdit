@@ -14,6 +14,7 @@ import WholditKit
     private let shortcuts = ShortcutModel()
     private let net = NetModel()
     private let heat = HeatModel()
+    private let memory = MemoryModel()
     private let preferences = Preferences()
     private let update = UpdateModel.live(current: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
     private var panel: PanelController?
@@ -38,7 +39,7 @@ import WholditKit
         if let folder = Snapshots.folder("--icon") { AppIconView.write(to: folder); return NSApp.terminate(nil) }
         #endif
         NSApp.mainMenu = editMenu()
-        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences, update: update, format: format, hidden: hidden, sensors: sensors, shortcuts: shortcuts, net: net, heat: heat)
+        let panel = PanelController(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, preferences: preferences, update: update, format: format, hidden: hidden, sensors: sensors, shortcuts: shortcuts, net: net, heat: heat, memory: memory)
         self.panel = panel
         icon = StatusItemController(
             menu: iconMenu(),

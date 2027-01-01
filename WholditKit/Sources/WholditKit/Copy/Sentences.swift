@@ -106,6 +106,11 @@ public enum Sentences {
     static func shortcutsStillBlocked(_ name: String) -> String { "\(clean(name)) has closed, but your shortcuts are still blocked." }
     static func netAgain(_ name: String) -> String { "\(clean(name)) closed, but it's back and uses your internet again. Something may have restarted it." }
     static func heatAgain(_ name: String) -> String { "\(clean(name)) closed, but it's running again. Something may have restarted it." }
+    static func memoryClosed(_ name: String, from old: MemoryPressure?, to new: MemoryPressure?) -> String {
+        let closed = "\(clean(name)) has closed"
+        guard let old, let new else { return "\(closed)." }
+        return new < old ? "\(closed). That helped, but it isn't enough yet." : "\(closed), but that wasn't enough."
+    }
     static func sleepNotSure(_ name: String) -> String { "\(clean(name)) closed, but I couldn't check whether your Mac can sleep now." }
 
     static func hiddenAgain(_ name: String) -> String { "\(clean(name)) closed, but a new one is already running. Something has started it again." }

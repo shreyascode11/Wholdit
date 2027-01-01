@@ -34,8 +34,7 @@ public struct HeatUse: Sendable, Identifiable {
 
     /// Enough to be named for it.
     var isBusy: Bool { cores >= HeatReport.busyCores }
-    /// Only for apps. A tool that runs in a terminal can be someone's build or server.
-    public var quitTarget: ProcessIdentity? { service == nil && blocker?.kind == .app ? blocker?.quitTarget : nil }
+    public var quitTarget: ProcessIdentity? { service == nil ? blocker?.quitTargetOfApp : nil }
 }
 
 public struct HeatReport: Sendable {

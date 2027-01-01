@@ -498,4 +498,5 @@ Measured before any app code was written. Everything here works without admin ri
 
 **Helpers matter more than for the processor.** Brave was 4.6 GB in 29 programs, and its largest single one had 1.1 GB. Visual Studio Code was 1.9 GB in 16.
 
+- **The finished check** took 0.9 s. With a pretended "yellow" it named Brave (4.7 GB), Visual Studio Code (2.0 GB) and `WindowServer` (540 MB), the same as adding up by hand.
 - **Not seen yet:** yellow and red on a real Mac, whether quitting an app turns it green and how fast, a program over 10 GB, virtual machines, Intel, and macOS 12 to 26. macOS can simulate yellow without filling the memory (`memory_pressure -S -l warn`), but only with an admin password.

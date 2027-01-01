@@ -49,6 +49,12 @@
 - macOS and tools never get a Quit button, and an app that came back is no success
 - By hand, with a test app that keeps three cores busy: `WHOLDIT_BUSY_APP=<app> scripts/test.sh --filter LiveHeatTests`
 
+**Memory**
+- Only 1, 2 and 4 are an answer, and swap never changes it
+- Sizes from `top` with every unit, and no list when one line can't be read
+- "Fine again" only when macOS says it after the app has closed
+- No words about cleaning, scores or harm in any screen
+
 **States**
 - A late result from an old inspection is ignored
 - A failed eject can't reach "Safe to unplug"

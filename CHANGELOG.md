@@ -4,7 +4,8 @@
 
 **New**
 - **Why is my Mac hot or loud?** "Hot or Loud…" in the **…** menu, or "My Mac is hot or loud" under **Something else?**, watches for 5 seconds and names the app that works your Mac the hardest, with its share in plain words, such as "about a third of your Mac's processor". When it's a part of macOS, it says what that part is doing, such as indexing your files. If macOS doesn't show what is busy, Wholdit says so and blames nobody. It measures only while you have that card open.
-- After you quit an app there, Wholdit looks again and tells you if it came back.
+- **Is my memory full?** "Memory…" in the **…** menu, or "My Mac is slow" under **Something else?**, tells you what macOS itself says: fine, getting full, or full. When it isn't fine, it names the three apps that use the most, with everything that belongs to them added up. After you quit one, it checks again and says honestly whether that was enough.
+- After you quit an app in "Hot or Loud…", Wholdit looks again and tells you if it came back.
 
 Thanks to Denys Bodrov, maker of MacFanOverride, for the idea, and for the tip that only the second sample of `top` counts.
 

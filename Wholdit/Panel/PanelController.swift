@@ -48,6 +48,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
     private let shortcuts: ShortcutModel
     private let net: NetModel
     private let heat: HeatModel
+    private let memory: MemoryModel
     private let update: UpdateModel
     private var freshness: Task<Void, Never>?
     private var closing: Task<Void, Never>?
@@ -57,9 +58,10 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
     var onShown: (Bool) -> Void = { _ in }
     var onTour: () -> Void = {}
 
-    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, update: UpdateModel, format: FormatModel = FormatModel(), hidden: HiddenModel = HiddenModel(), sensors: SensorModel = SensorModel(), shortcuts: ShortcutModel = ShortcutModel(), net: NetModel = NetModel(), heat: HeatModel = HeatModel()) {
+    init(model: DriveModel, ports: PortModel, files: FileModel, sleep: SleepModel, sounds: SoundModel, focus: FocusModel, preferences: Preferences, update: UpdateModel, format: FormatModel = FormatModel(), hidden: HiddenModel = HiddenModel(), sensors: SensorModel = SensorModel(), shortcuts: ShortcutModel = ShortcutModel(), net: NetModel = NetModel(), heat: HeatModel = HeatModel(), memory: MemoryModel = MemoryModel()) {
         self.net = net
         self.heat = heat
+        self.memory = memory
         self.shortcuts = shortcuts
         self.hidden = hidden
         self.sensors = sensors
@@ -74,7 +76,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         self.preferences = preferences
         panel = FloatingPanel(contentRect: NSRect(x: 0, y: 0, width: preferences.width, height: 200),
                               styleMask: [.titled, .closable, .resizable, .nonactivatingPanel, .fullSizeContentView], backing: .buffered, defer: true)
-        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, update: update, format: format, hidden: hidden, sensors: sensors, shortcuts: shortcuts, net: net, heat: heat, scrolls: true))
+        host = FirstClickHost(rootView: PanelView(model: model, ports: ports, files: files, sleep: sleep, sounds: sounds, focus: focus, panel: state, preferences: preferences, update: update, format: format, hidden: hidden, sensors: sensors, shortcuts: shortcuts, net: net, heat: heat, memory: memory, scrolls: true))
         super.init()
         state.startHeight = preferences.startHeight
         state.cardHeight = preferences.cardHeight
@@ -187,7 +189,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         withAnimation(isInstant ? nil : .easeInOut(duration: Theme.resize)) { (state.listRoom, state.spare) = (room, free - room) }
     }
 
-    func windowWillClose(_ notification: Notification) { (sounds.isShown, state.isShown, shortcuts.isShown, net.isShown, heat.isShown) = (false, false, false, false, false); onShown(false) }
+    func windowWillClose(_ notification: Notification) { (sounds.isShown, state.isShown, shortcuts.isShown, net.isShown, heat.isShown, memory.isShown) = (false, false, false, false, false, false); onShown(false) }
     func windowWillStartLiveResize(_ notification: Notification) { heightBeforeDrag = panel.frame.height }
     func windowDidResize(_ notification: Notification) {
         guard isDragged else { return }
@@ -255,6 +257,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         if !shortcuts.state.isIdle { shortcuts.reset() }
         if !net.state.isIdle { net.reset() }
         if !heat.state.isIdle { heat.reset() }
+        if !memory.state.isIdle { memory.reset() }
         if !model.drop(urls, asksFirst: asksFirst) {
             if !model.state.isIdle { model.reset() }
             files.check(urls)
@@ -315,6 +318,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
         if shortcuts.state.isReleased { shortcuts.reset() }
         if net.state.isReleased { net.reset() }
         if heat.state.isReleased { heat.reset() }
+        if memory.state.isReleased { memory.reset() }
         if case .finished = format.state { format.hide() }
         if case .free = ports.state { ports.reset() }
         if ports.state.isIdle { state.showsPorts = false }
@@ -327,7 +331,7 @@ private final class FirstClickHost: WindowSizedHost<PanelView> {
     func open(under icon: NSRect?, takesFocus: Bool = true) {
         let show = { [panel] in takesFocus ? panel.makeKeyAndOrderFront(nil) : panel.orderFrontRegardless() }
         panel.level = .floating
-        (sounds.isShown, state.isShown, shortcuts.isShown, net.isShown, heat.isShown) = (true, true, true, true, true)
+        (sounds.isShown, state.isShown, shortcuts.isShown, net.isShown, heat.isShown, memory.isShown) = (true, true, true, true, true, true)
         onShown(true)
         sounds.refresh()
         focus.updateAges()

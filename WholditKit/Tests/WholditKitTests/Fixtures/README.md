@@ -20,6 +20,7 @@ Real output from macOS 27.2.1, lsof 4.91, unless a line says otherwise. Only the
 | `nettop-names.csv` | The same without `-t external`, with small test programs that have strange names. Only their lines | 0 |
 | `top-quiet.txt`, `top-busy.txt`, `top-build.txt` | Not lsof: `top -l 2 -s 5 -stats pid,cpu` on a quiet Mac (10% busy), with two busy test programs (45%), and during a build (63%) | 0 |
 | `top-one-sample.txt` | The same with `-l 1` | 0 |
+| `top-memory.txt` | Not lsof: `top -l 1 -stats pid,mem` on a Mac with 16 GB and normal memory pressure | 0 |
 | `top-names.txt` | The same with `command`, and small test programs that have strange names. Only their lines | 0 |
 
 The names on the test volume were: `-leading.txt`, `a b.txt`, `back\slash.txt` (one backslash), `café.txt`, `held.txt`, `it's "quoted".txt`, a name with a real tab, a name with a real newline, `नमस्ते.txt` and `😀 party.txt`.

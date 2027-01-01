@@ -1,10 +1,11 @@
 /// What can be asked for when it isn't on the first screen by itself. In the words of the person who has the problem.
 public enum Problem: CaseIterable, Sendable {
-    case internet, heat, shortcuts, camera, trash, hidden, port
+    case internet, memory, heat, shortcuts, camera, trash, hidden, port
 
     public var name: String {
         switch self {
         case .internet: "My internet is slow"
+        case .memory: "My Mac is slow"
         case .heat: "My Mac is hot or loud"
         case .shortcuts: "My shortcuts don't work"
         case .camera: "Is my camera on?"
@@ -16,6 +17,7 @@ public enum Problem: CaseIterable, Sendable {
     public var detail: String {
         switch self {
         case .internet: "See which app uses the most"
+        case .memory: "See whether its memory is full"
         case .heat: "See what keeps it busy"
         case .shortcuts: "See whether something blocks them"
         case .camera: "The microphone and your screen, too"
@@ -28,6 +30,7 @@ public enum Problem: CaseIterable, Sendable {
     public var symbol: String {
         switch self {
         case .internet: "wifi"
+        case .memory: "memorychip"
         case .heat: "thermometer"
         case .shortcuts: "command"
         case .camera: "video.fill"
@@ -40,7 +43,7 @@ public enum Problem: CaseIterable, Sendable {
 
 extension Labels {
     public static let somethingElse = "Something else?"
-    public static let somethingElseDetail = "Internet, a hot Mac, shortcuts and more"
+    public static let somethingElseDetail = "Internet, a slow Mac, shortcuts and more"
     public static let problems = "What's the problem?"
     public static let problemsLine = "Pick one, and I'll take a look."
 }
