@@ -227,10 +227,15 @@ final class FakeQuitter: ProcessQuitting {
             holder.terminate() // not waitUntilExit(): it can hang forever in async code
             var results = [await disks.eject(va)]
             for _ in 0..<20 where ![.ejected, .vanished].contains(results.last) { try await Task.sleep(for: .milliseconds(250)); results.append(await disks.eject(va)) }
-            // A slow Mac can need longer than we wait. Then the disk is gone at the next look.
-            #expect(results.last == .ejected || results.suffix(2) == [.noAnswer, .vanished], "\(results)")
+            // A slow Mac can need longer than we wait, or somebody else has the disk for some seconds. Saying so is right, and then its volumes are gone at the next look.
+            // Seen on GitHub's Intel Mac: [stillHeld(by: 237), vanished]. Never the program that has already closed.
+            let slow: [EjectResult] = results.suffix(2)
+            var isHonest = results.last == .ejected || slow == [.noAnswer, .vanished]
+            if slow.count == 2, case .stillHeld(let other) = slow[0], slow[1] == .vanished { isHonest = other != holder.processIdentifier }
+            #expect(isHonest, "\(results)")
             #expect(disks.mounted().filter { [a, b].contains($0.name) }.isEmpty)
             #expect(await disks.eject(va) == .vanished)
+            #expect(await putAway(image, device), "the test left its own disk behind")
         } catch {
             _ = await putAway(image, device)
             throw error

@@ -37,7 +37,7 @@ import WholditKit
         return unsafeBitCast(function, to: Take.self)(CGRect(x: back.frame.minX, y: top, width: back.frame.width, height: back.frame.height), list, 0)?.takeRetainedValue()
     }
 
-    private static func set(_ model: DriveModel, isDark: Bool, ports: PortModel? = nil, files: FileModel? = nil, sleep: SleepModel? = nil, sounds: SoundModel? = nil, format: FormatModel? = nil, sensors: SensorModel? = nil, net: NetModel? = nil, heat: HeatModel? = nil) -> (windows: [NSWindow], controller: PanelController) {
+    private static func set(_ model: DriveModel, isDark: Bool, ports: PortModel? = nil, files: FileModel? = nil, sleep: SleepModel? = nil, sounds: SoundModel? = nil, format: FormatModel? = nil, sensors: SensorModel? = nil, net: NetModel? = nil, heat: HeatModel? = nil, memory: MemoryModel? = nil) -> (windows: [NSWindow], controller: PanelController) {
         let corner = NSScreen.main?.visibleFrame.origin ?? .zero
         let back = NSWindow(contentRect: NSRect(origin: NSPoint(x: corner.x + 20, y: corner.y + 20), size: size), styleMask: .borderless, backing: .buffered, defer: false)
         back.contentView = NSHostingView(rootView: Backdrop(isDark: isDark))
@@ -45,7 +45,7 @@ import WholditKit
         back.level = .floating
         back.ignoresMouseEvents = true
         let calm = SleepModel.samples().first { $0.name == "sleep-none" }!.model
-        let controller = PanelController(model: model, ports: ports ?? PortModel.samples()[0].model, files: files ?? FileModel(), sleep: sleep ?? calm, sounds: sounds ?? SoundModel.samples()[0].model, focus: FocusModel(), preferences: Snapshots.preferences(seen: true), update: UpdateModel.samples()[0].model, format: format ?? FormatModel(), sensors: sensors ?? SensorModel(), net: net ?? NetModel(), heat: heat ?? HeatModel())
+        let controller = PanelController(model: model, ports: ports ?? PortModel.samples()[0].model, files: files ?? FileModel(), sleep: sleep ?? calm, sounds: sounds ?? SoundModel.samples()[0].model, focus: FocusModel(), preferences: Snapshots.preferences(seen: true), update: UpdateModel.samples()[0].model, format: format ?? FormatModel(), sensors: sensors ?? SensorModel(), net: net ?? NetModel(), heat: heat ?? HeatModel(), memory: memory ?? MemoryModel())
         let window = controller.windowForSnapshots
         window.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
         window.ignoresMouseEvents = true
@@ -183,6 +183,7 @@ import WholditKit
                     ("port-held", { set(drive("idle"), isDark: isDark, ports: PortModel.samples().first { $0.name == "port-held" }!.model) }),
                     ("sleep-app", { set(drive("idle"), isDark: isDark, sleep: SleepModel.samples().first { $0.name == "sleep-app" }!.model) }),
                     ("format-mac", { set(drive("idle"), isDark: isDark, format: FormatModel.samples().first { $0.name == "format-mac" }!.model) }), ("format-saved", { set(drive("idle"), isDark: isDark, format: FormatModel.samples().first { $0.name == "format-saved" }!.model) }),
+                    ("memory-high", { set(drive("idle"), isDark: isDark, memory: MemoryModel.samples().first { $0.name == "memory-high" }!.model) }),
                     ("heat-leader", { set(drive("idle"), isDark: isDark, heat: HeatModel.samples().first { $0.name == "heat-leader" }!.model) }),
                     ("net-leader", { set(drive("idle"), isDark: isDark, net: NetModel.samples().first { $0.name == "net-leader" }!.model) }), ("sensor-call", { set(drive("idle"), isDark: isDark, sensors: SensorModel.samples().first { $0.name == "sensor-call" }!.model) }),
                     ("tab-one", { set(drive("idle"), isDark: isDark, sounds: SoundModel.samples().first { $0.name == "tab-one" }!.model) }),

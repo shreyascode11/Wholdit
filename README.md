@@ -19,7 +19,7 @@ Wholdit is a free, open-source menu bar app for Mac.<br>It names the app that is
 
 "The disk wasn't ejected because one or more programs may be using it." Which programs? macOS doesn't say, so people close everything, restart, or just pull the drive out.
 
-**Give the stuck thing to Wholdit.** It answers in plain English, with the button that fixes it. It also knows who keeps your Mac awake, who uses your camera, and who takes all of your internet.
+**Give the stuck thing to Wholdit.** It answers in plain English, with the button that fixes it. It also knows who fills your Mac's memory, who works it the hardest, who keeps it awake, who uses your camera, and who takes all of your internet.
 
 ## What it does
 
@@ -41,6 +41,10 @@ Wholdit is a free, open-source menu bar app for Mac.<br>It names the app that is
 | **a port is taken** (`EADDRINUSE`) | "Node is using port 3000", from `jewellery-app` | **Free Port 3000** |
 
 <table>
+<tr>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/memory-dark.png"><img src="docs/images/memory-light.png" alt="Wholdit says that the memory is getting full, and lists what uses the most: Google Chrome with about 4.6 GB, Photos with about 1.9 GB, and the screen with about 610 MB."></picture></td>
+<td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/heat-dark.png"><img src="docs/images/heat-light.png" alt="Wholdit says that Google Chrome is working the Mac the hardest right now, with about a third of the processor, and offers to show or quit it."></picture></td>
+</tr>
 <tr>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/internet-dark.png"><img src="docs/images/internet-light.png" alt="Wholdit says that Safari is using the most internet, 4.2 MB down each second. Below it are iCloud, Music, Photos and Node with their speeds."></picture></td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/camera-dark.png"><img src="docs/images/camera-light.png" alt="Wholdit says that FaceTime is using the camera and microphone, for 14 minutes, and offers to quit it."></picture></td>
@@ -189,6 +193,7 @@ Look for the plunger in your menu bar, and click it. On its first start, a short
 - macOS 27 doesn't say which app blocks your shortcuts. Wholdit then tells you that something does, and what helps.
 - Internet use can include your home network. Behind a VPN, the VPN's own app is listed next to the app that really downloads.
 - "Hot or Loud…" looks at the processor. It can't see the fans, the graphics chip, or many short programs in a row, as in a big build. Then it says so and blames nobody.
+- "Memory…" goes by what macOS says about memory pressure. It can't make room by itself: only closing something does that. After you quit an app it measures again, and tells you if that wasn't enough.
 - A small floating panel can take your keyboard without macOS telling anyone. Wholdit can't see those.
 - If Wholdit is switched on under Accessibility but still asks for it, the switch may belong to an older build. Select Wholdit in that list, click the minus button, and press **Give Permission…** again.
 
@@ -196,7 +201,7 @@ Look for the plunger in your menu bar, and click it. On its first start, a short
 
 ## How it works
 
-Wholdit uses only what macOS already knows, such as `lsof` for open files and Core Audio for sounds. After every fix it looks again before it says that it worked.
+Wholdit uses only what macOS already knows, such as `lsof` for open files, Core Audio for sounds, and memory pressure for a slow Mac. After every fix it looks again before it says that it worked.
 
 ```mermaid
 flowchart TD
@@ -253,7 +258,7 @@ Not from a normal quit: the app asks you to save, just as if you had quit it you
 <details>
 <summary>Does it slow my Mac down?</summary>
 
-It mostly waits. While its window is closed, it only listens for news from macOS: a failed eject, a sound, an app that comes to the front. The bigger checks run when you open the window or drop something.
+It mostly waits. While its window is closed, it only listens for news from macOS: a failed eject, a sound, an app that comes to the front. The bigger checks run when you open the window or drop something, and the ones for memory, heat and internet only while you look at them.
 </details>
 
 <details>
