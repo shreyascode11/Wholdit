@@ -464,3 +464,38 @@ Measured before any app code was written, with small test programs that end by t
 - `ProcessInfo.thermalState` stayed "nominal" all the time, also after 12 seconds with the graphics chip busy.
 - **The finished check** was right about a program of 351% of a core ("about a third"), and about a small test app with three busy cores: named, asked to quit, gone, and a second look confirmed it. By hand: `WHOLDIT_BUSY_APP=<app> scripts/test.sh --filter LiveHeatTests`
 - **Not seen yet:** a Mac that is really hot, `kernel_task` while it slows the Mac down, a Mac that sleeps in between, a Mac with a fan, Spotlight or Photos at full work, and all of this on Intel and on macOS 12 to 26.
+
+## Is the memory full? (1 January 2027, macOS 27.2.1, Apple M4 with 16 GB)
+
+Measured before any app code was written. Everything here works without admin rights, also from a small app, ad hoc signed with Hardened Runtime and opened with `open`.
+
+**Memory pressure:** `kern.memorystatus_vm_pressure_level`, read with `sysctlbyname`. One number of 4 bytes, and no waiting.
+
+| Value | Meaning in Apple's source | Activity Monitor draws |
+|---|---|---|
+| 1 | `NOTE_MEMORYSTATUS_PRESSURE_NORMAL` | Green (`systemGreenColor`) |
+| 2 | `..._WARN`. Two inner levels, "warning" and "urgent", are both 2 | Yellow (`systemOrangeColor`) |
+| 4 | `..._CRITICAL` | Red (`systemRedColor`) |
+| Anything else | Not in the source | **Green**, too. Wholdit must say that it got no answer |
+
+- **It's the same number.** Activity Monitor's program reads this very name, and picks the third colour for 4, the second for 2 and the first for everything else. Read in its code, because the value was 1 all the time here. The height of its graph is another number (`memorystatus_get_level`).
+- There is no 3. The same three numbers are public as `DISPATCH_MEMORYPRESSURE_NORMAL`, `WARN` and `CRITICAL`.
+- A name that macOS doesn't know gives error 2 and no number. That's how "no answer" looks.
+- When it changes, by [Apple's source](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/vm/vm_pageout.c): yellow when less than about half of the memory can still be used without compressing more, red under about a third or when the compressed memory itself is nearly full. Back to green only above 60%, so it stays yellow for a while after an app has closed. This Mac was at 61 to 63% and green.
+
+**Swap:** `vm.swapusage` works, too. **1.3 GB of swap were in use while the pressure was normal**, and it didn't move in 10 seconds. So swap says nothing about now.
+
+**Memory per app:** `/usr/bin/top -l 1 -stats pid,mem`
+
+| Question | Answer |
+|---|---|
+| Is one sample enough? | **Yes.** Memory is an amount and not a speed. 0.5 s instead of 5.5 s, and 0.4 s of processor time. Between runs 2 s apart, about 25 of 820 lines changed |
+| Is it what Activity Monitor shows? | **Yes, by Apple's own manual:** `man footprint` says that the `MEM` column in `top` and the "Memory" column in Activity Monitor are the same count. Its window wasn't read here, because it only opened on another desktop |
+| Is it right? | The same as `proc_pid_rusage` (`ri_phys_footprint`) for 519 of 520 programs of this user, within 3% or 1 MB. The other one was growing. That call refuses the 306 programs of other users, and `top` doesn't |
+| Not the same as | Resident memory (`ps`): a database had 453 MB, and 7 MB of it resident. The rest was compressed or swapped |
+| How it's written | `15M`, `640K`, `1440M`. Whole numbers, also in German, Arabic and Hindi. From 10 GB on only whole GB (`12G`), by the source of `top`. With two samples a `+` or `-` follows, with one it doesn't |
+| All lines together | 15.5 GB on a Mac with 16 GB. Compressed memory counts in full, so the sum can be more than the Mac has. Never say it as a share of the memory |
+
+**Helpers matter more than for the processor.** Brave was 4.6 GB in 29 programs, and its largest single one had 1.1 GB. Visual Studio Code was 1.9 GB in 16.
+
+- **Not seen yet:** yellow and red on a real Mac, whether quitting an app turns it green and how fast, a program over 10 GB, virtual machines, Intel, and macOS 12 to 26. macOS can simulate yellow without filling the memory (`memory_pressure -S -l warn`), but only with an admin password.
