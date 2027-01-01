@@ -431,3 +431,35 @@ Looked at later the same day, on purpose:
 | **A macOS update**, `softwareupdate --download` | `softwareupdated` moved 1.7 MB. That was only the list: the package was already on this Mac |
 
 - **Not seen yet:** a big file in iCloud Drive, the download of a whole macOS update, a Time Machine backup (no backup disk is set up here), reading a big file from a network drive (macOS didn't let the test program), other VPNs, a big download in Chrome, and `nettop` on macOS 12 to 26.
+
+## What works the Mac the hardest? (1 January 2027, macOS 27.2.1, Apple M4 with 10 cores)
+
+Measured before any app code was written, with small test programs that end by themselves. The start was `/usr/bin/top -l 2 -s 5 -stats pid,cpu,command`.
+
+| Question | Answer |
+|---|---|
+| Does it run without admin rights? | **Yes.** `top` is a setuid tool of macOS. It also answered a small app, ad hoc signed with Hardened Runtime and opened with `open`, unlike `netstat` |
+| Are `WindowServer` and `kernel_task` in it? | **Yes**, and all other programs of macOS. `kernel_task` is PID 0 |
+| The first sample | 0.0 for everything |
+| What does `top` itself cost? | 0.47 s of processor time in 5.5 s: about a tenth of one core, or 1% of this Mac. `nettop` needs 1.4 cores. `-F` (no frameworks) saves nothing here |
+| Is it right? | The order is, the number is a bit low. One busy core: Activity Monitor 99.5, `top` 92.4, the program itself 99.8. Three: 299.2, 277.1 and 299.5. The second sample includes the time `top` needs to start. A third one was exact (99.9) |
+| An Intel program | Listed like any other, with the same number |
+| Decimal sign | Always a point, in German, French, Hindi, Arabic and without a locale |
+| A sign after the PID | The manual says `+`, `-` or `*` can follow. Never seen here |
+| **The summary line** | **Drops a zero.** "5.7% sys" means 5.07: only then do the three numbers add up to 100. `host_statistics` gives the same total without that (35.2 against 34.7) |
+
+**Names can't be trusted.** They are cut to 16 bytes, also in the middle of a Hindi letter. Spaces, commas, tabs and numbers stay as they are. A line break splits the line in two, so a program called `new⏎77 55.5 kernel_task` **made up a line for PID 77**. Without `command` there is nothing to fake: `-stats pid,cpu` gives two numbers in each line, and the name comes from the PID anyway.
+
+**`top` doesn't see short programs.** A program that started during the 5 seconds has 0.0, and one that ended isn't listed, although both kept a whole core busy.
+
+| What ran | The whole Mac | All lines of `top` together | First in the list |
+|---|---|---|---|
+| Nothing special | 2 to 6% | The same | Less than 10% of one core |
+| Three busy cores | 35% | The same | The right program |
+| 210 short programs, one after another | **61%** | **1%** | `kernel_task` with 2% of a core |
+| A real build (`swift build`) | **61%** | **6%** | `swift-package` with 24% of a core, and then `kernel_task` |
+| The graphics chip, 99% busy for 12 s | 6% | 5% | Spotlight. The program that did it wasn't among the first six |
+
+- So the first in the list may only be named when the list explains most of the work. The total has to be measured next to it. Otherwise: a lot of short programs are running, and macOS doesn't show which.
+- `ProcessInfo.thermalState` stayed "nominal" all the time, also after 12 seconds with the graphics chip busy.
+- **Not seen yet:** a Mac that is really hot, `kernel_task` while it slows the Mac down, a Mac that sleeps in between, a Mac with a fan, Spotlight or Photos at full work, and all of this on Intel and on macOS 12 to 26.
